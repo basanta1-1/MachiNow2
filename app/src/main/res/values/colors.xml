@@ -1,0 +1,13 @@
+<resources>
+    <color name="primary">#1E5BB8</color>
+    <color name="primary_dark">#143F80</color>
+    <color name="accent">#FF7043</color>
+    <color name="status_busy">#D32F2F</color>
+    <color name="status_getting_busy">#EF6C00</color>
+    <color name="status_normal">#F9A825</color>
+    <color name="status_quiet">#2E7D32</color>
+    <color name="status_closed">#757575</color>
+    <color name="text_primary">#1C1C1C</color>
+    <color name="text_secondary">#666666</color>
+    <color name="screen_bg">#F3F5F8</color>
+</resources>

@@ -1,0 +1,98 @@
+<resources>
+    <!-- All text the user sees lives here, so a Japanese copy (values-ja/strings.xml) can be added later. -->
+    <string name="app_name">MachiNow</string>
+    <string name="tagline">See how busy your favorite Indian &amp; Nepali restaurant is before you go</string>
+    <string name="start_customer">For customers\nFind a place to eat</string>
+    <string name="start_restaurant">For restaurants\nShow customers you have seats</string>
+
+    <!-- status -->
+    <string name="status_full">Full</string>
+    <string name="status_busy">Busy</string>
+    <string name="status_normal">Normal</string>
+    <string name="status_quiet">Seats free</string>
+    <string name="status_closed">Closed</string>
+    <string name="closed_now">Closed now</string>
+    <string name="no_live">No live data</string>
+    <string name="no_live_counts">This restaurant hasn\'t joined MachiNow yet</string>
+    <string name="no_live_detail">This restaurant hasn\'t joined MachiNow yet, so there are no live updates. Only a restaurant\'s own staff can post updates, so nobody can post fake ones.</string>
+    <string name="no_wait">No wait</string>
+    <string name="wait_not_posted">ask at the restaurant</string>
+    <string name="minus">−</string>
+    <string name="plus">+</string>
+
+    <!-- sign in -->
+    <string name="sign_in_title">Sign in</string>
+    <string name="sign_in_label">What should we call you?</string>
+    <string name="sign_in_hint">Your name</string>
+    <string name="sign_in_button">Continue</string>
+    <string name="sign_in_note">For now your name is only saved on this phone. Real accounts (email, Google or LINE) come later, once the app has a server.</string>
+    <string name="need_name">Enter a name</string>
+    <string name="need_number">Enter a number above 0</string>
+
+    <!-- customer list -->
+    <string name="hello_name">Hi, %1$s</string>
+    <string name="search_hint">Search: curry, momo, biryani, Nepali…</string>
+    <string name="from_my_location">Nearest first, from your location · sample data</string>
+    <string name="from_default">Nearest first, from Shibuya Station (sample) · sample data</string>
+    <string name="card_meta">%1$s · %2$s</string>
+    <string name="card_meta_live">%1$s · %2$s · updated %3$s</string>
+    <string name="distance_walk">%1$s · about %2$d min walk</string>
+    <string name="card_open">%1$d of %2$d seats open   ·   %3$s waiting</string>
+    <string name="card_full">All %1$d seats taken   ·   %2$s waiting</string>
+    <string name="card_wait">Wait: %1$s</string>
+    <string name="sign_out">Sign out</string>
+    <string name="reset">Reset sample data</string>
+
+    <!-- what customers read when a restaurant uses the quick buttons -->
+    <string name="quick_free_text">Seats available now</string>
+    <string name="quick_busy_text">Getting busy, you may wait a little</string>
+    <string name="quick_full_text">All seats taken right now</string>
+
+    <!-- customer detail -->
+    <string name="detail_open">%1$s eating · %2$d seats\n%3$s open now</string>
+    <string name="detail_full">All seats occupied (%1$d of %2$d)</string>
+    <string name="detail_waiting">%1$s waiting</string>
+    <string name="detail_wait">Wait: %1$s</string>
+    <string name="detail_hours">Usually busy: %1$s</string>
+    <string name="live_detail">Updates come only from the restaurant\'s own staff. Last update %1$s.</string>
+
+    <!-- restaurant setup -->
+    <string name="setup_title">Set up your restaurant</string>
+    <string name="setup_intro">Do this once. After that, one tap tells customers if you have seats.</string>
+    <string name="label_name">Restaurant name</string>
+    <string name="label_cuisine">Kind of food (e.g. Indian curry, Nepali momo)</string>
+    <string name="label_area">Area (e.g. Shibuya)</string>
+    <string name="label_seats">Number of seats</string>
+    <string name="label_busy_hours">Usually busy at (tap all that apply)</string>
+    <string name="setup_location_note">Your restaurant is pinned where this phone is now, so set it up inside the restaurant. Picking it from Google Maps can come later.</string>
+    <string name="save_setup">Save and go live</string>
+    <string name="setup_saved">Your restaurant is live</string>
+
+    <!-- restaurant live screen -->
+    <string name="open_now">Open now</string>
+    <string name="quick_question">How is it right now? One tap:</string>
+    <string name="btn_free">Seats free</string>
+    <string name="btn_busy">Getting busy</string>
+    <string name="btn_full">Full</string>
+    <string name="label_wait_time">Wait time (optional)</string>
+    <string name="wait_choice_none">Not sure</string>
+    <string name="wait_choice_min">%1$d min</string>
+    <string name="wait_choice_hour">1 h</string>
+    <string name="count_seats_switch">Count seats exactly (optional)</string>
+    <string name="label_seats_taken">Seats taken</string>
+    <string name="label_people_waiting">People waiting</string>
+    <string name="staff_seats_open">%1$s open</string>
+    <string name="staff_all_taken">All seats taken</string>
+    <string name="btn_undo">Undo last tap</string>
+    <string name="btn_edit_setup">Edit setup</string>
+
+    <!-- counts: "1 person" / "2 people" -->
+    <plurals name="n_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <plurals name="n_seats">
+        <item quantity="one">%d seat</item>
+        <item quantity="other">%d seats</item>
+    </plurals>
+</resources>
