@@ -706,6 +706,151 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settingsHelp => 'ヘルプ';
+
+  @override
+  String get helpTitle => 'ヘルプとよくある質問';
+
+  @override
+  String get helpSubtitle => 'よくある質問への答え';
+
+  @override
+  String get helpFaq => 'よくある質問';
+
+  @override
+  String get helpStillStuck => '解決しない場合';
+
+  @override
+  String get helpContactBody => '何があったか教えてください。すべてのメッセージを読み、連絡先があれば1日以内に返信します。';
+
+  @override
+  String get helpReport => '問題を報告';
+
+  @override
+  String get helpWhatHappened => '何がありましたか？';
+
+  @override
+  String get helpWhatHappenedHint => '例: 満席を押したのに、お客さんには空席ありと表示される';
+
+  @override
+  String get helpEmpty => '内容を書いてください。';
+
+  @override
+  String get helpContactLabel => 'メールまたはLINE ID（任意）';
+
+  @override
+  String get helpContactHelper => '返信が必要な場合だけ。MachiNow運営だけが見ます。';
+
+  @override
+  String helpAttached(String role) {
+    return 'アプリのバージョン、端末の種類、利用モード（$role）だけを添付します。';
+  }
+
+  @override
+  String get helpSend => '送信';
+
+  @override
+  String get helpSent => '送信しました。ありがとうございます！';
+
+  @override
+  String get helpTooLong => '長すぎて送信できません。短くしてください。';
+
+  @override
+  String get topicBug => '不具合';
+
+  @override
+  String get topicAccount => 'ログイン・アカウント';
+
+  @override
+  String get topicMyShop => '自分のお店';
+
+  @override
+  String get topicIdea => 'アイデア';
+
+  @override
+  String get topicOther => 'その他';
+
+  @override
+  String get inboxTitle => 'ユーザーからのメッセージ';
+
+  @override
+  String get inboxEmpty => 'まだメッセージはありません。';
+
+  @override
+  String get tipShortcuts =>
+      '忙しい時は、MachiNowのアプリアイコンを長押しすると、この画面を開かずに空席あり・混雑・満席を選べます。';
+
+  @override
+  String get tipDismiss => 'OK';
+
+  @override
+  String get faqCustomerQ1 => '「空席あり」はリアルタイム？';
+
+  @override
+  String get faqCustomerA1 =>
+      'はい。お店のスタッフだけが変更でき、カードに最終更新時刻が出ます。3時間更新がないと「情報が古い」と表示されます。';
+
+  @override
+  String get faqCustomerQ2 => '空いたら知らせてほしい';
+
+  @override
+  String get faqCustomerA2 => 'お店のハートを押して保存すると、空席ありになった時にお知らせします。設定でオフにできます。';
+
+  @override
+  String get faqCustomerQ3 => 'アカウントは必要？';
+
+  @override
+  String get faqCustomerA3 =>
+      '不要です。閲覧・保存・通知・シェアはアカウントなしで使えます。席の予約機能が始まったら、その時だけ必要です。';
+
+  @override
+  String get faqCustomerQ4 => 'お店が怪しい・情報が違う';
+
+  @override
+  String get faqCustomerA4 => 'お店のページ右上の⋯から「このお店を報告」を選んでください。運営がすべて確認します。';
+
+  @override
+  String get faqCustomerQ5 => 'お店が見つからない';
+
+  @override
+  String get faqCustomerA5 =>
+      '店名・エリア・料理名（例: モモ）・ジャンルで検索できます。新しいお店は運営の承認後に表示されます。見つからなければ、アプリから招待してください！';
+
+  @override
+  String get faqOwnerQ1 => '一番早い更新方法は？';
+
+  @override
+  String get faqOwnerA1 =>
+      '空席あり・混雑・満席をワンタップ。さらに早く：アプリアイコンを長押しして選べば、アプリを開く必要もありません。';
+
+  @override
+  String get faqOwnerQ2 => 'お店がまだ表示されないのはなぜ？';
+
+  @override
+  String get faqOwnerA2 =>
+      '新しいお店は運営が確認してから公開します（通常1日以内）。Googleマップに載っている番号にお電話することがあります。営業許可証と外観の写真があると早くなります。';
+
+  @override
+  String get faqOwnerQ3 => '今日のおすすめを投稿するには？';
+
+  @override
+  String get faqOwnerA3 =>
+      'お店の画面の「フィードに投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。';
+
+  @override
+  String get faqOwnerQ4 => 'お店の状況を変えられるのは誰？';
+
+  @override
+  String get faqOwnerA4 => 'お店のアカウントでログインした人だけです。お客さんは変更できません。';
+
+  @override
+  String get faqOwnerQ5 => '「お店の反応」の数字の意味は？';
+
+  @override
+  String get faqOwnerA5 =>
+      '閲覧：お店のページを開いた人。道案内：道順を開いた人。シェア・保存：友だちに送った人、保存した人の数です。';
+
+  @override
   String get navSaved => '保存';
 
   @override

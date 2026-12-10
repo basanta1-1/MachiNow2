@@ -206,7 +206,12 @@ class _CustomerViewState extends State<CustomerView> {
             const SizedBox(height: Insets.lg),
             TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: (value) => setState(() {
+                // A search looks through every shop, so a chip picked
+                // earlier (e.g. Curry) doesn't hide the momo places.
+                if (_query.isEmpty && value.isNotEmpty) _filter = null;
+                _query = value;
+              }),
               textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),

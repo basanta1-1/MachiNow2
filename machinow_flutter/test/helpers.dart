@@ -4,6 +4,7 @@ import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/data/post_store.dart';
 import 'package:machinow/src/data/report_store.dart';
 import 'package:machinow/src/data/session_store.dart';
+import 'package:machinow/src/data/support_store.dart';
 import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
@@ -39,6 +40,7 @@ Future<AppState> makeState({
     reports: ReportStore(sharedPrefs),
     posts: PostStore(sharedPrefs, clock: () => testNow),
     insights: InsightsStore(sharedPrefs, clock: () => testNow),
+    support: SupportStore(sharedPrefs),
     location: location,
     share: share,
     isAdmin: isAdmin,

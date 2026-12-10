@@ -8,6 +8,7 @@ import 'src/data/photo_store.dart';
 import 'src/data/post_store.dart';
 import 'src/data/report_store.dart';
 import 'src/data/session_store.dart';
+import 'src/data/support_store.dart';
 import 'src/state/app_state.dart';
 
 Future<void> main() async {
@@ -21,6 +22,7 @@ Future<void> main() async {
     reports: ReportStore(prefs),
     posts: PostStore(prefs),
     insights: InsightsStore(prefs),
+    support: SupportStore(prefs),
   );
   runApp(MachiNowApp(state: state));
 }

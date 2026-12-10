@@ -8,6 +8,7 @@ import '../../theme/header_styles.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../admin/admin_review_screen.dart';
+import '../help/help_screen.dart';
 import '../welcome/auth_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
@@ -113,38 +114,41 @@ class SettingsView extends StatelessWidget {
               options: {null: l10n.themeSystem, 'en': 'English', 'ja': '日本語'},
               onChanged: state.setLanguage,
             ),
-            _HeaderStylePicker(state: state),
+            if (!isOwner) _HeaderStylePicker(state: state),
           ],
         ),
-        _Group(
-          title: l10n.settingsNotifications,
-          children: [
-            SwitchListTile(
-              secondary: const Icon(Icons.notifications_active_outlined),
-              title: Text(l10n.settingsSeatAlerts, style: _titleStyle),
-              subtitle: Text(l10n.settingsSeatAlertsBody),
-              value: state.seatAlertsOn,
-              onChanged: state.setSeatAlertsOn,
-            ),
-          ],
-        ),
-        _Group(
-          title: l10n.settingsLocation,
-          children: [
-            ListTile(
-              leading: Icon(
-                state.usingRealLocation ? Icons.my_location_rounded : Icons.place_outlined,
+        // Owners don't follow shops or need distances: these are customer settings.
+        if (!isOwner) ...[
+          _Group(
+            title: l10n.settingsNotifications,
+            children: [
+              SwitchListTile(
+                secondary: const Icon(Icons.notifications_active_outlined),
+                title: Text(l10n.settingsSeatAlerts, style: _titleStyle),
+                subtitle: Text(l10n.settingsSeatAlertsBody),
+                value: state.seatAlertsOn,
+                onChanged: state.setSeatAlertsOn,
               ),
-              title: Text(
-                state.usingRealLocation ? l10n.settingsLocationOn : l10n.settingsLocationOff,
-                style: _titleStyle,
+            ],
+          ),
+          _Group(
+            title: l10n.settingsLocation,
+            children: [
+              ListTile(
+                leading: Icon(
+                  state.usingRealLocation ? Icons.my_location_rounded : Icons.place_outlined,
+                ),
+                title: Text(
+                  state.usingRealLocation ? l10n.settingsLocationOn : l10n.settingsLocationOff,
+                  style: _titleStyle,
+                ),
+                trailing: state.usingRealLocation
+                    ? null
+                    : TextButton(onPressed: state.locateCustomer, child: Text(l10n.useMyLocation)),
               ),
-              trailing: state.usingRealLocation
-                  ? null
-                  : TextButton(onPressed: state.locateCustomer, child: Text(l10n.useMyLocation)),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
         _Group(
           title: l10n.settingsPrivacy,
           children: [
@@ -179,8 +183,41 @@ class SettingsView extends StatelessWidget {
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),
               ),
+              ListTile(
+                leading: Badge(
+                  isLabelVisible: state.supportInbox.isNotEmpty,
+                  label: Text('${state.supportInbox.length}'),
+                  child: const Icon(Icons.inbox_outlined),
+                ),
+                title: Text(l10n.inboxTitle, style: _titleStyle),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => SupportInboxScreen(state: state))),
+              ),
             ],
           ),
+        _Group(
+          title: l10n.settingsHelp,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.help_outline_rounded),
+              title: Text(l10n.helpTitle, style: _titleStyle),
+              subtitle: Text(l10n.helpSubtitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => HelpScreen(state: state))),
+            ),
+            ListTile(
+              leading: const Icon(Icons.support_agent_rounded),
+              title: Text(l10n.helpReport, style: _titleStyle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => ReportProblemScreen(state: state))),
+            ),
+          ],
+        ),
         _Group(
           title: l10n.settingsAbout,
           children: [

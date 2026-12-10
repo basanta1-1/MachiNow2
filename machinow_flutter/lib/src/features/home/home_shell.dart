@@ -92,8 +92,8 @@ class _HomeShellState extends State<HomeShell> {
             ),
             NavigationDestination(
               icon: Badge(
-                isLabelVisible: state.savedCount > 0,
-                label: Text('${state.savedCount}'),
+                isLabelVisible: state.savedBadgeCount > 0,
+                label: Text('${state.savedBadgeCount}'),
                 backgroundColor: AppColors.hotPink,
                 child: const Icon(Icons.favorite_border_rounded),
               ),

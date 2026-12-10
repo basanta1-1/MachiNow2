@@ -18,6 +18,7 @@ class SessionStore {
   static const _roleKey = 'role';
   static const _accountKey = 'account_provider';
   static const _headerStyleKey = 'header_style';
+  static const _shortcutTipKey = 'tip_shortcuts_dismissed';
   static const maxFollowed = 50;
 
   final SharedPreferences _prefs;
@@ -62,6 +63,10 @@ class SessionStore {
 
   Future<void> setHeaderStyle(String? style) =>
       style == null ? _prefs.remove(_headerStyleKey) : _prefs.setString(_headerStyleKey, style);
+
+  bool get shortcutTipDismissed => _prefs.getBool(_shortcutTipKey) ?? false;
+
+  Future<void> dismissShortcutTip() => _prefs.setBool(_shortcutTipKey, true);
 
   /// In-app "seats free" alerts for saved restaurants. On unless turned off.
   bool get seatAlertsOn => _prefs.getBool(_seatAlertsKey) ?? true;

@@ -222,6 +222,13 @@ class Restaurant {
 
   // ---------------------------------------------------------------- search and distance
 
+  /// "momos" finds "momo", "curries" finds "curry".
+  static String _singular(String word) {
+    if (word.length > 4 && word.endsWith('ies')) return '${word.substring(0, word.length - 3)}y';
+    if (word.length > 3 && word.endsWith('s')) return word.substring(0, word.length - 1);
+    return word;
+  }
+
   static const _ignoredSearchWords = {'restaurant', 'restaurants', 'food', 'near', 'me'};
 
   /// Every word of the search must appear in the name, cuisines or area.
@@ -233,7 +240,7 @@ class Restaurant {
         .toLowerCase()
         .split(RegExp(r'\s+'))
         .where((w) => w.isNotEmpty && !_ignoredSearchWords.contains(w))
-        .every(haystack.contains);
+        .every((w) => haystack.contains(w) || haystack.contains(_singular(w)));
   }
 
   bool servesCuisine(String cuisine) =>

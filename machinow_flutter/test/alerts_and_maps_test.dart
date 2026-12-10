@@ -67,6 +67,23 @@ void main() {
       expect(alerts, ['My Momo']);
     });
 
+    test('the Saved badge counts shops that freed up, and clears when Saved is opened', () async {
+      await state.saveMyRestaurant(shop());
+      await state.approveShop('mine');
+      await state.setFollowing('mine', follow: true);
+      await pumpEventQueue();
+      expect(state.savedBadgeCount, 0, reason: 'saving alone is not news');
+
+      await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
+      await pumpEventQueue();
+      expect(state.savedBadgeCount, 1);
+
+      state.selectTab(AppTab.saved);
+      expect(state.savedBadgeCount, 0);
+      state.selectTab(AppTab.explore);
+      expect(state.savedBadgeCount, 0, reason: 'stays cleared until something new happens');
+    });
+
     test('no alerts for shops that are not approved', () async {
       final alerts = <String>[];
       state.seatAlerts.listen((r) => alerts.add(r.name));

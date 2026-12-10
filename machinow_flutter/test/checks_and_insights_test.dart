@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/data/insights_store.dart';
+import 'package:machinow/src/data/support_store.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/domain/shop_checks.dart';
 import 'package:machinow/src/services/status_shortcuts.dart';
@@ -167,6 +168,27 @@ void main() {
       await state.setFollowing('sample-1', follow: true);
       final after = state.shopsWithPostsToday().map((r) => r.id).toList();
       expect(after.take(2), [far, 'sample-1'], reason: 'saved, in the order saved');
+    });
+
+    test('help requests are checked and reach the admin inbox', () async {
+      expect(await state.sendSupport(SupportTopic.bug, '   '), isFalse);
+      expect(await state.sendSupport(SupportTopic.bug, 'x' * 1001), isFalse);
+      expect(
+        await state.sendSupport(SupportTopic.myShop, 'Pin is wrong', contact: 'line: abc'),
+        isTrue,
+      );
+      final message = state.supportInbox.single;
+      expect(
+        [message.topic, message.text, message.contact],
+        [SupportTopic.myShop, 'Pin is wrong', 'line: abc'],
+      );
+      expect(message.appVersion, isNotEmpty);
+    });
+
+    test('searching momos finds every momo shop, even by special dish', () {
+      final ids = state.nearbyRestaurants(query: 'momos').map((r) => r.id).toSet();
+      expect(ids, containsAll(['sample-2', 'sample-4', 'sample-6']));
+      expect(state.nearbyRestaurants(query: 'jhol').single.id, 'sample-2');
     });
 
     test('header style is remembered and reset by Delete my data', () async {

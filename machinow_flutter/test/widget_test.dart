@@ -310,4 +310,36 @@ void main() {
     expect(find.text('Where are we eating?'), findsOneWidget);
     await finish(tester, state);
   });
+
+  testWidgets('owners don\'t see customer-only settings, and everyone has Help', (tester) async {
+    final state = await pumpApp(
+      tester,
+      prefs: const {'role': 'owner', 'account_provider': 'google'},
+    );
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.text('Header style'), findsNothing);
+    expect(find.text('Seats-free alerts'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('Help & FAQ'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Help & FAQ'));
+    await tester.pumpAndSettle();
+    expect(find.text("What's the fastest way to update?"), findsOneWidget);
+    await finish(tester, state);
+  });
+
+  testWidgets('typing a search clears a dish chip so every match shows', (tester) async {
+    final state = await pumpApp(tester);
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'momo');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Himalaya Momo House'), findsOneWidget);
+    await finish(tester, state);
+  });
 }

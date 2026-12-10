@@ -9,6 +9,8 @@ import '../data/post_store.dart';
 import '../data/report_store.dart';
 import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
+import '../data/support_store.dart';
+import '../app_info.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
@@ -52,6 +54,7 @@ class AppState extends ChangeNotifier {
     required this._reports,
     required this._posts,
     required this._insights,
+    required this._support,
     this._location = const LocationService(),
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
@@ -78,6 +81,7 @@ class AppState extends ChangeNotifier {
   final ReportStore _reports;
   final PostStore _posts;
   final InsightsStore _insights;
+  final SupportStore _support;
   final ShareService _share;
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
@@ -181,6 +185,7 @@ class AppState extends ChangeNotifier {
   void selectTab(AppTab next) {
     if (tab == next) return;
     tab = next;
+    if (next == AppTab.saved) _freshSaved.clear();
     notifyListeners();
   }
 
@@ -451,9 +456,6 @@ class AppState extends ChangeNotifier {
 
   Set<String> get followedIds => _session.followedIds;
 
-  /// Saved shops customers can actually see (for the tab badge).
-  int get savedCount => savedRestaurants().length;
-
   Future<void> setFollowing(String restaurantId, {required bool follow}) async {
     await _session.setFollowed(restaurantId, follow: follow);
     await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
@@ -461,15 +463,22 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Saved shops that freed up since the Saved tab was last opened: the
+  /// number on the tab. Cleared when the tab is opened.
+  final Set<String> _freshSaved = {};
+
+  int get savedBadgeCount => _freshSaved.where(_session.followedIds.contains).length;
+
   void _announceSeatsFree(List<Restaurant> before, List<Restaurant> after) {
     final followed = _session.followedIds;
-    if (followed.isEmpty || !_session.seatAlertsOn) return;
+    if (followed.isEmpty) return;
     final previous = {for (final r in before) r.id: r};
     final at = now;
     for (final r in after) {
       if (!r.isApproved) continue;
       if (followed.contains(r.id) && becameSeatsFree(previous[r.id], r, at)) {
-        _seatAlerts.add(r);
+        if (tab != AppTab.saved) _freshSaved.add(r.id);
+        if (_session.seatAlertsOn) _seatAlerts.add(r);
       }
     }
   }
@@ -616,6 +625,41 @@ class AppState extends ChangeNotifier {
     final id = _session.myRestaurantId;
     if (id == null) return {for (final k in InsightKind.values) k: 0};
     return _insights.totals(id, days: days);
+  }
+
+  // ---------------------------------------------------------------- help
+
+  /// Sends a help request to the MachiNow team. False if the text is empty
+  /// or too long. App version, role and device are attached for the team.
+  Future<bool> sendSupport(SupportTopic topic, String text, {String contact = ''}) async {
+    final body = text.trim();
+    if (body.isEmpty || body.length > SupportMessage.maxText) return false;
+    if (contact.trim().length > SupportMessage.maxContact) return false;
+    await _support.add(
+      SupportMessage(
+        id: newRestaurantId(),
+        topic: topic,
+        text: body,
+        contact: contact.trim(),
+        role: role?.name ?? 'new',
+        device: kIsWeb ? 'web' : defaultTargetPlatform.name,
+        appVersion: appVersion,
+        createdAt: now,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Admin inbox, newest first.
+  List<SupportMessage> get supportInbox => _support.all;
+
+  /// Owner tip about the app-icon shortcuts, until dismissed.
+  bool get showShortcutTip => !_session.shortcutTipDismissed;
+
+  Future<void> dismissShortcutTip() async {
+    await _session.dismissShortcutTip();
+    notifyListeners();
   }
 
   static String newRestaurantId() {

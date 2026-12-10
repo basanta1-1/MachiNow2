@@ -1355,6 +1355,276 @@ abstract class AppLocalizations {
   /// **'Known for {dish}'**
   String knownFor(String dish);
 
+  /// No description provided for @settingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsHelp;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & FAQ'**
+  String get helpTitle;
+
+  /// No description provided for @helpSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers to common questions'**
+  String get helpSubtitle;
+
+  /// No description provided for @helpFaq.
+  ///
+  /// In en, this message translates to:
+  /// **'Common questions'**
+  String get helpFaq;
+
+  /// No description provided for @helpStillStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Still stuck?'**
+  String get helpStillStuck;
+
+  /// No description provided for @helpContactBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened. We read every message and reply within a day if you leave a way to reach you.'**
+  String get helpContactBody;
+
+  /// No description provided for @helpReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get helpReport;
+
+  /// No description provided for @helpWhatHappened.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get helpWhatHappened;
+
+  /// No description provided for @helpWhatHappenedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. I tapped Full but customers still see Seats free'**
+  String get helpWhatHappenedHint;
+
+  /// No description provided for @helpEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Please write what happened.'**
+  String get helpEmpty;
+
+  /// No description provided for @helpContactLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or LINE ID (optional)'**
+  String get helpContactLabel;
+
+  /// No description provided for @helpContactHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Only if you\'d like a reply. Only the MachiNow team sees it.'**
+  String get helpContactHelper;
+
+  /// No description provided for @helpAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll attach the app version, your device type and that you use MachiNow as: {role}. Nothing else.'**
+  String helpAttached(String role);
+
+  /// No description provided for @helpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get helpSend;
+
+  /// No description provided for @helpSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Thank you!'**
+  String get helpSent;
+
+  /// No description provided for @helpTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s too long to send. Please shorten it.'**
+  String get helpTooLong;
+
+  /// No description provided for @topicBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Something\'s broken'**
+  String get topicBug;
+
+  /// No description provided for @topicAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in / account'**
+  String get topicAccount;
+
+  /// No description provided for @topicMyShop.
+  ///
+  /// In en, this message translates to:
+  /// **'My shop'**
+  String get topicMyShop;
+
+  /// No description provided for @topicIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get topicIdea;
+
+  /// No description provided for @topicOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get topicOther;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from users'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet.'**
+  String get inboxEmpty;
+
+  /// No description provided for @tipShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Busy? Press and hold the MachiNow app icon to set Seats free, Getting busy or Full without opening this screen.'**
+  String get tipShortcuts;
+
+  /// No description provided for @tipDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tipDismiss;
+
+  /// No description provided for @faqCustomerQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'Is \"Seats free\" real-time?'**
+  String get faqCustomerQ1;
+
+  /// No description provided for @faqCustomerA1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.'**
+  String get faqCustomerA1;
+
+  /// No description provided for @faqCustomerQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I get told when a place frees up?'**
+  String get faqCustomerQ2;
+
+  /// No description provided for @faqCustomerA2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.'**
+  String get faqCustomerA2;
+
+  /// No description provided for @faqCustomerQ3.
+  ///
+  /// In en, this message translates to:
+  /// **'Do I need an account?'**
+  String get faqCustomerQ3;
+
+  /// No description provided for @faqCustomerA3.
+  ///
+  /// In en, this message translates to:
+  /// **'No. Browsing, saving, alerts and sharing all work without one. You\'ll only need one to reserve a seat, once that arrives.'**
+  String get faqCustomerA3;
+
+  /// No description provided for @faqCustomerQ4.
+  ///
+  /// In en, this message translates to:
+  /// **'A shop looks fake or the info is wrong'**
+  String get faqCustomerQ4;
+
+  /// No description provided for @faqCustomerA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the shop, tap ⋯ at the top and choose Report this shop. Our team checks every report.'**
+  String get faqCustomerA4;
+
+  /// No description provided for @faqCustomerQ5.
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t I find a shop?'**
+  String get faqCustomerQ5;
+
+  /// No description provided for @faqCustomerA5.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, area, dish (e.g. momo) or cuisine. New shops appear after our team approves them. If it\'s still missing, invite it from the app!'**
+  String get faqCustomerA5;
+
+  /// No description provided for @faqOwnerQ1.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the fastest way to update?'**
+  String get faqOwnerQ1;
+
+  /// No description provided for @faqOwnerA1.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.'**
+  String get faqOwnerA1;
+
+  /// No description provided for @faqOwnerQ2.
+  ///
+  /// In en, this message translates to:
+  /// **'Why can\'t customers see my shop yet?'**
+  String get faqOwnerQ2;
+
+  /// No description provided for @faqOwnerA2.
+  ///
+  /// In en, this message translates to:
+  /// **'New shops are checked by our team first, usually within a day. We may call the number on your Google Maps listing. Adding your permit and a storefront photo makes it faster.'**
+  String get faqOwnerA2;
+
+  /// No description provided for @faqOwnerQ3.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I post today\'s special?'**
+  String get faqOwnerQ3;
+
+  /// No description provided for @faqOwnerA3.
+  ///
+  /// In en, this message translates to:
+  /// **'On your shop screen, under Post to the Feed, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.'**
+  String get faqOwnerA3;
+
+  /// No description provided for @faqOwnerQ4.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can change my shop\'s status?'**
+  String get faqOwnerQ4;
+
+  /// No description provided for @faqOwnerA4.
+  ///
+  /// In en, this message translates to:
+  /// **'Only people signed in to your shop\'s account. Customers can never change it.'**
+  String get faqOwnerA4;
+
+  /// No description provided for @faqOwnerQ5.
+  ///
+  /// In en, this message translates to:
+  /// **'What do the numbers in Your shop mean?'**
+  String get faqOwnerQ5;
+
+  /// No description provided for @faqOwnerA5.
+  ///
+  /// In en, this message translates to:
+  /// **'Views: people who opened your page. Directions: people who asked for the way. Shares and saves: people who sent your shop to a friend or saved it.'**
+  String get faqOwnerA5;
+
   /// No description provided for @navSaved.
   ///
   /// In en, this message translates to:

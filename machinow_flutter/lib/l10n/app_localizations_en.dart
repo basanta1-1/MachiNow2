@@ -743,6 +743,157 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsHelp => 'Help';
+
+  @override
+  String get helpTitle => 'Help & FAQ';
+
+  @override
+  String get helpSubtitle => 'Answers to common questions';
+
+  @override
+  String get helpFaq => 'Common questions';
+
+  @override
+  String get helpStillStuck => 'Still stuck?';
+
+  @override
+  String get helpContactBody =>
+      'Tell us what happened. We read every message and reply within a day if you leave a way to reach you.';
+
+  @override
+  String get helpReport => 'Report a problem';
+
+  @override
+  String get helpWhatHappened => 'What happened?';
+
+  @override
+  String get helpWhatHappenedHint =>
+      'e.g. I tapped Full but customers still see Seats free';
+
+  @override
+  String get helpEmpty => 'Please write what happened.';
+
+  @override
+  String get helpContactLabel => 'Email or LINE ID (optional)';
+
+  @override
+  String get helpContactHelper =>
+      'Only if you\'d like a reply. Only the MachiNow team sees it.';
+
+  @override
+  String helpAttached(String role) {
+    return 'We\'ll attach the app version, your device type and that you use MachiNow as: $role. Nothing else.';
+  }
+
+  @override
+  String get helpSend => 'Send';
+
+  @override
+  String get helpSent => 'Sent. Thank you!';
+
+  @override
+  String get helpTooLong => 'That\'s too long to send. Please shorten it.';
+
+  @override
+  String get topicBug => 'Something\'s broken';
+
+  @override
+  String get topicAccount => 'Sign-in / account';
+
+  @override
+  String get topicMyShop => 'My shop';
+
+  @override
+  String get topicIdea => 'Idea';
+
+  @override
+  String get topicOther => 'Other';
+
+  @override
+  String get inboxTitle => 'Messages from users';
+
+  @override
+  String get inboxEmpty => 'No messages yet.';
+
+  @override
+  String get tipShortcuts =>
+      'Busy? Press and hold the MachiNow app icon to set Seats free, Getting busy or Full without opening this screen.';
+
+  @override
+  String get tipDismiss => 'Got it';
+
+  @override
+  String get faqCustomerQ1 => 'Is \"Seats free\" real-time?';
+
+  @override
+  String get faqCustomerA1 =>
+      'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.';
+
+  @override
+  String get faqCustomerQ2 => 'How do I get told when a place frees up?';
+
+  @override
+  String get faqCustomerA2 =>
+      'Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.';
+
+  @override
+  String get faqCustomerQ3 => 'Do I need an account?';
+
+  @override
+  String get faqCustomerA3 =>
+      'No. Browsing, saving, alerts and sharing all work without one. You\'ll only need one to reserve a seat, once that arrives.';
+
+  @override
+  String get faqCustomerQ4 => 'A shop looks fake or the info is wrong';
+
+  @override
+  String get faqCustomerA4 =>
+      'Open the shop, tap ⋯ at the top and choose Report this shop. Our team checks every report.';
+
+  @override
+  String get faqCustomerQ5 => 'Why can\'t I find a shop?';
+
+  @override
+  String get faqCustomerA5 =>
+      'Search by name, area, dish (e.g. momo) or cuisine. New shops appear after our team approves them. If it\'s still missing, invite it from the app!';
+
+  @override
+  String get faqOwnerQ1 => 'What\'s the fastest way to update?';
+
+  @override
+  String get faqOwnerA1 =>
+      'One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.';
+
+  @override
+  String get faqOwnerQ2 => 'Why can\'t customers see my shop yet?';
+
+  @override
+  String get faqOwnerA2 =>
+      'New shops are checked by our team first, usually within a day. We may call the number on your Google Maps listing. Adding your permit and a storefront photo makes it faster.';
+
+  @override
+  String get faqOwnerQ3 => 'How do I post today\'s special?';
+
+  @override
+  String get faqOwnerA3 =>
+      'On your shop screen, under Post to the Feed, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.';
+
+  @override
+  String get faqOwnerQ4 => 'Who can change my shop\'s status?';
+
+  @override
+  String get faqOwnerA4 =>
+      'Only people signed in to your shop\'s account. Customers can never change it.';
+
+  @override
+  String get faqOwnerQ5 => 'What do the numbers in Your shop mean?';
+
+  @override
+  String get faqOwnerA5 =>
+      'Views: people who opened your page. Directions: people who asked for the way. Shares and saves: people who sent your shop to a friend or saved it.';
+
+  @override
   String get navSaved => 'Saved';
 
   @override

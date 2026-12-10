@@ -34,6 +34,10 @@ class StaffView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
       children: [
+        if (state.showShortcutTip) ...[
+          _ShortcutTip(onDismiss: state.dismissShortcutTip),
+          const SizedBox(height: Insets.lg),
+        ],
         _PhotoPanel(state: state, restaurant: r),
         const SizedBox(height: Insets.lg),
         _OverviewPanel(state: state, restaurant: r, status: status),
@@ -526,6 +530,41 @@ class _ReviewNote extends StatelessWidget {
           style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.35),
         ),
       ],
+    );
+  }
+}
+
+/// One-time tip: update from the app icon without opening this screen.
+class _ShortcutTip extends StatelessWidget {
+  const _ShortcutTip({required this.onDismiss});
+
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.palette.brandSoft,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.md)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.xs, Insets.md),
+        child: Row(
+          children: [
+            Icon(Icons.touch_app_rounded, color: context.palette.brandDark),
+            const SizedBox(width: Insets.md),
+            Expanded(
+              child: Text(
+                context.l10n.tipShortcuts,
+                style: TextStyle(color: context.palette.brandDark, height: 1.35),
+              ),
+            ),
+            IconButton(
+              tooltip: context.l10n.tipDismiss,
+              onPressed: onDismiss,
+              icon: Icon(Icons.close_rounded, color: context.palette.brandDark),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
