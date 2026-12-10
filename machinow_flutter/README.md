@@ -10,6 +10,13 @@ for **iPhone, Android and the web**.
   restaurant turns to *Seats free*.
 - **Restaurant staff:** set up once, then one tap for *Seats free / Getting busy /
   Full*, an optional wait time, optional exact seat counts, Undo, Open/Closed.
+  Owners can add a **cover photo** and **share their live status** (e.g. to LINE).
+- **Bottom tabs:** Explore, Saved (hearted places, with seats-free alerts), My shop,
+  Settings (profile, light/dark/phone theme, English/日本語, alerts, location,
+  "Delete my data", licenses, version).
+- **Share** any restaurant (status + Google Maps link) through the phone's share
+  sheet; the web build copies it. Places that haven't joined have **Invite them**.
+- **Japanese** throughout, following the phone's language.
 
 This is a **preview**: data lives on the phone only. The next step is Firebase, so
 every phone sees the same live data.
@@ -38,24 +45,30 @@ lib/
   src/
     domain/                    rules, pure Dart, fully unit tested
       restaurant.dart          the Restaurant model and every status rule
-      customer_text.dart       sentences customers read
-      formatters.dart          distance, wait, "5m ago"
+      best_time.dart           "quieter from 14:00" hints
+      cuisines.dart            cuisine tags, Japanese names, cover emoji/colors
+      formatters.dart          distance and walk time
     data/
       restaurant_repository.dart   storage interface (swap in Firebase here)
       local_restaurant_repository.dart  on-phone storage
-      session_store.dart       customer name, this phone's restaurant
+      session_store.dart       name, saved places, theme, language, alerts
+      photo_store.dart         cover photos (Firebase Storage later)
       sample_restaurants.dart  made-up demo restaurants
     services/
       location_service.dart    GPS, with clear error reasons
       maps_links.dart          Google / Apple Maps directions links
       push_notifications.dart  phone push interface (Firebase later)
+      share_service.dart       share sheet (copies on the web)
+      photo_picker.dart        gallery pick, resized
+    text/texts.dart            status words and sentences (EN/JA via lib/l10n)
     state/app_state.dart       the one place app state lives
-    theme/app_theme.dart       colors, spacing, status styles
-    widgets/common.dart        shared pieces (StatusPill, Tag, Panel…)
+    theme/app_theme.dart       light/dark palettes, spacing, status styles
+    widgets/                   shared pieces (StatusPill, cover, heart, actions)
     features/
-      home/                    header and Customer / Staff switch
-      customer/                list, card, detail
-      staff/                   live screen, setup
+      home/                    bottom tabs and seat alerts
+      customer/                explore, saved, card, detail
+      staff/                   live screen, photo, setup
+      settings/                settings tab
 test/                          unit and widget tests
 ```
 
@@ -83,3 +96,14 @@ See also [docs/security-review.md](docs/security-review.md) (draft Firestore rul
    ($99/year) and a Mac or a cloud build service for iOS.
 
 Font: Plus Jakarta Sans (SIL Open Font License, see `assets/fonts/LICENSE.txt`).
+
+## Performance notes
+
+- Theme objects are built once (`lightTheme` / `darkTheme`). Building a new
+  `ThemeData` on each state change made `MaterialApp` animate between themes on
+  every update, which caused most of the lag in the first preview.
+- Only language and theme rebuild the whole app (`AppState.appearance`); live
+  updates rebuild just the tab on screen.
+- Photos are decoded at the size they are shown (`cacheWidth`).
+- The web preview is built with `flutter build web --wasm` (Skwasm renderer),
+  which falls back to CanvasKit on browsers without WebAssembly GC.

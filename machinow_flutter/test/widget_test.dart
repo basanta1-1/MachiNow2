@@ -1,16 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app.dart';
+import 'package:machinow/src/features/customer/restaurant_card.dart';
 import 'package:machinow/src/features/staff/setup_screen.dart';
+import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 
-Future<AppState> pumpApp(WidgetTester tester) async {
+Future<AppState> pumpApp(WidgetTester tester, {ShareService share = const ShareService()}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final state = await tester.runAsync(makeState);
+  final state = await tester.runAsync(() => makeState(share: share));
   await tester.pumpWidget(MachiNowApp(state: state!));
   await tester.pumpAndSettle();
   return state;
@@ -64,7 +66,7 @@ void main() {
   testWidgets('restaurant can set up, go live and update with one tap', (tester) async {
     final state = await pumpApp(tester);
 
-    await tester.tap(find.text('Restaurant staff'));
+    await tester.tap(find.text('My shop'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Set up your restaurant'));
     await tester.pumpAndSettle();
@@ -81,6 +83,13 @@ void main() {
     expect(find.textContaining('Test Momo'), findsOneWidget);
     // Let the "You're live" message slide away.
     await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    // The cover photo panel sits above the status buttons now.
+    await tester.scrollUntilVisible(
+      find.text('Full'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Full'));
     await tester.pumpAndSettle();
@@ -100,7 +109,7 @@ void main() {
 
   testWidgets('setup refuses to save without a location pin', (tester) async {
     final state = await pumpApp(tester);
-    await tester.tap(find.text('Restaurant staff'));
+    await tester.tap(find.text('My shop'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Set up your restaurant'));
     await tester.pumpAndSettle();
@@ -113,16 +122,52 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('language toggle switches the app to Japanese and remembers it', (tester) async {
+  testWidgets('settings switch the app to Japanese and dark mode', (tester) async {
     final state = await pumpApp(tester);
-    expect(find.text('すべて'), findsNothing);
-
-    await tester.tap(find.text('日本語'));
+    await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Dark'));
+    await tester.pumpAndSettle();
+    expect(state.theme, 'dark');
+    expect(Theme.of(tester.element(find.byType(NavigationBar))).brightness, Brightness.dark);
+
+    await tester.tap(find.widgetWithText(ChoiceChip, '日本語'));
+    await tester.pumpAndSettle();
     expect(state.languageCode, 'ja');
-    expect(find.text('すべて'), findsOneWidget);
-    expect(find.text('English'), findsOneWidget);
+    expect(find.text('設定'), findsWidgets);
+    expect(find.text('さがす'), findsOneWidget);
+    await finish(tester, state);
+  });
+
+  testWidgets('hearting a card saves it and it shows in the Saved tab', (tester) async {
+    final state = await pumpApp(tester);
+    await tester.tap(find.byTooltip('Save and get seat alerts').first);
+    await tester.pumpAndSettle();
+    expect(state.followedIds, hasLength(1));
+
+    await tester.tap(find.text('Saved').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Saved spots'), findsOneWidget);
+    expect(find.byType(RestaurantCard), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove from saved'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nothing saved yet'), findsOneWidget);
+    await finish(tester, state);
+  });
+
+  testWidgets('share on a restaurant page sends status and a map link', (tester) async {
+    final share = FakeShare();
+    final state = await pumpApp(tester, share: share);
+    await tester.tap(find.textContaining('Spice Garden'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Share'));
+    await tester.pumpAndSettle();
+
+    expect(share.sent.single, contains('Spice Garden'));
+    expect(share.sent.single, contains('Seats free'));
+    expect(share.sent.single, contains('https://www.google.com/maps/dir/'));
     await finish(tester, state);
   });
 }

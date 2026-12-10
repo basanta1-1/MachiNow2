@@ -14,11 +14,16 @@ class MachiNowApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(listenable: state, builder: (context, _) => _app());
+    // Only language and theme rebuild the whole app. Live updates rebuild
+    // the screens that listen to [state] themselves.
+    return ValueListenableBuilder<Appearance>(
+      valueListenable: state.appearance,
+      builder: (context, look, _) => _app(look),
+    );
   }
 
-  Widget _app() {
-    final code = state.languageCode;
+  Widget _app(Appearance look) {
+    final code = look.languageCode;
     return MaterialApp(
       title: 'MachiNow',
       // English or Japanese: the user's pick, else the phone's language.
@@ -31,10 +36,16 @@ class MachiNowApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: switch (look.theme) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
       // On tablets and desktop browsers keep a phone-width column, centred.
       builder: (context, child) => ColoredBox(
-        color: AppColors.canvas,
+        color: context.palette.canvas,
         child: Center(
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
         ),

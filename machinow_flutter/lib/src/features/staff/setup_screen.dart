@@ -273,7 +273,7 @@ class _SetupScreenState extends State<SetupScreen> {
           children: [
             Icon(
               pin == null ? Icons.location_off_outlined : Icons.location_on_rounded,
-              color: pin == null ? AppColors.inkFaint : AppColors.brand,
+              color: pin == null ? context.palette.inkFaint : AppColors.brand,
             ),
             const SizedBox(width: Insets.sm),
             Expanded(child: Text(status, style: const TextStyle(height: 1.35))),

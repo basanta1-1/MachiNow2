@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/cuisines.dart';
 import '../domain/restaurant.dart';
 import '../theme/app_theme.dart';
 import '../text/texts.dart';
@@ -17,11 +20,7 @@ class BrandMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.28),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.saffron, AppColors.brand],
-        ),
+        gradient: AppColors.sunset,
       ),
       child: Icon(Icons.ramen_dining_rounded, color: Colors.white, size: size * 0.58),
     );
@@ -37,7 +36,7 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = StatusStyle.of(status);
+    final style = StatusStyle.of(context, status);
     final label = statusLabel(context.l10n, status);
     final dot = large ? 10.0 : 8.0;
     return Semantics(
@@ -87,11 +86,11 @@ class Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? AppColors.inkMuted;
+    final fg = color ?? context.palette.inkMuted;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: background ?? AppColors.fill,
+        color: background ?? context.palette.fill,
         borderRadius: const BorderRadius.all(Corners.pill),
       ),
       child: Row(
@@ -122,10 +121,10 @@ class Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Corners.lg),
-        side: BorderSide(color: AppColors.line),
+      color: context.palette.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Corners.lg),
+        side: BorderSide(color: context.palette.line),
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(padding: padding, child: child),
@@ -145,8 +144,8 @@ class SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Insets.sm),
       child: Text(
         text.toUpperCase(),
-        style: const TextStyle(
-          color: AppColors.inkMuted,
+        style: TextStyle(
+          color: context.palette.inkMuted,
           fontSize: 12,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.8,
@@ -190,6 +189,122 @@ class RestaurantName extends StatelessWidget {
         ],
       ),
       style: style,
+    );
+  }
+}
+
+/// A restaurant's cover: the owner's photo, or colorful art for its cuisine.
+class RestaurantCover extends StatelessWidget {
+  const RestaurantCover({super.key, required this.cuisines, this.photo, this.emojiSize = 56});
+
+  final List<String> cuisines;
+  final Uint8List? photo;
+  final double emojiSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = photo;
+    if (bytes != null) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          // Decode at the size shown, not the photo's full size: much less
+          // memory and faster scrolling.
+          final ratio = MediaQuery.devicePixelRatioOf(context);
+          final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 600.0;
+          return Image.memory(
+            bytes,
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+            cacheWidth: (width * ratio).round(),
+            gaplessPlayback: true,
+            errorBuilder: (context, _, _) => _art(),
+          );
+        },
+      );
+    }
+    return _art();
+  }
+
+  Widget _art() {
+    final look = restaurantLook(cuisines);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(look.from), Color(look.to)],
+        ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Two soft circles give the flat gradient some depth.
+          Positioned(right: -30, top: -40, child: _Blob(size: emojiSize * 2.6, alpha: 0.16)),
+          Positioned(left: -20, bottom: -50, child: _Blob(size: emojiSize * 2, alpha: 0.10)),
+          Center(
+            child: Text(look.emoji, style: TextStyle(fontSize: emojiSize, height: 1)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Blob extends StatelessWidget {
+  const _Blob({required this.size, required this.alpha});
+
+  final double size;
+  final double alpha;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: alpha),
+      ),
+    );
+  }
+}
+
+/// Heart that saves a restaurant (and turns on its seats-free alerts).
+class SaveButton extends StatelessWidget {
+  const SaveButton({super.key, required this.saved, required this.onPressed, this.size = 40});
+
+  final bool saved;
+  final VoidCallback onPressed;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      toggled: saved,
+      child: Material(
+        color: palette.surface,
+        shape: const CircleBorder(),
+        elevation: 0,
+        child: IconButton(
+          tooltip: saved ? context.l10n.unsaveTooltip : context.l10n.saveTooltip,
+          constraints: BoxConstraints.tight(Size.square(size)),
+          padding: EdgeInsets.zero,
+          onPressed: onPressed,
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            transitionBuilder: (child, animation) =>
+                ScaleTransition(scale: animation, child: child),
+            child: Icon(
+              saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+              key: ValueKey(saved),
+              size: size * 0.52,
+              color: saved ? AppColors.hotPink : palette.ink,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

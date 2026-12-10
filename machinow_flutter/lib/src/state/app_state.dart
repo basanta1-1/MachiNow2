@@ -3,17 +3,28 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../data/photo_store.dart';
 import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../domain/restaurant.dart';
 import '../services/location_service.dart';
+import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
+import '../services/share_service.dart';
 
 /// How the customer list is ordered.
 enum SortOrder { nearest, seatsFreeFirst }
 
-/// Which side of the app is showing.
-enum AppMode { customer, staff }
+/// The tabs in the bottom bar.
+enum AppTab { explore, saved, shop, settings }
+
+/// Language and theme. Kept apart from the rest of the state so that only
+/// these two settings rebuild the whole app; everything else rebuilds just
+/// the screen that shows it.
+typedef Appearance = ({String? languageCode, String? theme});
+
+/// What happened when the owner tried to set a cover photo.
+enum PhotoResult { saved, cancelled, tooBig, failed }
 
 /// The one place the app's state lives. Screens read from it and call its
 /// methods; they never write to storage themselves.
@@ -21,11 +32,15 @@ class AppState extends ChangeNotifier {
   AppState({
     required this._repository,
     required this._session,
+    required this._photos,
     this._location = const LocationService(),
     this._push = const NoPushNotifications(),
+    this._share = const ShareService(),
+    this._picker = const PhotoPicker(),
     DateTime Function()? clock,
     Duration tickEvery = const Duration(seconds: 30),
-  }) : _clock = clock ?? DateTime.now {
+  }) : _clock = clock ?? DateTime.now,
+       appearance = ValueNotifier((languageCode: _session.languageCode, theme: _session.theme)) {
     _subscription = _repository.watchAll().listen((list) {
       _announceSeatsFree(_restaurants, list);
       _restaurants = list;
@@ -39,6 +54,10 @@ class AppState extends ChangeNotifier {
   final SessionStore _session;
   final LocationService _location;
   final PushNotifications _push;
+  final PhotoStore _photos;
+  final ShareService _share;
+  final PhotoPicker _picker;
+  final ValueNotifier<Appearance> appearance;
   final _seatAlerts = StreamController<Restaurant>.broadcast();
   final DateTime Function() _clock;
   late final StreamSubscription<List<Restaurant>> _subscription;
@@ -47,7 +66,7 @@ class AppState extends ChangeNotifier {
   static const _maxUndoSteps = 20;
 
   List<Restaurant> _restaurants = const [];
-  AppMode mode = AppMode.customer;
+  AppTab tab = AppTab.explore;
   GeoPoint _customerPosition = shibuyaStation;
   bool _usingRealLocation = false;
   final List<Restaurant> _undoStack = [];
@@ -72,18 +91,51 @@ class AppState extends ChangeNotifier {
   }
 
   /// The language the user picked in the app, or null to follow the phone.
-  String? get languageCode => _session.languageCode;
+  String? get languageCode => appearance.value.languageCode;
 
-  Future<void> setLanguage(String code) async {
+  /// 'light' or 'dark', or null to follow the phone.
+  String? get theme => appearance.value.theme;
+
+  Future<void> setLanguage(String? code) async {
     await _session.setLanguageCode(code);
+    _refreshAppearance();
+  }
+
+  Future<void> setTheme(String? theme) async {
+    await _session.setTheme(theme);
+    _refreshAppearance();
+  }
+
+  void _refreshAppearance() {
+    appearance.value = (languageCode: _session.languageCode, theme: _session.theme);
+  }
+
+  void selectTab(AppTab next) {
+    if (tab == next) return;
+    tab = next;
     notifyListeners();
   }
 
-  void switchMode(AppMode next) {
-    if (mode == next) return;
-    mode = next;
+  // ---------------------------------------------------------------- settings
+
+  bool get seatAlertsOn => _session.seatAlertsOn;
+
+  Future<void> setSeatAlertsOn(bool on) async {
+    await _session.setSeatAlertsOn(on);
     notifyListeners();
   }
+
+  /// "Delete my data": name, saved restaurants, settings. Not the shop.
+  Future<void> deleteCustomerData() async {
+    for (final id in _session.followedIds) {
+      await _push.unfollow(id);
+    }
+    await _session.clearCustomerData();
+    _refreshAppearance();
+    notifyListeners();
+  }
+
+  Future<ShareOutcome> share(String text) => _share.share(text);
 
   // ---------------------------------------------------------------- customer side
 
@@ -117,6 +169,15 @@ class AppState extends ChangeNotifier {
       },
     });
     return matches;
+  }
+
+  /// Saved restaurants, the ones with seats free first.
+  List<Restaurant> savedRestaurants() =>
+      nearbyRestaurants(followedOnly: true, sort: SortOrder.seatsFreeFirst);
+
+  int get seatsFreeCount {
+    final at = now;
+    return _restaurants.where((r) => r.statusAt(at) == LiveStatus.seatsFree).length;
   }
 
   double distanceTo(Restaurant r) =>
@@ -172,7 +233,7 @@ class AppState extends ChangeNotifier {
 
   void _announceSeatsFree(List<Restaurant> before, List<Restaurant> after) {
     final followed = _session.followedIds;
-    if (followed.isEmpty) return;
+    if (followed.isEmpty || !_session.seatAlertsOn) return;
     final previous = {for (final r in before) r.id: r};
     final at = now;
     for (final r in after) {
@@ -218,6 +279,40 @@ class AppState extends ChangeNotifier {
     await _repository.upsert(previous.touched(now));
   }
 
+  // ---------------------------------------------------------------- photos
+
+  Uint8List? photoOf(String restaurantId) => _photos.photoOf(restaurantId);
+
+  /// Lets the owner pick a cover photo for their restaurant.
+  Future<PhotoResult> pickMyPhoto() async {
+    final id = _session.myRestaurantId;
+    if (id == null) return PhotoResult.failed;
+    final Uint8List? bytes;
+    try {
+      bytes = await _picker.pick();
+    } on Exception {
+      return PhotoResult.failed;
+    }
+    if (bytes == null) return PhotoResult.cancelled;
+    return setMyPhoto(bytes);
+  }
+
+  Future<PhotoResult> setMyPhoto(Uint8List bytes) async {
+    final id = _session.myRestaurantId;
+    if (id == null) return PhotoResult.failed;
+    final saved = await _photos.setPhoto(id, bytes);
+    if (!saved) return PhotoResult.tooBig;
+    notifyListeners();
+    return PhotoResult.saved;
+  }
+
+  Future<void> removeMyPhoto() async {
+    final id = _session.myRestaurantId;
+    if (id == null) return;
+    await _photos.removePhoto(id);
+    notifyListeners();
+  }
+
   static String newRestaurantId() {
     final random = math.Random.secure();
     final bytes = List.generate(16, (_) => random.nextInt(256));
@@ -229,6 +324,7 @@ class AppState extends ChangeNotifier {
     _ticker.cancel();
     _subscription.cancel();
     _seatAlerts.close();
+    appearance.dispose();
     _repository.dispose();
     super.dispose();
   }

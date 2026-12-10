@@ -1,6 +1,8 @@
 import 'package:machinow/src/data/local_restaurant_repository.dart';
+import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/data/session_store.dart';
 import 'package:machinow/src/services/location_service.dart';
+import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,16 +24,32 @@ class FakeLocation extends LocationService {
 Future<AppState> makeState({
   Map<String, Object> prefs = const {},
   LocationService location = const FakeLocation(),
+  ShareService share = const ShareService(),
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
   final state = AppState(
     repository: LocalRestaurantRepository(sharedPrefs, clock: () => testNow),
     session: SessionStore(sharedPrefs),
+    photos: PhotoStore(sharedPrefs),
     location: location,
+    share: share,
     clock: () => testNow,
   );
   // Let the repository emit its first list.
   await Future<void>.delayed(Duration.zero);
   return state;
+}
+
+/// Records what would have been shared instead of opening a share sheet.
+class FakeShare extends ShareService {
+  FakeShare();
+
+  final List<String> sent = [];
+
+  @override
+  Future<ShareOutcome> share(String text) async {
+    sent.add(text);
+    return ShareOutcome.shared;
+  }
 }

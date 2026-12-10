@@ -51,3 +51,10 @@ become blocking the day Firebase is added.
   function). Unverified shops stay hidden or are clearly labelled.
 - Firebase App Check, so only the real app can write.
 - Privacy policy (location use, what is stored) for both stores.
+
+## v0.8 additions (photos, sharing, settings)
+
+- **Cover photos** are picked from the gallery, shrunk to 1200 px / quality 75 before saving, and refused above 900 KB. They are stored on the phone only. When they move to Firebase Storage: Storage rules must allow writes only by the shop's owner, only `image/jpeg|png|webp`, and under 1 MB; serve them through a resized URL.
+- **Sharing** sends only the restaurant's name, area, public status and a Google Maps link. No customer data is in a shared message.
+- **Delete my data** (Settings) removes the customer's name, saved restaurants and settings from the phone. It keeps the shop the phone manages, because that is the shop's data.
+- **Bundled fonts** (Noto Sans JP and Noto Color Emoji subsets) mean the app makes no font requests at runtime.

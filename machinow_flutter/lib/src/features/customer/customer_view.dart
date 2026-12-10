@@ -3,13 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
+import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import 'restaurant_card.dart';
 import 'restaurant_detail_screen.dart';
-import '../../text/texts.dart';
 
-/// Customer home: who you are, search, filters and nearby restaurants.
+/// Explore tab: a bold header with search, filter chips, then restaurants.
 class CustomerView extends StatefulWidget {
   const CustomerView({super.key, required this.state});
 
@@ -19,7 +20,7 @@ class CustomerView extends StatefulWidget {
   State<CustomerView> createState() => _CustomerViewState();
 }
 
-/// A filter chip is either "seats free now" or a cuisine.
+/// What the chip row filters by. One at a time, like the mock.
 sealed class _Filter {
   const _Filter();
 }
@@ -57,13 +58,7 @@ class _CustomerViewState extends State<CustomerView> {
     super.dispose();
   }
 
-  void _openDetail(Restaurant restaurant) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => RestaurantDetailScreen(state: state, restaurantId: restaurant.id),
-      ),
-    );
-  }
+  void _openDetail(Restaurant restaurant) => openRestaurant(context, state, restaurant.id);
 
   @override
   Widget build(BuildContext context) {
@@ -78,36 +73,11 @@ class _CustomerViewState extends State<CustomerView> {
 
     return CustomScrollView(
       slivers: [
+        SliverToBoxAdapter(child: _hero()),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-          sliver: SliverList.list(
-            children: [
-              _WhoAndWhere(state: state),
-              const SizedBox(height: Insets.lg),
-              TextField(
-                controller: _searchController,
-                onChanged: (value) => setState(() => _query = value),
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search_rounded, color: AppColors.inkMuted),
-                  hintText: context.l10n.searchHint,
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: context.l10n.clearSearch,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () => setState(() {
-                            _searchController.clear();
-                            _query = '';
-                          }),
-                        ),
-                ),
-              ),
-              const SizedBox(height: Insets.md),
-            ],
-          ),
+          padding: const EdgeInsets.only(top: Insets.lg),
+          sliver: SliverToBoxAdapter(child: _filterChips()),
         ),
-        SliverToBoxAdapter(child: _filterChips()),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
           sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
@@ -119,17 +89,143 @@ class _CustomerViewState extends State<CustomerView> {
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
             sliver: SliverList.separated(
               itemCount: results.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Insets.md),
-              itemBuilder: (context, i) => RestaurantCard(
-                restaurant: results[i],
-                distanceMeters: state.distanceTo(results[i]),
-                now: state.now,
-                onTap: () => _openDetail(results[i]),
-              ),
+              separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
+              itemBuilder: (context, i) {
+                final r = results[i];
+                return RestaurantCard(
+                  key: ValueKey(r.id),
+                  restaurant: r,
+                  distanceMeters: state.distanceTo(r),
+                  now: state.now,
+                  photo: state.photoOf(r.id),
+                  saved: state.isFollowing(r.id),
+                  onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
+                  onTap: () => _openDetail(r),
+                );
+              },
             ),
           ),
-        SliverToBoxAdapter(child: _Footer(state: state)),
+        const SliverToBoxAdapter(child: _Footer()),
       ],
+    );
+  }
+
+  Widget _hero() {
+    final l10n = context.l10n;
+    final name = state.customerName;
+    final seatsFree = state.seatsFreeCount;
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: AppColors.sunset,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const BrandMark(size: 32),
+              const SizedBox(width: Insets.sm),
+              const Expanded(
+                child: Text(
+                  'MachiNow',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: const BoxDecoration(
+                  color: Color(0x2EFFFFFF),
+                  borderRadius: BorderRadius.all(Corners.pill),
+                ),
+                child: Text(
+                  l10n.appTagPreview,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Insets.lg),
+          Text(
+            name == null ? l10n.heroHiAnon : l10n.heroHi(name),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            l10n.heroTitle,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              height: 1.1,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.8,
+            ),
+          ),
+          const SizedBox(height: Insets.md),
+          Wrap(
+            spacing: Insets.sm,
+            runSpacing: Insets.sm,
+            children: [
+              _HeroChip(
+                icon: Icons.bolt_rounded,
+                label: l10n.heroSeatsFree(seatsFree),
+                onTap: seatsFree == 0
+                    ? null
+                    : () => setState(() => _filter = const _SeatsFreeFilter()),
+              ),
+              _HeroChip(
+                icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
+                label: state.usingRealLocation ? l10n.distancesFromYou : l10n.distancesFromShibuya,
+                onTap: state.usingRealLocation ? null : state.locateCustomer,
+                trailing: state.usingRealLocation ? null : l10n.useMyLocation,
+              ),
+            ],
+          ),
+          const SizedBox(height: Insets.lg),
+          TextField(
+            controller: _searchController,
+            onChanged: (value) => setState(() => _query = value),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
+              hintText: l10n.searchHint,
+              border: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Corners.pill),
+                borderSide: BorderSide.none,
+              ),
+              enabledBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Corners.pill),
+                borderSide: BorderSide.none,
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Corners.pill),
+                borderSide: BorderSide(color: Colors.white, width: 2),
+              ),
+              suffixIcon: _query.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: l10n.clearSearch,
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => setState(() {
+                        _searchController.clear();
+                        _query = '';
+                      }),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -152,6 +248,8 @@ class _CustomerViewState extends State<CustomerView> {
       );
     }
 
+    Widget emoji(String e) => Text(e, style: const TextStyle(fontSize: 16, height: 1));
+
     final filter = _filter;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -167,27 +265,24 @@ class _CustomerViewState extends State<CustomerView> {
               width: 10,
               height: 10,
               decoration: BoxDecoration(
-                color: StatusStyle.of(LiveStatus.seatsFree).foreground,
+                color: StatusStyle.of(context, LiveStatus.seatsFree).foreground,
                 shape: BoxShape.circle,
               ),
             ),
           ),
           if (state.followedIds.isNotEmpty)
             chip(
-              label: context.l10n.filterFollowing,
+              label: context.l10n.navSaved,
               selected: filter is _FollowingFilter,
               value: const _FollowingFilter(),
-              avatar: Icon(
-                Icons.notifications_active_rounded,
-                size: 16,
-                color: filter is _FollowingFilter ? Colors.white : AppColors.brand,
-              ),
+              avatar: const Icon(Icons.favorite_rounded, size: 16, color: AppColors.hotPink),
             ),
           for (final cuisine in featuredCuisineFilters)
             chip(
               label: cuisineName(context, cuisine),
               selected: filter is _CuisineFilter && filter.cuisine == cuisine,
               value: _CuisineFilter(cuisine),
+              avatar: emoji(cuisineLook(cuisine).emoji),
             ),
         ],
       ),
@@ -195,12 +290,13 @@ class _CustomerViewState extends State<CustomerView> {
   }
 
   Widget _resultsHeader(int count) {
+    final palette = context.palette;
     return Row(
       children: [
         Expanded(
           child: Text(
             context.l10n.resultsCount(count),
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.inkMuted),
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
           ),
         ),
         PopupMenuButton<SortOrder>(
@@ -237,112 +333,50 @@ class _CustomerViewState extends State<CustomerView> {
   }
 }
 
-/// Sign-in (name only, for now) and where distances are measured from.
-class _WhoAndWhere extends StatefulWidget {
-  const _WhoAndWhere({required this.state});
-
-  final AppState state;
-
-  @override
-  State<_WhoAndWhere> createState() => _WhoAndWhereState();
+/// Opens a restaurant's page. Shared by every list and by alerts.
+void openRestaurant(BuildContext context, AppState state, String id) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => RestaurantDetailScreen(state: state, restaurantId: id),
+    ),
+  );
 }
 
-class _WhoAndWhereState extends State<_WhoAndWhere> {
-  final _nameController = TextEditingController();
+/// A see-through pill on the hero header.
+class _HeroChip extends StatelessWidget {
+  const _HeroChip({required this.icon, required this.label, this.onTap, this.trailing});
 
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _signIn() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) return;
-    await widget.state.signIn(name);
-    _nameController.clear();
-  }
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final state = widget.state;
-    final name = state.customerName;
-    return Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (name == null)
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _nameController,
-                    maxLength: 40,
-                    textCapitalization: TextCapitalization.words,
-                    onSubmitted: (_) => _signIn(),
-                    decoration: InputDecoration(hintText: context.l10n.yourName, counterText: ''),
-                  ),
-                ),
-                const SizedBox(width: Insets.sm),
-                FilledButton(onPressed: _signIn, child: Text(context.l10n.signIn)),
+    const style = TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13);
+    return Material(
+      color: const Color(0x2EFFFFFF),
+      shape: const StadiumBorder(),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const StadiumBorder(),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 16, color: Colors.white),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(label, style: style, overflow: TextOverflow.ellipsis),
+              ),
+              if (trailing case final action?) ...[
+                const Text('  ·  ', style: style),
+                Text(action, style: style.copyWith(decoration: TextDecoration.underline)),
               ],
-            )
-          else
-            Row(
-              children: [
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: AppColors.brandSoft,
-                  child: Text(
-                    name.characters.first.toUpperCase(),
-                    style: const TextStyle(color: AppColors.brandDark, fontWeight: FontWeight.w800),
-                  ),
-                ),
-                const SizedBox(width: Insets.md),
-                Expanded(
-                  child: Text(
-                    context.l10n.hiName(name),
-                    style: Theme.of(context).textTheme.titleMedium,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                TextButton(onPressed: state.signOut, child: Text(context.l10n.signOut)),
-              ],
-            ),
-          const SizedBox(height: Insets.md),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: 10),
-            decoration: const BoxDecoration(
-              color: AppColors.fill,
-              borderRadius: BorderRadius.all(Corners.sm),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.place_outlined, size: 18, color: AppColors.brand),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: Text(
-                    state.usingRealLocation
-                        ? context.l10n.distancesFromYou
-                        : context.l10n.distancesFromShibuya,
-                    style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w500),
-                  ),
-                ),
-                if (!state.usingRealLocation)
-                  Flexible(
-                    child: GestureDetector(
-                      onTap: state.locateCustomer,
-                      child: Text(
-                        context.l10n.useMyLocation,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -353,18 +387,23 @@ class _EmptyResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xxl),
       child: Column(
         children: [
-          const Icon(Icons.search_off_rounded, size: 40, color: AppColors.inkFaint),
+          Icon(Icons.search_off_rounded, size: 40, color: palette.inkFaint),
           const SizedBox(height: Insets.md),
           Text(
             context.l10n.noResultsTitle,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
           const SizedBox(height: Insets.xs),
-          Text(context.l10n.noResultsBody, style: const TextStyle(color: AppColors.inkMuted)),
+          Text(
+            context.l10n.noResultsBody,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: palette.inkMuted),
+          ),
         ],
       ),
     );
@@ -372,47 +411,16 @@ class _EmptyResults extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({required this.state});
-
-  final AppState state;
-
-  Future<void> _confirmRestore(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.restoreTitle),
-        content: Text(context.l10n.restoreBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(context.l10n.restore),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true) await state.restoreSampleRestaurants();
-  }
+  const _Footer();
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xxl),
-      child: Column(
-        children: [
-          Text(
-            context.l10n.previewNote,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
-          ),
-          TextButton(
-            onPressed: () => _confirmRestore(context),
-            child: Text(context.l10n.restoreSamples),
-          ),
-        ],
+      child: Text(
+        context.l10n.previewNote,
+        textAlign: TextAlign.center,
+        style: TextStyle(color: context.palette.inkFaint, fontSize: 13),
       ),
     );
   }

@@ -1,10 +1,6 @@
 {
   "@@locale": "en",
   "appTagPreview": "TOKYO · PREVIEW",
-  "modeCustomer": "Find a table",
-  "modeStaff": "Restaurant staff",
-  "languageToggle": "日本語",
-  "languageToggleTooltip": "Change language",
   "seatAlert": "{name} has seats free now",
   "@seatAlert": {
     "placeholders": {
@@ -33,14 +29,6 @@
   "yourName": "Your name",
   "signIn": "Sign in",
   "signOut": "Sign out",
-  "hiName": "Hi, {name}",
-  "@hiName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "distancesFromYou": "Distances from your location",
   "distancesFromShibuya": "Distances from Shibuya Station",
   "useMyLocation": "Use my location",
@@ -83,7 +71,6 @@
   "noLongerListed": "This restaurant is no longer listed.",
   "directions": "Directions",
   "notifyMe": "Notify me",
-  "following": "Following",
   "stoppedFollowing": "Stopped following {name}",
   "@stoppedFollowing": {
     "placeholders": {
@@ -354,5 +341,116 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navExplore": "Explore",
+  "navSaved": "Saved",
+  "navShop": "My shop",
+  "navSettings": "Settings",
+  "heroHi": "Hey {name} 👋",
+  "@heroHi": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "heroHiAnon": "Hey there 👋",
+  "heroTitle": "Where are we eating?",
+  "heroSeatsFree": "{count, plural, =0{No seats free nearby right now} =1{1 place nearby has seats free} other{{count} places nearby have seats free}}",
+  "@heroSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveTooltip": "Save and get seat alerts",
+  "unsaveTooltip": "Remove from saved",
+  "savedTitle": "Saved spots",
+  "savedSubtitle": "We'll tell you when these have seats free.",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedEmptyBody": "Tap the heart on a restaurant and we'll tell you when it has seats free.",
+  "savedExplore": "Find places",
+  "share": "Share",
+  "shareCopied": "Copied! Paste it in LINE, Messenger or anywhere.",
+  "shareRestaurantText": "{name} on MachiNow: {status} right now ({area}).\nDirections: {link}",
+  "@shareRestaurantText": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTitle": "Not on MachiNow yet",
+  "inviteBody": "Know the owner? Invite them, so everyone can see live seats before going.",
+  "inviteButton": "Invite them",
+  "inviteText": "Hi {name}! Join MachiNow so hungry people nearby can see when you have seats free. It's free and takes 2 minutes.",
+  "@inviteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffShareStatus": "Share our status",
+  "staffShareText": "{name}: {status} right now! Come by 🍛\n{link}",
+  "@staffShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAdd": "Add a cover photo",
+  "photoChange": "Change photo",
+  "photoRemove": "Remove photo",
+  "photoHint": "A bright photo of your food or shop front. It shows on your card.",
+  "photoTooBig": "That photo is too big. Try another one.",
+  "photoFailed": "Couldn't open that photo.",
+  "coverPhoto": "Cover photo",
+  "settingsProfile": "Profile",
+  "settingsName": "Name",
+  "settingsNameNotSet": "Not set",
+  "saveButton": "Save",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "Match phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsNotifications": "Notifications",
+  "settingsSeatAlerts": "Seats-free alerts",
+  "settingsSeatAlertsBody": "For restaurants you saved. Phone push comes with the full launch.",
+  "settingsLocation": "Location",
+  "settingsLocationOn": "Using your location",
+  "settingsLocationOff": "Using Shibuya Station",
+  "settingsPrivacy": "Privacy",
+  "settingsWhatWeStore": "What we store",
+  "settingsWhatWeStoreBody": "For now everything stays on this phone: your name, saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.",
+  "settingsDeleteData": "Delete my data",
+  "deleteDataTitle": "Delete your data?",
+  "deleteDataBody": "This removes your name, saved restaurants and settings from this phone. Your restaurant, if you run one, stays.",
+  "delete": "Delete",
+  "dataDeleted": "Your data was deleted",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "settingsLicenses": "Open-source licenses",
+  "settingsTellFriend": "Tell a friend about MachiNow",
+  "tellFriendText": "I use MachiNow to see which restaurants nearby have seats free right now. Try it!",
+  "settingsSamples": "Sample restaurants"
 }

@@ -7,6 +7,7 @@ import '../../domain/restaurant.dart';
 import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../../text/texts.dart';
 
@@ -23,11 +24,14 @@ class RestaurantDetailScreen extends StatelessWidget {
       listenable: state,
       builder: (context, _) {
         final r = state.restaurantById(restaurantId);
+        if (r == null) {
+          return Scaffold(
+            appBar: AppBar(),
+            body: Center(child: Text(context.l10n.noLongerListed)),
+          );
+        }
         return Scaffold(
-          appBar: AppBar(),
-          body: r == null
-              ? Center(child: Text(context.l10n.noLongerListed))
-              : _DetailBody(restaurant: r, state: state),
+          body: _DetailBody(restaurant: r, state: state),
         );
       },
     );
@@ -47,50 +51,162 @@ class _DetailBody extends StatelessWidget {
     final status = r.statusAt(now);
     final meters = state.distanceTo(r);
     final textTheme = Theme.of(context).textTheme;
+    final palette = context.palette;
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xxl),
-      children: [
-        RestaurantName(r.name, isVerified: r.isVerified, style: textTheme.headlineSmall),
-        const SizedBox(height: Insets.sm),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [for (final c in r.cuisines) Tag(cuisineName(context, c))],
-        ),
-        const SizedBox(height: Insets.md),
-        Row(
-          children: [
-            const Icon(Icons.place_outlined, size: 18, color: AppColors.inkMuted),
-            const SizedBox(width: Insets.xs),
-            Expanded(
-              child: Text(
-                [
-                  r.area,
-                  if (r.priceLevel > 0) priceLabel(r.priceLevel),
-                  formatDistance(meters),
-                  context.l10n.aboutWalk(walkMinutes(meters)),
-                ].join(' · '),
-                style: const TextStyle(color: AppColors.inkMuted),
+    Widget circleButton({
+      required IconData icon,
+      required String tooltip,
+      required VoidCallback onPressed,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: IconButton.filled(
+        tooltip: tooltip,
+        style: IconButton.styleFrom(backgroundColor: palette.surface, foregroundColor: palette.ink),
+        onPressed: onPressed,
+        icon: Icon(icon),
+      ),
+    );
+
+    return CustomScrollView(
+      slivers: [
+        SliverAppBar(
+          pinned: true,
+          expandedHeight: 240,
+          backgroundColor: palette.canvas,
+          leading: Padding(
+            padding: const EdgeInsets.all(4),
+            child: IconButton.filled(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              style: IconButton.styleFrom(
+                backgroundColor: palette.surface,
+                foregroundColor: palette.ink,
+              ),
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+          ),
+          actions: [
+            circleButton(
+              icon: Icons.ios_share_rounded,
+              tooltip: context.l10n.share,
+              onPressed: () => RestaurantActions.shareRestaurant(context, state, r),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, right: Insets.sm),
+              child: SaveButton(
+                saved: state.isFollowing(r.id),
+                onPressed: () => RestaurantActions.toggleSave(context, state, r),
               ),
             ),
           ],
+          flexibleSpace: FlexibleSpaceBar(
+            background: RestaurantCover(
+              cuisines: r.cuisines,
+              photo: state.photoOf(r.id),
+              emojiSize: 84,
+            ),
+          ),
         ),
-        const SizedBox(height: Insets.lg),
-        _Actions(restaurant: r, state: state),
-        const SizedBox(height: Insets.xl),
-        Panel(
-          child: _LiveSection(restaurant: r, status: status),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
+          sliver: SliverList.list(
+            children: [
+              RestaurantName(r.name, isVerified: r.isVerified, style: textTheme.headlineSmall),
+              const SizedBox(height: Insets.sm),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [for (final c in r.cuisines) Tag(cuisineName(context, c))],
+              ),
+              const SizedBox(height: Insets.md),
+              Row(
+                children: [
+                  Icon(Icons.place_outlined, size: 18, color: palette.inkMuted),
+                  const SizedBox(width: Insets.xs),
+                  Expanded(
+                    child: Text(
+                      [
+                        r.area,
+                        if (r.priceLevel > 0) priceLabel(r.priceLevel),
+                        formatDistance(meters),
+                        context.l10n.aboutWalk(walkMinutes(meters)),
+                      ].join(' · '),
+                      style: TextStyle(color: palette.inkMuted),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.lg),
+              _Actions(restaurant: r, state: state),
+              const SizedBox(height: Insets.xl),
+              if (!r.hasJoined) ...[
+                _InviteCard(restaurant: r, state: state),
+                const SizedBox(height: Insets.lg),
+              ],
+              Panel(
+                child: _LiveSection(restaurant: r, status: status),
+              ),
+              if (r.busyHours.isNotEmpty) ...[
+                const SizedBox(height: Insets.lg),
+                Panel(
+                  child: _BusyHours(hours: r.busyHours, now: now),
+                ),
+              ],
+              const SizedBox(height: Insets.lg),
+              _TrustNote(restaurant: r, now: now),
+            ],
+          ),
         ),
-        if (r.busyHours.isNotEmpty) ...[
-          const SizedBox(height: Insets.lg),
-          Panel(
-            child: _BusyHours(hours: r.busyHours, now: now),
+      ],
+    );
+  }
+}
+
+/// Growth loop for the shop side: customers invite places that haven't joined.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({required this.restaurant, required this.state});
+
+  final Restaurant restaurant;
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Container(
+      padding: const EdgeInsets.all(Insets.lg),
+      decoration: const BoxDecoration(
+        gradient: AppColors.sunset,
+        borderRadius: BorderRadius.all(Corners.lg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.inviteTitle,
+            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: Insets.xs),
+          Text(
+            l10n.inviteBody,
+            style: const TextStyle(color: Colors.white, height: 1.4, fontWeight: FontWeight.w500),
+          ),
+          const SizedBox(height: Insets.md),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppColors.brand,
+              minimumSize: const Size(0, 44),
+            ),
+            onPressed: () => RestaurantActions.shareTextAndConfirm(
+              context,
+              state,
+              l10n.inviteText(restaurant.name),
+            ),
+            icon: const Icon(Icons.send_rounded),
+            label: Text(l10n.inviteButton),
           ),
         ],
-        const SizedBox(height: Insets.lg),
-        _TrustNote(restaurant: r, now: now),
-      ],
+      ),
     );
   }
 }
@@ -125,13 +241,13 @@ class _Actions extends StatelessWidget {
           const SizedBox(width: Insets.md),
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () => _toggleFollow(context, following),
+              onPressed: () => RestaurantActions.toggleSave(context, state, r),
               style: following
                   ? OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 52),
-                      backgroundColor: AppColors.brandSoft,
-                      foregroundColor: AppColors.brandDark,
-                      side: const BorderSide(color: AppColors.brandSoft),
+                      backgroundColor: context.palette.brandSoft,
+                      foregroundColor: context.palette.brandDark,
+                      side: BorderSide(color: context.palette.brandSoft),
                     )
                   : OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
               icon: Icon(
@@ -143,21 +259,6 @@ class _Actions extends StatelessWidget {
         ],
       ],
     );
-  }
-
-  Future<void> _toggleFollow(BuildContext context, bool following) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final l10n = context.l10n;
-    await state.setFollowing(restaurant.id, follow: !following);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            following ? l10n.stoppedFollowing(restaurant.name) : l10n.willNotify(restaurant.name),
-          ),
-        ),
-      );
   }
 }
 
@@ -235,7 +336,7 @@ class _Metric extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.inkMuted, fontSize: 13)),
+        Text(label, style: TextStyle(color: context.palette.inkMuted, fontSize: 13)),
         const SizedBox(height: 2),
         Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
       ],
@@ -297,17 +398,17 @@ class _BusyHours extends StatelessWidget {
                       Container(
                         height: hours.contains(h) ? 36 : 14,
                         decoration: BoxDecoration(
-                          color: hours.contains(h) ? AppColors.saffron : AppColors.fill,
+                          color: hours.contains(h) ? AppColors.saffron : context.palette.fill,
                           borderRadius: const BorderRadius.all(Radius.circular(4)),
                           border: h == currentHour
-                              ? Border.all(color: AppColors.ink, width: 1.5)
+                              ? Border.all(color: context.palette.ink, width: 1.5)
                               : null,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         h % 3 == 0 ? '$h' : '',
-                        style: const TextStyle(fontSize: 11, color: AppColors.inkFaint),
+                        style: TextStyle(fontSize: 11, color: context.palette.inkFaint),
                       ),
                     ],
                   ),
@@ -334,10 +435,10 @@ class _TrustNote extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.verified_user_outlined, size: 18, color: AppColors.inkMuted),
+        Icon(Icons.verified_user_outlined, size: 18, color: context.palette.inkMuted),
         const SizedBox(width: Insets.sm),
         Expanded(
-          child: Text(text, style: const TextStyle(color: AppColors.inkMuted, height: 1.4)),
+          child: Text(text, style: TextStyle(color: context.palette.inkMuted, height: 1.4)),
         ),
       ],
     );

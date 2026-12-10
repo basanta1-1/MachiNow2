@@ -101,30 +101,6 @@ abstract class AppLocalizations {
   /// **'TOKYO · PREVIEW'**
   String get appTagPreview;
 
-  /// No description provided for @modeCustomer.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a table'**
-  String get modeCustomer;
-
-  /// No description provided for @modeStaff.
-  ///
-  /// In en, this message translates to:
-  /// **'Restaurant staff'**
-  String get modeStaff;
-
-  /// No description provided for @languageToggle.
-  ///
-  /// In en, this message translates to:
-  /// **'日本語'**
-  String get languageToggle;
-
-  /// No description provided for @languageToggleTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Change language'**
-  String get languageToggleTooltip;
-
   /// No description provided for @seatAlert.
   ///
   /// In en, this message translates to:
@@ -208,12 +184,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign out'**
   String get signOut;
-
-  /// No description provided for @hiName.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi, {name}'**
-  String hiName(String name);
 
   /// No description provided for @distancesFromYou.
   ///
@@ -322,12 +292,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notify me'**
   String get notifyMe;
-
-  /// No description provided for @following.
-  ///
-  /// In en, this message translates to:
-  /// **'Following'**
-  String get following;
 
   /// No description provided for @stoppedFollowing.
   ///
@@ -976,6 +940,377 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Gets busy at {hour}:00, go now'**
   String hintGoNow(int hour);
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get navSaved;
+
+  /// No description provided for @navShop.
+  ///
+  /// In en, this message translates to:
+  /// **'My shop'**
+  String get navShop;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @heroHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey {name} 👋'**
+  String heroHi(String name);
+
+  /// No description provided for @heroHiAnon.
+  ///
+  /// In en, this message translates to:
+  /// **'Hey there 👋'**
+  String get heroHiAnon;
+
+  /// No description provided for @heroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where are we eating?'**
+  String get heroTitle;
+
+  /// No description provided for @heroSeatsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No seats free nearby right now} =1{1 place nearby has seats free} other{{count} places nearby have seats free}}'**
+  String heroSeatsFree(int count);
+
+  /// No description provided for @saveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and get seat alerts'**
+  String get saveTooltip;
+
+  /// No description provided for @unsaveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get unsaveTooltip;
+
+  /// No description provided for @savedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved spots'**
+  String get savedTitle;
+
+  /// No description provided for @savedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll tell you when these have seats free.'**
+  String get savedSubtitle;
+
+  /// No description provided for @savedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing saved yet'**
+  String get savedEmptyTitle;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a restaurant and we\'ll tell you when it has seats free.'**
+  String get savedEmptyBody;
+
+  /// No description provided for @savedExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Find places'**
+  String get savedExplore;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied! Paste it in LINE, Messenger or anywhere.'**
+  String get shareCopied;
+
+  /// No description provided for @shareRestaurantText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  );
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on MachiNow yet'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Know the owner? Invite them, so everyone can see live seats before going.'**
+  String get inviteBody;
+
+  /// No description provided for @inviteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite them'**
+  String get inviteButton;
+
+  /// No description provided for @inviteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi {name}! Join MachiNow so hungry people nearby can see when you have seats free. It\'s free and takes 2 minutes.'**
+  String inviteText(String name);
+
+  /// No description provided for @staffShareStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Share our status'**
+  String get staffShareStatus;
+
+  /// No description provided for @staffShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {status} right now! Come by 🍛\n{link}'**
+  String staffShareText(String link, String name, String status);
+
+  /// No description provided for @photoAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a cover photo'**
+  String get photoAdd;
+
+  /// No description provided for @photoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get photoChange;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get photoRemove;
+
+  /// No description provided for @photoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A bright photo of your food or shop front. It shows on your card.'**
+  String get photoHint;
+
+  /// No description provided for @photoTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too big. Try another one.'**
+  String get photoTooBig;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that photo.'**
+  String get photoFailed;
+
+  /// No description provided for @coverPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover photo'**
+  String get coverPhoto;
+
+  /// No description provided for @settingsProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get settingsProfile;
+
+  /// No description provided for @settingsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settingsName;
+
+  /// No description provided for @settingsNameNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settingsNameNotSet;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveButton;
+
+  /// No description provided for @settingsAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsAppearance;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Match phone'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @settingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotifications;
+
+  /// No description provided for @settingsSeatAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats-free alerts'**
+  String get settingsSeatAlerts;
+
+  /// No description provided for @settingsSeatAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For restaurants you saved. Phone push comes with the full launch.'**
+  String get settingsSeatAlertsBody;
+
+  /// No description provided for @settingsLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get settingsLocation;
+
+  /// No description provided for @settingsLocationOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Using your location'**
+  String get settingsLocationOn;
+
+  /// No description provided for @settingsLocationOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Using Shibuya Station'**
+  String get settingsLocationOff;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsWhatWeStore.
+  ///
+  /// In en, this message translates to:
+  /// **'What we store'**
+  String get settingsWhatWeStore;
+
+  /// No description provided for @settingsWhatWeStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'For now everything stays on this phone: your name, saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.'**
+  String get settingsWhatWeStoreBody;
+
+  /// No description provided for @settingsDeleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get settingsDeleteData;
+
+  /// No description provided for @deleteDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your data?'**
+  String get deleteDataTitle;
+
+  /// No description provided for @deleteDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes your name, saved restaurants and settings from this phone. Your restaurant, if you run one, stays.'**
+  String get deleteDataBody;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @dataDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was deleted'**
+  String get dataDeleted;
+
+  /// No description provided for @settingsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsAbout;
+
+  /// No description provided for @settingsVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get settingsVersion;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-source licenses'**
+  String get settingsLicenses;
+
+  /// No description provided for @settingsTellFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell a friend about MachiNow'**
+  String get settingsTellFriend;
+
+  /// No description provided for @tellFriendText.
+  ///
+  /// In en, this message translates to:
+  /// **'I use MachiNow to see which restaurants nearby have seats free right now. Try it!'**
+  String get tellFriendText;
+
+  /// No description provided for @settingsSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample restaurants'**
+  String get settingsSamples;
 }
 
 class _AppLocalizationsDelegate

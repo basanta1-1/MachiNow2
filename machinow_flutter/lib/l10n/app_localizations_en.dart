@@ -13,18 +13,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTagPreview => 'TOKYO · PREVIEW';
 
   @override
-  String get modeCustomer => 'Find a table';
-
-  @override
-  String get modeStaff => 'Restaurant staff';
-
-  @override
-  String get languageToggle => '日本語';
-
-  @override
-  String get languageToggleTooltip => 'Change language';
-
-  @override
   String seatAlert(String name) {
     return '$name has seats free now';
   }
@@ -75,11 +63,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOut => 'Sign out';
-
-  @override
-  String hiName(String name) {
-    return 'Hi, $name';
-  }
 
   @override
   String get distancesFromYou => 'Distances from your location';
@@ -142,9 +125,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifyMe => 'Notify me';
-
-  @override
-  String get following => 'Following';
 
   @override
   String stoppedFollowing(String name) {
@@ -539,4 +519,216 @@ class AppLocalizationsEn extends AppLocalizations {
   String hintGoNow(int hour) {
     return 'Gets busy at $hour:00, go now';
   }
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navSaved => 'Saved';
+
+  @override
+  String get navShop => 'My shop';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String heroHi(String name) {
+    return 'Hey $name 👋';
+  }
+
+  @override
+  String get heroHiAnon => 'Hey there 👋';
+
+  @override
+  String get heroTitle => 'Where are we eating?';
+
+  @override
+  String heroSeatsFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places nearby have seats free',
+      one: '1 place nearby has seats free',
+      zero: 'No seats free nearby right now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveTooltip => 'Save and get seat alerts';
+
+  @override
+  String get unsaveTooltip => 'Remove from saved';
+
+  @override
+  String get savedTitle => 'Saved spots';
+
+  @override
+  String get savedSubtitle => 'We\'ll tell you when these have seats free.';
+
+  @override
+  String get savedEmptyTitle => 'Nothing saved yet';
+
+  @override
+  String get savedEmptyBody =>
+      'Tap the heart on a restaurant and we\'ll tell you when it has seats free.';
+
+  @override
+  String get savedExplore => 'Find places';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get shareCopied => 'Copied! Paste it in LINE, Messenger or anywhere.';
+
+  @override
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
+    return '$name on MachiNow: $status right now ($area).\nDirections: $link';
+  }
+
+  @override
+  String get inviteTitle => 'Not on MachiNow yet';
+
+  @override
+  String get inviteBody =>
+      'Know the owner? Invite them, so everyone can see live seats before going.';
+
+  @override
+  String get inviteButton => 'Invite them';
+
+  @override
+  String inviteText(String name) {
+    return 'Hi $name! Join MachiNow so hungry people nearby can see when you have seats free. It\'s free and takes 2 minutes.';
+  }
+
+  @override
+  String get staffShareStatus => 'Share our status';
+
+  @override
+  String staffShareText(String link, String name, String status) {
+    return '$name: $status right now! Come by 🍛\n$link';
+  }
+
+  @override
+  String get photoAdd => 'Add a cover photo';
+
+  @override
+  String get photoChange => 'Change photo';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoHint =>
+      'A bright photo of your food or shop front. It shows on your card.';
+
+  @override
+  String get photoTooBig => 'That photo is too big. Try another one.';
+
+  @override
+  String get photoFailed => 'Couldn\'t open that photo.';
+
+  @override
+  String get coverPhoto => 'Cover photo';
+
+  @override
+  String get settingsProfile => 'Profile';
+
+  @override
+  String get settingsName => 'Name';
+
+  @override
+  String get settingsNameNotSet => 'Not set';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get settingsAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'Match phone';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get settingsNotifications => 'Notifications';
+
+  @override
+  String get settingsSeatAlerts => 'Seats-free alerts';
+
+  @override
+  String get settingsSeatAlertsBody =>
+      'For restaurants you saved. Phone push comes with the full launch.';
+
+  @override
+  String get settingsLocation => 'Location';
+
+  @override
+  String get settingsLocationOn => 'Using your location';
+
+  @override
+  String get settingsLocationOff => 'Using Shibuya Station';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsWhatWeStore => 'What we store';
+
+  @override
+  String get settingsWhatWeStoreBody =>
+      'For now everything stays on this phone: your name, saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.';
+
+  @override
+  String get settingsDeleteData => 'Delete my data';
+
+  @override
+  String get deleteDataTitle => 'Delete your data?';
+
+  @override
+  String get deleteDataBody =>
+      'This removes your name, saved restaurants and settings from this phone. Your restaurant, if you run one, stays.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get dataDeleted => 'Your data was deleted';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get settingsVersion => 'Version';
+
+  @override
+  String get settingsLicenses => 'Open-source licenses';
+
+  @override
+  String get settingsTellFriend => 'Tell a friend about MachiNow';
+
+  @override
+  String get tellFriendText =>
+      'I use MachiNow to see which restaurants nearby have seats free right now. Try it!';
+
+  @override
+  String get settingsSamples => 'Sample restaurants';
 }

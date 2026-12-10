@@ -4,6 +4,8 @@ import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../services/maps_links.dart';
+import '../../widgets/actions.dart';
 import 'setup_screen.dart';
 import '../../text/texts.dart';
 
@@ -30,7 +32,24 @@ class StaffView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
       children: [
+        _PhotoPanel(state: state, restaurant: r),
+        const SizedBox(height: Insets.lg),
         _OverviewPanel(state: state, restaurant: r, status: status),
+        const SizedBox(height: Insets.md),
+        FilledButton.tonalIcon(
+          onPressed: () => RestaurantActions.shareTextAndConfirm(
+            context,
+            state,
+            // Generated parameters are alphabetical: link, name, status.
+            context.l10n.staffShareText(
+              MapsLinks.googleDirections(r.latitude, r.longitude).toString(),
+              r.name,
+              statusLabel(context.l10n, status),
+            ),
+          ),
+          icon: const Icon(Icons.campaign_rounded),
+          label: Text(context.l10n.staffShareStatus),
+        ),
         if (r.isOpen) ...[
           const SizedBox(height: Insets.lg),
           if (r.countsSeats)
@@ -103,7 +122,7 @@ class _Welcome extends StatelessWidget {
               const SizedBox(height: Insets.sm),
               Text(
                 context.l10n.welcomeBody,
-                style: const TextStyle(color: AppColors.inkMuted, fontSize: 16, height: 1.4),
+                style: TextStyle(color: context.palette.inkMuted, fontSize: 16, height: 1.4),
               ),
               const SizedBox(height: Insets.xl),
               for (final (icon, text) in [
@@ -136,6 +155,75 @@ class _Welcome extends StatelessWidget {
   }
 }
 
+/// The cover photo customers see on the restaurant's card.
+class _PhotoPanel extends StatelessWidget {
+  const _PhotoPanel({required this.state, required this.restaurant});
+
+  final AppState state;
+  final Restaurant restaurant;
+
+  Future<void> _pick(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final result = await state.pickMyPhoto();
+    final problem = switch (result) {
+      PhotoResult.tooBig => l10n.photoTooBig,
+      PhotoResult.failed => l10n.photoFailed,
+      PhotoResult.saved || PhotoResult.cancelled => null,
+    };
+    if (problem != null) messenger.showSnackBar(SnackBar(content: Text(problem)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final photo = state.photoOf(restaurant.id);
+    return Panel(
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: 150,
+            child: RestaurantCover(cuisines: restaurant.cuisines, photo: photo),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(Insets.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  photo == null ? l10n.photoHint : l10n.coverPhoto,
+                  style: TextStyle(color: context.palette.inkMuted, height: 1.35),
+                ),
+                const SizedBox(height: Insets.md),
+                Wrap(
+                  spacing: Insets.sm,
+                  runSpacing: Insets.sm,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () => _pick(context),
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                      icon: const Icon(Icons.add_a_photo_rounded),
+                      label: Text(photo == null ? l10n.photoAdd : l10n.photoChange),
+                    ),
+                    if (photo != null)
+                      OutlinedButton.icon(
+                        onPressed: state.removeMyPhoto,
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: Text(l10n.photoRemove),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _OverviewPanel extends StatelessWidget {
   const _OverviewPanel({required this.state, required this.restaurant, required this.status});
 
@@ -162,7 +250,7 @@ class _OverviewPanel extends StatelessWidget {
               ),
               Text(
                 r.isOpen ? context.l10n.open : context.l10n.closed,
-                style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.inkMuted),
+                style: TextStyle(fontWeight: FontWeight.w700, color: context.palette.inkMuted),
               ),
               const SizedBox(width: Insets.sm),
               Switch(
@@ -176,26 +264,26 @@ class _OverviewPanel extends StatelessWidget {
           const SizedBox(height: Insets.sm),
           Row(
             children: [
-              Text(context.l10n.customersSee, style: const TextStyle(color: AppColors.inkMuted)),
+              Text(context.l10n.customersSee, style: TextStyle(color: context.palette.inkMuted)),
               Flexible(child: StatusPill(status)),
             ],
           ),
           const SizedBox(height: Insets.sm),
           Text(
             context.l10n.lastUpdate(formatAgo(context.l10n, r.updatedAt, state.now)),
-            style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
+            style: TextStyle(color: context.palette.inkFaint, fontSize: 13),
           ),
           if (!r.isVerified) ...[
             const SizedBox(height: Insets.md),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.verified_outlined, size: 18, color: AppColors.inkMuted),
+                Icon(Icons.verified_outlined, size: 18, color: context.palette.inkMuted),
                 const SizedBox(width: Insets.sm),
                 Expanded(
                   child: Text(
                     context.l10n.notVerifiedNote,
-                    style: const TextStyle(color: AppColors.inkMuted, fontSize: 13, height: 1.35),
+                    style: TextStyle(color: context.palette.inkMuted, fontSize: 13, height: 1.35),
                   ),
                 ),
               ],
@@ -230,7 +318,7 @@ class _QuickPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget button(QuickLevel level, LiveStatus look, IconData icon) {
-      final style = StatusStyle.of(look);
+      final style = StatusStyle.of(context, look);
       final selected = restaurant.level == level;
       return Expanded(
         child: Padding(
@@ -371,7 +459,7 @@ class _Counter extends StatelessWidget {
             children: [
               Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-              Text(hint, style: const TextStyle(color: AppColors.inkMuted, fontSize: 13)),
+              Text(hint, style: TextStyle(color: context.palette.inkMuted, fontSize: 13)),
             ],
           ),
         ),

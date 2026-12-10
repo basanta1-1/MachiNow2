@@ -13,18 +13,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get appTagPreview => '試用版';
 
   @override
-  String get modeCustomer => 'お店をさがす';
-
-  @override
-  String get modeStaff => 'お店の方';
-
-  @override
-  String get languageToggle => 'English';
-
-  @override
-  String get languageToggleTooltip => '言語を切り替え';
-
-  @override
   String seatAlert(String name) {
     return '$name に空席が出ました';
   }
@@ -69,11 +57,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get signOut => 'サインアウト';
-
-  @override
-  String hiName(String name) {
-    return 'こんにちは、$nameさん';
-  }
 
   @override
   String get distancesFromYou => '現在地からの距離';
@@ -134,9 +117,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notifyMe => '空席を通知';
-
-  @override
-  String get following => 'フォロー中';
 
   @override
   String stoppedFollowing(String name) {
@@ -507,4 +487,209 @@ class AppLocalizationsJa extends AppLocalizations {
   String hintGoNow(int hour) {
     return '$hour時から混みます。今がおすすめ';
   }
+
+  @override
+  String get navExplore => 'さがす';
+
+  @override
+  String get navSaved => '保存';
+
+  @override
+  String get navShop => 'お店';
+
+  @override
+  String get navSettings => '設定';
+
+  @override
+  String heroHi(String name) {
+    return '$nameさん、こんにちは 👋';
+  }
+
+  @override
+  String get heroHiAnon => 'こんにちは 👋';
+
+  @override
+  String get heroTitle => '今日はどこで食べる？';
+
+  @override
+  String heroSeatsFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '近くの$count軒に空席あり',
+      zero: 'いま空席のあるお店はありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveTooltip => '保存して空席を通知';
+
+  @override
+  String get unsaveTooltip => '保存を解除';
+
+  @override
+  String get savedTitle => '保存したお店';
+
+  @override
+  String get savedSubtitle => '空席が出たらお知らせします。';
+
+  @override
+  String get savedEmptyTitle => 'まだ保存したお店はありません';
+
+  @override
+  String get savedEmptyBody => 'お店のハートをタップすると、空席が出たときにお知らせします。';
+
+  @override
+  String get savedExplore => 'お店をさがす';
+
+  @override
+  String get share => 'シェア';
+
+  @override
+  String get shareCopied => 'コピーしました！LINEやメッセンジャーに貼り付けてください。';
+
+  @override
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
+    return 'MachiNowで$nameをチェック：いま「$status」（$area）\n地図: $link';
+  }
+
+  @override
+  String get inviteTitle => 'まだMachiNowに参加していません';
+
+  @override
+  String get inviteBody => 'お店の方をご存じなら招待してみましょう。行く前に空席がわかるようになります。';
+
+  @override
+  String get inviteButton => '招待する';
+
+  @override
+  String inviteText(String name) {
+    return '$nameさんへ：MachiNowに参加しませんか？近くのお客さんに空席状況を伝えられます。無料で2分で始められます。';
+  }
+
+  @override
+  String get staffShareStatus => '空席状況をシェア';
+
+  @override
+  String staffShareText(String link, String name, String status) {
+    return '$name：いま「$status」です！ぜひお越しください 🍛\n$link';
+  }
+
+  @override
+  String get photoAdd => 'カバー写真を追加';
+
+  @override
+  String get photoChange => '写真を変更';
+
+  @override
+  String get photoRemove => '写真を削除';
+
+  @override
+  String get photoHint => '料理やお店の外観の明るい写真がおすすめ。カードに表示されます。';
+
+  @override
+  String get photoTooBig => '写真が大きすぎます。別の写真をお試しください。';
+
+  @override
+  String get photoFailed => '写真を開けませんでした。';
+
+  @override
+  String get coverPhoto => 'カバー写真';
+
+  @override
+  String get settingsProfile => 'プロフィール';
+
+  @override
+  String get settingsName => '名前';
+
+  @override
+  String get settingsNameNotSet => '未設定';
+
+  @override
+  String get saveButton => '保存';
+
+  @override
+  String get settingsAppearance => '表示';
+
+  @override
+  String get settingsTheme => 'テーマ';
+
+  @override
+  String get themeSystem => '端末に合わせる';
+
+  @override
+  String get themeLight => 'ライト';
+
+  @override
+  String get themeDark => 'ダーク';
+
+  @override
+  String get settingsLanguage => '言語';
+
+  @override
+  String get settingsNotifications => '通知';
+
+  @override
+  String get settingsSeatAlerts => '空席のお知らせ';
+
+  @override
+  String get settingsSeatAlertsBody => '保存したお店が対象です。プッシュ通知は正式版で対応します。';
+
+  @override
+  String get settingsLocation => '位置情報';
+
+  @override
+  String get settingsLocationOn => '現在地を使用中';
+
+  @override
+  String get settingsLocationOff => '渋谷駅を基準にしています';
+
+  @override
+  String get settingsPrivacy => 'プライバシー';
+
+  @override
+  String get settingsWhatWeStore => '保存しているデータ';
+
+  @override
+  String get settingsWhatWeStoreBody =>
+      '現在はすべてこの端末内に保存されます（名前、保存したお店、設定）。位置情報は距離の計算にのみ使い、保存も送信もしません。';
+
+  @override
+  String get settingsDeleteData => 'データを削除';
+
+  @override
+  String get deleteDataTitle => 'データを削除しますか？';
+
+  @override
+  String get deleteDataBody => '名前、保存したお店、設定をこの端末から削除します。登録したお店はそのまま残ります。';
+
+  @override
+  String get delete => '削除';
+
+  @override
+  String get dataDeleted => 'データを削除しました';
+
+  @override
+  String get settingsAbout => 'アプリについて';
+
+  @override
+  String get settingsVersion => 'バージョン';
+
+  @override
+  String get settingsLicenses => 'オープンソースライセンス';
+
+  @override
+  String get settingsTellFriend => '友だちにMachiNowを教える';
+
+  @override
+  String get tellFriendText => 'MachiNowで近くのお店の空席がリアルタイムでわかるよ。使ってみて！';
+
+  @override
+  String get settingsSamples => 'サンプルのお店';
 }
