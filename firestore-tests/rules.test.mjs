@@ -68,6 +68,16 @@ await check('unknown collection denied', assertFails(setDoc(doc(owner, 'users/ow
 await check('owner writes own check photos', assertSucceeds(setDoc(doc(owner, 'shopChecks/owner1'), { permit: 'abc' })));
 await check('guest cannot read check photos', assertFails(getDoc(doc(guest, 'shopChecks/owner1'))));
 
+await check('owner saves own cover photo', assertSucceeds(setDoc(doc(owner, 'photos/owner1'), { data: 'abc', owner: 'owner1' })));
+await check('owner cannot save another shop cover', assertFails(setDoc(doc(owner, 'photos/owner2'), { data: 'abc', owner: 'owner1' })));
+await check('guest cannot save a photo', assertFails(setDoc(doc(guest, 'photos/guest1'), { data: 'abc', owner: 'guest1' })));
+await check('guest sees cover photo', assertSucceeds(getDoc(doc(guest, 'photos/owner1'))));
+await check('owner saves post photo', assertSucceeds(setDoc(doc(owner, 'photos/post-' + 'a'.repeat(32)), { data: 'abc', owner: 'owner1' })));
+await check('other cannot overwrite post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'a'.repeat(32)), { data: 'x', owner: 'owner2' })));
+await check('photo too big refused', assertFails(setDoc(doc(owner, 'photos/owner1'), { data: 'x'.repeat(500001), owner: 'owner1' })));
+await check('post with hasPhoto ok', assertSucceeds(setDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { restaurantId: 'owner1', kind: 'news', text: 'New menu', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('admin reads check photos', assertSucceeds(getDoc(doc(admin, 'shopChecks/owner1'))));
+
 console.log(`\n${n - bad}/${n} passed`);
 await env.cleanup();
 process.exit(bad ? 1 : 0);

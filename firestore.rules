@@ -115,9 +115,26 @@ service cloud.firestore {
       allow write: if realAccount()
         && request.auth.uid == shopId
         && request.resource.data.keys().hasOnly(['permit', 'storefront'])
-        && isText(request.resource.data.get('permit', ''), 400000)
-        && isText(request.resource.data.get('storefront', ''), 400000);
+        && isText(request.resource.data.get('permit', ''), 500000)
+        && isText(request.resource.data.get('storefront', ''), 500000);
       allow delete: if isAdmin();
+    }
+
+    // Cover photos (id = shop id) and post photos (id = "post-" + post id),
+    // small JPEGs stored as text. Anyone using the app can see them.
+    match /photos/{photoId} {
+      allow read: if signedIn();
+      allow create: if realAccount()
+        && request.resource.data.keys().hasOnly(['data', 'owner'])
+        && request.resource.data.owner == request.auth.uid
+        && (photoId == request.auth.uid || photoId.matches('post-[0-9a-f]{32}'))
+        && isText(request.resource.data.data, 500000);
+      allow update: if realAccount()
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.keys().hasOnly(['data', 'owner'])
+        && request.resource.data.owner == request.auth.uid
+        && isText(request.resource.data.data, 500000);
+      allow delete: if isAdmin() || (realAccount() && resource.data.owner == request.auth.uid);
     }
 
     // Feed posts: 140 characters, no links, gone after 24 hours.
@@ -126,7 +143,7 @@ service cloud.firestore {
         && resource.data.createdAt > request.time - duration.value(24, 'h');
 
       allow create: if realAccount()
-        && request.resource.data.keys().hasOnly(['restaurantId', 'kind', 'text', 'createdAt', 'photo'])
+        && request.resource.data.keys().hasOnly(['restaurantId', 'kind', 'text', 'createdAt', 'hasPhoto'])
         && request.resource.data.restaurantId == request.auth.uid
         && shopIsApproved(request.auth.uid)
         && request.resource.data.kind in ['special', 'offer', 'newDish', 'news']
@@ -134,7 +151,7 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && !request.resource.data.text.lower().matches('.*(https?:|www[.]|[.](com|jp|net|org|io|ly)(/|$| )).*')
         && request.resource.data.createdAt == request.time
-        && isText(request.resource.data.get('photo', ''), 300000);
+        && request.resource.data.get('hasPhoto', false) is bool;
 
       allow delete: if isAdmin()
         || (realAccount() && resource.data.restaurantId == request.auth.uid);

@@ -18,8 +18,11 @@ class PhotoStore {
   final SharedPreferences _prefs;
   final Map<String, Uint8List?> _cache = {};
 
-  Uint8List? photoOf(String restaurantId) => _cache.putIfAbsent(restaurantId, () {
-    final encoded = _prefs.getString('$_prefix$restaurantId');
+  /// Fires when a photo arrives from somewhere else (the live server).
+  Stream<void> get changes => const Stream.empty();
+
+  Uint8List? photoOf(String key) => _cache.putIfAbsent(key, () {
+    final encoded = _prefs.getString('$_prefix$key');
     if (encoded == null) return null;
     try {
       return base64Decode(encoded);
@@ -29,15 +32,15 @@ class PhotoStore {
   });
 
   /// Saves [bytes] as the restaurant's photo. Returns false when too big.
-  Future<bool> setPhoto(String restaurantId, Uint8List bytes) async {
+  Future<bool> setPhoto(String key, Uint8List bytes) async {
     if (bytes.isEmpty || bytes.length > maxBytes) return false;
-    await _prefs.setString('$_prefix$restaurantId', base64Encode(bytes));
-    _cache[restaurantId] = bytes;
+    await _prefs.setString('$_prefix$key', base64Encode(bytes));
+    _cache[key] = bytes;
     return true;
   }
 
-  Future<void> removePhoto(String restaurantId) async {
-    await _prefs.remove('$_prefix$restaurantId');
-    _cache[restaurantId] = null;
+  Future<void> removePhoto(String key) async {
+    await _prefs.remove('$_prefix$key');
+    _cache[key] = null;
   }
 }

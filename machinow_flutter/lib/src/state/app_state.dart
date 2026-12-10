@@ -73,6 +73,10 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     });
     _accountChanges = _account?.changes.listen((_) => notifyListeners());
+    _remoteChanges = [
+      _posts.changes.listen((_) => notifyListeners()),
+      _photos.changes.listen((_) => notifyListeners()),
+    ];
     // Keeps "updated 3m ago" and the outdated check current.
     _ticker = Timer.periodic(tickEvery, (_) => notifyListeners());
   }
@@ -95,6 +99,7 @@ class AppState extends ChangeNotifier {
   final AccountService? _account;
   final bool _adminPreview;
   StreamSubscription<void>? _accountChanges;
+  late final List<StreamSubscription<void>> _remoteChanges;
 
   /// True when the app talks to the shared server instead of this phone only.
   bool get isLive => _account != null;
@@ -721,6 +726,9 @@ class AppState extends ChangeNotifier {
     _ticker.cancel();
     _subscription.cancel();
     _accountChanges?.cancel();
+    for (final s in _remoteChanges) {
+      s.cancel();
+    }
     _seatAlerts.close();
     appearance.dispose();
     _repository.dispose();

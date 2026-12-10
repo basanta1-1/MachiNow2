@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/cuisines.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../text/texts.dart';
@@ -118,7 +117,7 @@ class RestaurantCard extends StatelessWidget {
                   Text(
                     [
                       r.area,
-                      if (r.priceLevel > 0) priceLabel(r.priceLevel),
+                      if (r.priceLevel > 0) priceDescription(context.l10n, r.priceLevel),
                       if (r.hasJoined)
                         context.l10n.updatedAgo(formatAgo(context.l10n, r.updatedAt, now)),
                     ].join(' · '),

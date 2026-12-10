@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
-import '../../domain/cuisines.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../services/maps_links.dart';
@@ -179,7 +178,7 @@ class _DetailBody extends StatelessWidget {
                     child: Text(
                       [
                         r.area,
-                        if (r.priceLevel > 0) priceLabel(r.priceLevel),
+                        if (r.priceLevel > 0) priceDescription(context.l10n, r.priceLevel),
                         formatDistance(meters),
                         context.l10n.aboutWalk(walkMinutes(meters)),
                       ].join(' · '),

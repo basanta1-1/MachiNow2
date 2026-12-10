@@ -6,8 +6,8 @@ import 'package:image_picker/image_picker.dart';
 class PhotoPicker {
   const PhotoPicker();
 
-  static const maxSide = 1200.0;
-  static const quality = 75;
+  static const maxSide = 1000.0;
+  static const quality = 70;
 
   /// The photo's bytes, or null if the user cancelled.
   Future<Uint8List?> pick() async {

@@ -22,6 +22,9 @@ class PostStore {
   final DateTime Function() _clock;
   List<ShopPost>? _cache;
 
+  /// Fires when posts change from somewhere else (the live server).
+  Stream<void> get changes => const Stream.empty();
+
   /// Every stored post, newest first. Sample posts are added on first use.
   List<ShopPost> get all {
     final cached = _cache;

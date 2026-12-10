@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
-import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_checks.dart';
 import '../../services/maps_links.dart';
@@ -124,7 +123,7 @@ class _PendingShop extends StatelessWidget {
                   Icons.restaurant_menu_rounded,
                   [
                     for (final c in r.cuisines) cuisineName(context, c),
-                    if (r.priceLevel > 0) priceLabel(r.priceLevel),
+                    if (r.priceLevel > 0) priceDescription(l10n, r.priceLevel),
                     if (r.seats > 0) l10n.adminSeats(r.seats),
                   ].join(' · '),
                 ),

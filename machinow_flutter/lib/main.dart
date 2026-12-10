@@ -15,6 +15,8 @@ import 'src/data/session_store.dart';
 import 'src/data/support_store.dart';
 import 'src/firebase/firebase_account_service.dart';
 import 'src/firebase/firebase_options.dart';
+import 'src/firebase/firestore_photo_store.dart';
+import 'src/firebase/firestore_post_store.dart';
 import 'src/firebase/firestore_restaurant_repository.dart';
 import 'src/services/account_service.dart';
 import 'src/state/app_state.dart';
@@ -29,6 +31,8 @@ Future<void> main() async {
 
   AccountService? account;
   RestaurantRepository repository = LocalRestaurantRepository(prefs);
+  var posts = PostStore(prefs);
+  var photos = PhotoStore(prefs);
   if (_backend == 'firebase') {
     await Firebase.initializeApp(options: MachiNowFirebaseOptions.currentPlatform);
     final live = await FirebaseAccountService.start(
@@ -37,6 +41,8 @@ Future<void> main() async {
     );
     account = live;
     repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live);
+    posts = FirestorePostStore(prefs, FirebaseFirestore.instance);
+    photos = FirestorePhotoStore(prefs, FirebaseFirestore.instance, () => live.uid);
   }
 
   if (account != null) ErrorWidget.builder = _errorCard;
@@ -46,9 +52,9 @@ Future<void> main() async {
     account: account,
     isAdmin: account == null && const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
     session: SessionStore(prefs),
-    photos: PhotoStore(prefs),
+    photos: photos,
     reports: ReportStore(prefs),
-    posts: PostStore(prefs),
+    posts: posts,
     insights: InsightsStore(prefs),
     support: SupportStore(prefs),
   );
