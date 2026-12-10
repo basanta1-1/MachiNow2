@@ -583,6 +583,129 @@ class AppLocalizationsJa extends AppLocalizations {
   String get detailToday => '今日の投稿';
 
   @override
+  String get addPhoto => '追加';
+
+  @override
+  String get changePhoto => '変更';
+
+  @override
+  String get adminNoPermit => '営業許可番号なし';
+
+  @override
+  String get checkPhotosPrivate => 'これらの写真はMachiNow運営だけが見ます。審査が早くなります。';
+
+  @override
+  String get flagNone => '気になる点なし';
+
+  @override
+  String get flagNoMapsLink => 'Googleマップのリンクなし';
+
+  @override
+  String get flagPinFar => 'ピンがマップの場所から離れています';
+
+  @override
+  String get flagShortLink => '短縮リンク: 開いて場所を確認';
+
+  @override
+  String get flagPhoneReused => '他のお店と同じ電話番号';
+
+  @override
+  String get flagMobilePhone => '携帯番号: 電話で確認';
+
+  @override
+  String get flagNoPermit => '営業許可なし';
+
+  @override
+  String get flagNoStorefront => '店頭の写真なし';
+
+  @override
+  String get flagSameName => '近くに同じ名前のお店';
+
+  @override
+  String get insightsTitle => 'お店の反応';
+
+  @override
+  String get insightsToday => '今日';
+
+  @override
+  String get insightsWeek => '7日間';
+
+  @override
+  String get insightViews => '閲覧';
+
+  @override
+  String get insightDirections => '道案内';
+
+  @override
+  String get insightShares => 'シェア';
+
+  @override
+  String get insightSaves => '保存';
+
+  @override
+  String get insightsPreviewNote =>
+      '試用版: この端末の操作だけを数えます。正式版ではすべてのお客さんの数が見られます。';
+
+  @override
+  String get permitNumber => '飲食店営業許可番号（任意）';
+
+  @override
+  String get permitHint => '営業許可証に書かれた番号です。MachiNow運営だけが見ます。';
+
+  @override
+  String get permitInvalid => '番号だけを入力してください。';
+
+  @override
+  String get permitPhoto => '営業許可証の写真';
+
+  @override
+  String get storefrontPhoto => 'お店の外観の写真';
+
+  @override
+  String get settingsHeaderStyle => 'ヘッダーのデザイン';
+
+  @override
+  String get styleSunset => '夕焼け';
+
+  @override
+  String get styleSakura => '桜';
+
+  @override
+  String get styleMatcha => '抹茶';
+
+  @override
+  String get styleIndigo => '藍';
+
+  @override
+  String get styleMarigold => 'マリーゴールド';
+
+  @override
+  String get shortLinkNote =>
+      '短縮リンクは運営が確認します。正確なピンには、パソコンのGoogleマップで店舗を開き、長いリンクを貼ってください。';
+
+  @override
+  String get useLinkPin => 'このリンクのピンを使う';
+
+  @override
+  String pinFarFromLink(int meters) {
+    return 'ピンがGoogleマップの場所から${meters}m離れています。リンクのピンを使うか、お店でもう一度ピンを立ててください。';
+  }
+
+  @override
+  String get specialDishLabel => '看板メニュー（任意）';
+
+  @override
+  String get specialDishHint => '例: ジョルモモ';
+
+  @override
+  String get specialDishInvalid => '料理名だけを入力してください。';
+
+  @override
+  String knownFor(String dish) {
+    return '看板: $dish';
+  }
+
+  @override
   String get navSaved => '保存';
 
   @override

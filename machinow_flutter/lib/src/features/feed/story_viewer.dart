@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/insights_store.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_post.dart';
 import '../../state/app_state.dart';
@@ -70,7 +71,10 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
   void initState() {
     super.initState();
     _progress.forward();
+    _markSeen();
   }
+
+  void _markSeen() => widget.state.markPostSeen(widget.posts[_index].id);
 
   @override
   void dispose() {
@@ -88,6 +92,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
       return;
     }
     setState(() => _index++);
+    _markSeen();
     _progress.forward(from: 0);
   }
 
@@ -196,12 +201,15 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                         const Spacer(),
                         if (widget.showShopButton)
                           FilledButton.icon(
-                            onPressed: () => Navigator.of(context).pushReplacement(
-                              MaterialPageRoute<void>(
-                                builder: (_) =>
-                                    RestaurantDetailScreen(state: state, restaurantId: r.id),
-                              ),
-                            ),
+                            onPressed: () {
+                              state.recordInsight(r.id, InsightKind.view);
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      RestaurantDetailScreen(state: state, restaurantId: r.id),
+                                ),
+                              );
+                            },
                             style: FilledButton.styleFrom(
                               backgroundColor: Colors.white,
                               foregroundColor: Colors.black,

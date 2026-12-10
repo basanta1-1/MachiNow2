@@ -15,6 +15,8 @@ class PostStore {
 
   static const _key = 'shop_posts_v1';
   static const _likedKey = 'liked_posts';
+  static const _seenKey = 'seen_posts';
+  static const maxSeen = 500;
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
@@ -54,7 +56,23 @@ class PostStore {
     await _prefs.setStringList(_likedKey, ids.toList());
   }
 
-  Future<void> clearLikes() => _prefs.remove(_likedKey);
+  Future<void> clearLikes() async {
+    await _prefs.remove(_likedKey);
+    await _prefs.remove(_seenKey);
+  }
+
+  /// Posts watched in the story viewer, so watched stories move to the end.
+  Set<String> get seenIds => {...?_prefs.getStringList(_seenKey)};
+
+  Future<void> markSeen(String postId) async {
+    final ids = _prefs.getStringList(_seenKey) ?? const <String>[];
+    if (ids.contains(postId)) return;
+    final next = [...ids, postId];
+    await _prefs.setStringList(
+      _seenKey,
+      next.length > maxSeen ? next.sublist(next.length - maxSeen) : next,
+    );
+  }
 
   /// Drops expired posts as it saves, so storage never grows without limit.
   Future<void> _save(List<ShopPost> posts) async {

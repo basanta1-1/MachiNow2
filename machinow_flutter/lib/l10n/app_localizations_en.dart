@@ -618,6 +618,131 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailToday => 'Today';
 
   @override
+  String get addPhoto => 'Add';
+
+  @override
+  String get changePhoto => 'Change';
+
+  @override
+  String get adminNoPermit => 'No permit number given';
+
+  @override
+  String get checkPhotosPrivate =>
+      'Only the MachiNow team sees these photos. They help us approve you faster.';
+
+  @override
+  String get flagNone => 'No red flags';
+
+  @override
+  String get flagNoMapsLink => 'No Google Maps link';
+
+  @override
+  String get flagPinFar => 'Pin is far from the Maps place';
+
+  @override
+  String get flagShortLink => 'Short Maps link: open it to check the place';
+
+  @override
+  String get flagPhoneReused => 'Phone used by another shop';
+
+  @override
+  String get flagMobilePhone => 'Mobile number: call to check';
+
+  @override
+  String get flagNoPermit => 'No business permit';
+
+  @override
+  String get flagNoStorefront => 'No storefront photo';
+
+  @override
+  String get flagSameName => 'Same name as a shop nearby';
+
+  @override
+  String get insightsTitle => 'Your shop';
+
+  @override
+  String get insightsToday => 'Today';
+
+  @override
+  String get insightsWeek => '7 days';
+
+  @override
+  String get insightViews => 'Views';
+
+  @override
+  String get insightDirections => 'Directions';
+
+  @override
+  String get insightShares => 'Shares';
+
+  @override
+  String get insightSaves => 'Saves';
+
+  @override
+  String get insightsPreviewNote =>
+      'Preview: counts taps on this phone. At launch you\'ll see everyone\'s.';
+
+  @override
+  String get permitNumber => 'Business permit number (optional)';
+
+  @override
+  String get permitHint =>
+      'From your 飲食店営業許可証. Only the MachiNow team sees it.';
+
+  @override
+  String get permitInvalid => 'Just the number, please.';
+
+  @override
+  String get permitPhoto => 'Photo of your business permit';
+
+  @override
+  String get storefrontPhoto => 'Photo of your shop front';
+
+  @override
+  String get settingsHeaderStyle => 'Header style';
+
+  @override
+  String get styleSunset => 'Sunset';
+
+  @override
+  String get styleSakura => 'Sakura';
+
+  @override
+  String get styleMatcha => 'Matcha';
+
+  @override
+  String get styleIndigo => 'Indigo';
+
+  @override
+  String get styleMarigold => 'Marigold';
+
+  @override
+  String get shortLinkNote =>
+      'Short links are checked by our team. For an exact pin, open your place in Google Maps on a computer and paste the long link.';
+
+  @override
+  String get useLinkPin => 'Use the pin from this link';
+
+  @override
+  String pinFarFromLink(int meters) {
+    return 'Your pin is $meters m from your Google Maps place. Use the pin from the link, or pin again at the shop.';
+  }
+
+  @override
+  String get specialDishLabel => 'Your special dish (optional)';
+
+  @override
+  String get specialDishHint => 'e.g. Jhol momo';
+
+  @override
+  String get specialDishInvalid => 'Just the dish name, please.';
+
+  @override
+  String knownFor(String dish) {
+    return 'Known for $dish';
+  }
+
+  @override
   String get navSaved => 'Saved';
 
   @override

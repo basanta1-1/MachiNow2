@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/header_styles.dart';
 import '../../widgets/common.dart';
 import 'auth_screen.dart';
 
@@ -42,6 +43,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            const RepaintBoundary(
+              child: CustomPaint(painter: PatternPainter(HeaderPattern.waves, opacity: 0.1)),
+            ),
             const RepaintBoundary(child: _WelcomeArt()),
             SafeArea(
               child: LayoutBuilder(

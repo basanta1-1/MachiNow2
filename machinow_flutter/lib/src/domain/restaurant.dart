@@ -43,6 +43,8 @@ class Restaurant {
     this.phone = '',
     this.mapsUrl = '',
     this.createdAt,
+    this.specialDish = '',
+    this.permitNumber = '',
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
@@ -104,6 +106,15 @@ class Restaurant {
 
   /// When the shop signed up; orders the admin's review queue.
   final DateTime? createdAt;
+
+  /// The dish the shop is known for, typed by the owner ("Jhol momo").
+  final String specialDish;
+
+  /// Food business permit number (飲食店営業許可番号). Only the admin sees it.
+  final String permitNumber;
+
+  static const maxSpecialDishLength = 40;
+  static const maxPermitLength = 30;
 
   static const maxPriceLevel = 3;
   static const maxPhoneLength = 20;
@@ -216,7 +227,8 @@ class Restaurant {
   /// Every word of the search must appear in the name, cuisines or area.
   bool matchesSearch(String query) {
     final japanese = cuisines.map((c) => cuisineNamesJa[c] ?? '');
-    final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area'.toLowerCase();
+    final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area $specialDish'
+        .toLowerCase();
     return query
         .toLowerCase()
         .split(RegExp(r'\s+'))
@@ -262,6 +274,8 @@ class Restaurant {
     String? phone,
     String? mapsUrl,
     DateTime? createdAt,
+    String? specialDish,
+    String? permitNumber,
   }) {
     final nextSeats = seats ?? this.seats;
     return Restaurant(
@@ -287,6 +301,8 @@ class Restaurant {
       phone: phone ?? this.phone,
       mapsUrl: mapsUrl ?? this.mapsUrl,
       createdAt: createdAt ?? this.createdAt,
+      specialDish: specialDish ?? this.specialDish,
+      permitNumber: permitNumber ?? this.permitNumber,
     );
   }
 
@@ -313,6 +329,8 @@ class Restaurant {
     'phone': phone,
     'mapsUrl': mapsUrl,
     'createdAt': createdAt?.millisecondsSinceEpoch,
+    'specialDish': specialDish,
+    'permitNumber': permitNumber,
   };
 
   /// Reads saved data defensively: anything missing or out of range falls back
@@ -375,6 +393,8 @@ class Restaurant {
       createdAt: json['createdAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(json['createdAt']! as int)
           : null,
+      specialDish: readString('specialDish', maxSpecialDishLength),
+      permitNumber: readString('permitNumber', maxPermitLength),
       busyHours: List.unmodifiable(
         readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
@@ -439,4 +459,5 @@ bool changesCheckedDetails(Restaurant before, Restaurant after) =>
     before.latitude != after.latitude ||
     before.longitude != after.longitude ||
     before.phone != after.phone ||
-    before.mapsUrl != after.mapsUrl;
+    before.mapsUrl != after.mapsUrl ||
+    before.permitNumber != after.permitNumber;

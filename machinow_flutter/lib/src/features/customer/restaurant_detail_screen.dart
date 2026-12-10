@@ -5,6 +5,7 @@ import '../../domain/cuisines.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../services/maps_links.dart';
+import '../../data/insights_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
@@ -145,6 +146,7 @@ class _DetailBody extends StatelessWidget {
                       photo: state.photoOf(r.id),
                       size: 52,
                       ring: true,
+                      seen: !state.hasUnseenStory(r),
                       semanticLabel: context.l10n.storyOpen,
                       onTap: () => openStories(context, state, r, showShopButton: false),
                     ),
@@ -157,7 +159,16 @@ class _DetailBody extends StatelessWidget {
               Wrap(
                 spacing: 6,
                 runSpacing: 6,
-                children: [for (final c in r.cuisines) Tag(cuisineName(context, c))],
+                children: [
+                  if (r.specialDish.isNotEmpty)
+                    Tag(
+                      context.l10n.knownFor(r.specialDish),
+                      icon: Icons.star_rounded,
+                      color: palette.brandDark,
+                      background: palette.brandSoft,
+                    ),
+                  for (final c in r.cuisines) Tag(cuisineName(context, c)),
+                ],
               ),
               const SizedBox(height: Insets.md),
               Row(
@@ -276,7 +287,10 @@ class _Actions extends StatelessWidget {
             uri: MapsLinks.directions(r.latitude, r.longitude),
             target: LinkTarget.blank,
             builder: (context, followLink) => FilledButton.icon(
-              onPressed: followLink,
+              onPressed: () {
+                state.recordInsight(r.id, InsightKind.directions);
+                followLink?.call();
+              },
               icon: const Icon(Icons.directions_walk_rounded),
               label: Text(context.l10n.directions),
             ),

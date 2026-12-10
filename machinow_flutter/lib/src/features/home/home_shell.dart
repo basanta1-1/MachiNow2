@@ -86,8 +86,8 @@ class _HomeShellState extends State<HomeShell> {
               label: l10n.navExplore,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.dynamic_feed_outlined),
-              selectedIcon: const Icon(Icons.dynamic_feed_rounded),
+              icon: const Icon(Icons.local_fire_department_outlined),
+              selectedIcon: const Icon(Icons.local_fire_department_rounded),
               label: l10n.navFeed,
             ),
             NavigationDestination(

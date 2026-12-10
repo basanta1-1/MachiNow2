@@ -14,6 +14,7 @@ class ShopAvatar extends StatelessWidget {
     this.photo,
     this.size = 40,
     this.ring = false,
+    this.seen = false,
     this.onTap,
     this.semanticLabel,
   });
@@ -22,6 +23,9 @@ class ShopAvatar extends StatelessWidget {
   final Uint8List? photo;
   final double size;
   final bool ring;
+
+  /// Every story was watched: the ring turns grey, like Instagram.
+  final bool seen;
   final VoidCallback? onTap;
   final String? semanticLabel;
 
@@ -43,7 +47,9 @@ class ShopAvatar extends StatelessWidget {
             width: size,
             height: size,
             padding: const EdgeInsets.all(2.5),
-            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.sunset),
+            decoration: seen
+                ? BoxDecoration(shape: BoxShape.circle, color: context.palette.line)
+                : const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.sunset),
             child: Container(
               padding: const EdgeInsets.all(1.5),
               decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.canvas),

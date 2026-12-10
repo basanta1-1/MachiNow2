@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/insights_store.dart';
 import '../data/report_store.dart';
 import '../domain/restaurant.dart';
 import '../services/maps_links.dart';
@@ -30,8 +31,10 @@ abstract final class RestaurantActions {
     return l10n.shareRestaurantText(r.area, link, r.name, statusLabel(l10n, r.statusAt(now)));
   }
 
-  static Future<void> shareRestaurant(BuildContext context, AppState state, Restaurant r) =>
-      shareTextAndConfirm(context, state, shareText(context.l10n, r, state.now));
+  static Future<void> shareRestaurant(BuildContext context, AppState state, Restaurant r) {
+    state.recordInsight(r.id, InsightKind.share);
+    return shareTextAndConfirm(context, state, shareText(context.l10n, r, state.now));
+  }
 
   /// Shares [text]; on the web, where it is copied instead, says so.
   static Future<void> shareTextAndConfirm(BuildContext context, AppState state, String text) async {

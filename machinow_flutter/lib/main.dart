@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app.dart';
 import 'src/data/local_restaurant_repository.dart';
+import 'src/data/insights_store.dart';
 import 'src/data/photo_store.dart';
 import 'src/data/post_store.dart';
 import 'src/data/report_store.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
     photos: PhotoStore(prefs),
     reports: ReportStore(prefs),
     posts: PostStore(prefs),
+    insights: InsightsStore(prefs),
   );
   runApp(MachiNowApp(state: state));
 }

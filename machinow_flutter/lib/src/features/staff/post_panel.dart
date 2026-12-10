@@ -128,7 +128,7 @@ class _PostComposerState extends State<PostComposer> {
   }
 
   Future<void> _pickPhoto() async {
-    final bytes = await widget.state.pickPostPhoto();
+    final bytes = await widget.state.pickPhoto();
     if (bytes != null && mounted) setState(() => _photo = bytes);
   }
 

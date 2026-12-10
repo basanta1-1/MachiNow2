@@ -1121,6 +1121,240 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get detailToday;
 
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get changePhoto;
+
+  /// No description provided for @adminNoPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'No permit number given'**
+  String get adminNoPermit;
+
+  /// No description provided for @checkPhotosPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the MachiNow team sees these photos. They help us approve you faster.'**
+  String get checkPhotosPrivate;
+
+  /// No description provided for @flagNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No red flags'**
+  String get flagNone;
+
+  /// No description provided for @flagNoMapsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No Google Maps link'**
+  String get flagNoMapsLink;
+
+  /// No description provided for @flagPinFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin is far from the Maps place'**
+  String get flagPinFar;
+
+  /// No description provided for @flagShortLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Short Maps link: open it to check the place'**
+  String get flagShortLink;
+
+  /// No description provided for @flagPhoneReused.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone used by another shop'**
+  String get flagPhoneReused;
+
+  /// No description provided for @flagMobilePhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number: call to check'**
+  String get flagMobilePhone;
+
+  /// No description provided for @flagNoPermit.
+  ///
+  /// In en, this message translates to:
+  /// **'No business permit'**
+  String get flagNoPermit;
+
+  /// No description provided for @flagNoStorefront.
+  ///
+  /// In en, this message translates to:
+  /// **'No storefront photo'**
+  String get flagNoStorefront;
+
+  /// No description provided for @flagSameName.
+  ///
+  /// In en, this message translates to:
+  /// **'Same name as a shop nearby'**
+  String get flagSameName;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get insightsToday;
+
+  /// No description provided for @insightsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get insightsWeek;
+
+  /// No description provided for @insightViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Views'**
+  String get insightViews;
+
+  /// No description provided for @insightDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions'**
+  String get insightDirections;
+
+  /// No description provided for @insightShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get insightShares;
+
+  /// No description provided for @insightSaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves'**
+  String get insightSaves;
+
+  /// No description provided for @insightsPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: counts taps on this phone. At launch you\'ll see everyone\'s.'**
+  String get insightsPreviewNote;
+
+  /// No description provided for @permitNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Business permit number (optional)'**
+  String get permitNumber;
+
+  /// No description provided for @permitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From your 飲食店営業許可証. Only the MachiNow team sees it.'**
+  String get permitHint;
+
+  /// No description provided for @permitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the number, please.'**
+  String get permitInvalid;
+
+  /// No description provided for @permitPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your business permit'**
+  String get permitPhoto;
+
+  /// No description provided for @storefrontPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of your shop front'**
+  String get storefrontPhoto;
+
+  /// No description provided for @settingsHeaderStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Header style'**
+  String get settingsHeaderStyle;
+
+  /// No description provided for @styleSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get styleSunset;
+
+  /// No description provided for @styleSakura.
+  ///
+  /// In en, this message translates to:
+  /// **'Sakura'**
+  String get styleSakura;
+
+  /// No description provided for @styleMatcha.
+  ///
+  /// In en, this message translates to:
+  /// **'Matcha'**
+  String get styleMatcha;
+
+  /// No description provided for @styleIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get styleIndigo;
+
+  /// No description provided for @styleMarigold.
+  ///
+  /// In en, this message translates to:
+  /// **'Marigold'**
+  String get styleMarigold;
+
+  /// No description provided for @shortLinkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Short links are checked by our team. For an exact pin, open your place in Google Maps on a computer and paste the long link.'**
+  String get shortLinkNote;
+
+  /// No description provided for @useLinkPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the pin from this link'**
+  String get useLinkPin;
+
+  /// No description provided for @pinFarFromLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pin is {meters} m from your Google Maps place. Use the pin from the link, or pin again at the shop.'**
+  String pinFarFromLink(int meters);
+
+  /// No description provided for @specialDishLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your special dish (optional)'**
+  String get specialDishLabel;
+
+  /// No description provided for @specialDishHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Jhol momo'**
+  String get specialDishHint;
+
+  /// No description provided for @specialDishInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Just the dish name, please.'**
+  String get specialDishInvalid;
+
+  /// No description provided for @knownFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Known for {dish}'**
+  String knownFor(String dish);
+
   /// No description provided for @navSaved.
   ///
   /// In en, this message translates to:

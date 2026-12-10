@@ -17,6 +17,7 @@ class SessionStore {
   static const _seatAlertsKey = 'seat_alerts';
   static const _roleKey = 'role';
   static const _accountKey = 'account_provider';
+  static const _headerStyleKey = 'header_style';
   static const maxFollowed = 50;
 
   final SharedPreferences _prefs;
@@ -56,6 +57,12 @@ class SessionStore {
   Future<void> setAccountProvider(String? provider) =>
       provider == null ? _prefs.remove(_accountKey) : _prefs.setString(_accountKey, provider);
 
+  /// The look of the Explore header, or null for the default.
+  String? get headerStyle => _prefs.getString(_headerStyleKey);
+
+  Future<void> setHeaderStyle(String? style) =>
+      style == null ? _prefs.remove(_headerStyleKey) : _prefs.setString(_headerStyleKey, style);
+
   /// In-app "seats free" alerts for saved restaurants. On unless turned off.
   bool get seatAlertsOn => _prefs.getBool(_seatAlertsKey) ?? true;
 
@@ -72,6 +79,7 @@ class SessionStore {
       _seatAlertsKey,
       _roleKey,
       _accountKey,
+      _headerStyleKey,
     ]) {
       await _prefs.remove(key);
     }

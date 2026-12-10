@@ -3,6 +3,7 @@ import 'package:url_launcher/link.dart';
 
 import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
+import '../../domain/shop_checks.dart';
 import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
@@ -129,6 +130,14 @@ class _PendingShop extends StatelessWidget {
                 ),
                 detail(Icons.call_outlined, hasPhone ? r.phone : '—'),
                 detail(Icons.map_outlined, hasMapsLink ? r.mapsUrl : l10n.adminNoMapsLink),
+                detail(
+                  Icons.badge_outlined,
+                  r.permitNumber.isEmpty ? l10n.adminNoPermit : r.permitNumber,
+                ),
+                if (r.specialDish.isNotEmpty) detail(Icons.star_outline_rounded, r.specialDish),
+                const SizedBox(height: Insets.md),
+                _Flags(flags: state.reviewFlagsFor(r)),
+                _CheckPhotos(state: state, restaurantId: r.id),
                 const SizedBox(height: Insets.md),
                 Wrap(
                   spacing: Insets.sm,
@@ -205,6 +214,97 @@ class _LinkButton extends StatelessWidget {
         style: OutlinedButton.styleFrom(minimumSize: const Size(0, 40)),
         icon: Icon(icon, size: 18),
         label: Text(label),
+      ),
+    );
+  }
+}
+
+/// Red flags (or an all-clear) for the shop under review.
+class _Flags extends StatelessWidget {
+  const _Flags({required this.flags});
+
+  final List<ReviewFlag> flags;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (flags.isEmpty) {
+      return Tag(
+        l10n.flagNone,
+        icon: Icons.check_circle_rounded,
+        color: const Color(0xFF1E7A4F),
+        background: const Color(0x221E7A4F),
+      );
+    }
+    String text(ReviewFlag flag) => switch (flag) {
+      ReviewFlag.noMapsLink => l10n.flagNoMapsLink,
+      ReviewFlag.pinFarFromMaps => l10n.flagPinFar,
+      ReviewFlag.shortLinkUnchecked => l10n.flagShortLink,
+      ReviewFlag.phoneUsedByAnotherShop => l10n.flagPhoneReused,
+      ReviewFlag.mobilePhone => l10n.flagMobilePhone,
+      ReviewFlag.noPermit => l10n.flagNoPermit,
+      ReviewFlag.noStorefrontPhoto => l10n.flagNoStorefront,
+      ReviewFlag.sameNameNearby => l10n.flagSameName,
+    };
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final flag in flags)
+          Tag(
+            text(flag),
+            icon: Icons.flag_rounded,
+            color: const Color(0xFFB42318),
+            background: const Color(0x1FB42318),
+          ),
+      ],
+    );
+  }
+}
+
+/// The permit and storefront photos the owner sent, if any.
+class _CheckPhotos extends StatelessWidget {
+  const _CheckPhotos({required this.state, required this.restaurantId});
+
+  final AppState state;
+  final String restaurantId;
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = [
+      (context.l10n.permitPhoto, state.checkPhoto(restaurantId, CheckPhoto.permit)),
+      (context.l10n.storefrontPhoto, state.checkPhoto(restaurantId, CheckPhoto.storefront)),
+    ].where((p) => p.$2 != null).toList();
+    if (photos.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.md),
+      child: Row(
+        children: [
+          for (final (label, bytes) in photos) ...[
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AspectRatio(
+                    aspectRatio: 4 / 3,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.all(Corners.sm),
+                        image: DecorationImage(
+                          image: ResizeImage(MemoryImage(bytes!), width: 600),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(label, style: TextStyle(color: context.palette.inkMuted, fontSize: 12)),
+                ],
+              ),
+            ),
+            const SizedBox(width: Insets.sm),
+          ],
+        ],
       ),
     );
   }

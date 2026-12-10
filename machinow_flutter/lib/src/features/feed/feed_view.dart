@@ -5,6 +5,7 @@ import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_post.dart';
 import '../../services/maps_links.dart';
+import '../../data/insights_store.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
@@ -120,6 +121,7 @@ class _StoriesRow extends StatelessWidget {
                         photo: state.photoOf(r.id),
                         size: 68,
                         ring: true,
+                        seen: !state.hasUnseenStory(r),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -173,6 +175,7 @@ class FeedCard extends StatelessWidget {
                   cuisines: r.cuisines,
                   photo: state.photoOf(r.id),
                   ring: hasStory,
+                  seen: hasStory && !state.hasUnseenStory(r),
                   semanticLabel: hasStory ? l10n.storyOpen : null,
                   onTap: hasStory ? () => openStories(context, state, r) : open,
                 ),
@@ -254,7 +257,10 @@ class FeedCard extends StatelessWidget {
                   target: LinkTarget.blank,
                   builder: (context, followLink) => IconButton(
                     tooltip: l10n.directions,
-                    onPressed: followLink,
+                    onPressed: () {
+                      state.recordInsight(r.id, InsightKind.directions);
+                      followLink?.call();
+                    },
                     icon: const Icon(Icons.directions_walk_rounded),
                   ),
                 ),
@@ -318,6 +324,7 @@ class _SeatsFreeCard extends StatelessWidget {
                   photo: state.photoOf(r.id),
                   size: 48,
                   ring: hasStory,
+                  seen: hasStory && !state.hasUnseenStory(r),
                   semanticLabel: hasStory ? l10n.storyOpen : null,
                   onTap: hasStory ? () => openStories(context, state, r) : null,
                 ),
@@ -349,7 +356,10 @@ class _SeatsFreeCard extends StatelessWidget {
                   target: LinkTarget.blank,
                   builder: (context, followLink) => IconButton(
                     tooltip: l10n.directions,
-                    onPressed: followLink,
+                    onPressed: () {
+                      state.recordInsight(r.id, InsightKind.directions);
+                      followLink?.call();
+                    },
                     icon: Icon(Icons.directions_walk_rounded, color: style.foreground),
                   ),
                 ),

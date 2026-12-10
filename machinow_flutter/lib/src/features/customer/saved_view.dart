@@ -55,6 +55,7 @@ class SavedView extends StatelessWidget {
                   onOpenStory: state.todaysPostsOf(r.id).isEmpty
                       ? null
                       : () => openStories(context, state, r),
+                  storySeen: !state.hasUnseenStory(r),
                   saved: true,
                   onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => openRestaurant(context, state, r.id),

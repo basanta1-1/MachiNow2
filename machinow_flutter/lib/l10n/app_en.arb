@@ -386,6 +386,59 @@
   "storySeeShop": "See restaurant",
   "storyOpen": "See today's posts",
   "detailToday": "Today",
+  "addPhoto": "Add",
+  "changePhoto": "Change",
+  "adminNoPermit": "No permit number given",
+  "checkPhotosPrivate": "Only the MachiNow team sees these photos. They help us approve you faster.",
+  "flagNone": "No red flags",
+  "flagNoMapsLink": "No Google Maps link",
+  "flagPinFar": "Pin is far from the Maps place",
+  "flagShortLink": "Short Maps link: open it to check the place",
+  "flagPhoneReused": "Phone used by another shop",
+  "flagMobilePhone": "Mobile number: call to check",
+  "flagNoPermit": "No business permit",
+  "flagNoStorefront": "No storefront photo",
+  "flagSameName": "Same name as a shop nearby",
+  "insightsTitle": "Your shop",
+  "insightsToday": "Today",
+  "insightsWeek": "7 days",
+  "insightViews": "Views",
+  "insightDirections": "Directions",
+  "insightShares": "Shares",
+  "insightSaves": "Saves",
+  "insightsPreviewNote": "Preview: counts taps on this phone. At launch you'll see everyone's.",
+  "permitNumber": "Business permit number (optional)",
+  "permitHint": "From your 飲食店営業許可証. Only the MachiNow team sees it.",
+  "permitInvalid": "Just the number, please.",
+  "permitPhoto": "Photo of your business permit",
+  "storefrontPhoto": "Photo of your shop front",
+  "settingsHeaderStyle": "Header style",
+  "styleSunset": "Sunset",
+  "styleSakura": "Sakura",
+  "styleMatcha": "Matcha",
+  "styleIndigo": "Indigo",
+  "styleMarigold": "Marigold",
+  "shortLinkNote": "Short links are checked by our team. For an exact pin, open your place in Google Maps on a computer and paste the long link.",
+  "useLinkPin": "Use the pin from this link",
+  "pinFarFromLink": "Your pin is {meters} m from your Google Maps place. Use the pin from the link, or pin again at the shop.",
+  "@pinFarFromLink": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "specialDishLabel": "Your special dish (optional)",
+  "specialDishHint": "e.g. Jhol momo",
+  "specialDishInvalid": "Just the dish name, please.",
+  "knownFor": "Known for {dish}",
+  "@knownFor": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
   "navSaved": "Saved",
   "navSettings": "Settings",
   "heroHiAnon": "Hey there 👋",

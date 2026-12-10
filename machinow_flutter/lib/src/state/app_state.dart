@@ -3,13 +3,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../data/insights_store.dart';
 import '../data/photo_store.dart';
 import '../data/post_store.dart';
 import '../data/report_store.dart';
 import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../domain/restaurant.dart';
+import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
+import '../theme/header_styles.dart';
 import '../services/location_service.dart';
 import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
@@ -33,6 +36,9 @@ typedef Appearance = ({String? languageCode, String? theme});
 /// "seats free now" card for a saved shop. [fromSaved] puts it in the top part.
 typedef FeedEntry = ({Restaurant restaurant, ShopPost? post, DateTime at, bool fromSaved});
 
+/// Private photos a shop sends for the admin check. Never shown to customers.
+enum CheckPhoto { permit, storefront }
+
 /// What happened when the owner tried to set a cover photo.
 enum PhotoResult { saved, cancelled, tooBig, failed }
 
@@ -45,6 +51,7 @@ class AppState extends ChangeNotifier {
     required this._photos,
     required this._reports,
     required this._posts,
+    required this._insights,
     this._location = const LocationService(),
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
@@ -70,6 +77,7 @@ class AppState extends ChangeNotifier {
   final PhotoStore _photos;
   final ReportStore _reports;
   final PostStore _posts;
+  final InsightsStore _insights;
   final ShareService _share;
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
@@ -120,6 +128,14 @@ class AppState extends ChangeNotifier {
   Future<void> setLanguage(String? code) async {
     await _session.setLanguageCode(code);
     _refreshAppearance();
+  }
+
+  /// The look of the Explore header (gradient and pattern).
+  HeaderStyle get headerStyle => HeaderStyle.byName(_session.headerStyle);
+
+  Future<void> setHeaderStyle(HeaderStyle style) async {
+    await _session.setHeaderStyle(style == HeaderStyle.fallback ? null : style.name);
+    notifyListeners();
   }
 
   Future<void> setTheme(String? theme) async {
@@ -185,6 +201,7 @@ class AppState extends ChangeNotifier {
     await _session.clearCustomerData();
     await _reports.clear();
     await _posts.clearLikes();
+    await _session.setHeaderStyle(null);
     _refreshAppearance();
     notifyListeners();
   }
@@ -324,19 +341,34 @@ class AppState extends ChangeNotifier {
   }
 
   /// Shops that posted today, for the ring and the Feed's stories row.
-  /// Saved shops first, then nearest.
+  /// Saved shops always come first, in the order they were saved. Then shops
+  /// with stories not watched yet, nearest first; watched ones go last.
   List<Restaurant> shopsWithPostsToday() {
     final at = now;
     final posting = {
       for (final p in _posts.all)
         if (p.isLiveAt(at)) p.restaurantId,
     };
-    final saved = _session.followedIds;
+    final saved = _session.followedIds.toList();
     final list = nearbyRestaurants().where((r) => posting.contains(r.id)).toList();
+    final savedShops = [for (final id in saved) ...list.where((r) => r.id == id)];
+    final others = list.where((r) => !saved.contains(r.id));
     return [
-      ...list.where((r) => saved.contains(r.id)),
-      ...list.where((r) => !saved.contains(r.id)),
+      ...savedShops,
+      ...others.where(hasUnseenStory),
+      ...others.where((r) => !hasUnseenStory(r)),
     ];
+  }
+
+  /// False once every post the shop has today was watched.
+  bool hasUnseenStory(Restaurant r) {
+    final seen = _posts.seenIds;
+    return todaysPostsOf(r.id).any((p) => !seen.contains(p.id));
+  }
+
+  Future<void> markPostSeen(String postId) async {
+    await _posts.markSeen(postId);
+    notifyListeners();
   }
 
   bool isLiked(String postId) => _posts.likedIds.contains(postId);
@@ -361,8 +393,8 @@ class AppState extends ChangeNotifier {
     return _posts.all.where((p) => p.restaurantId == id && p.isLiveAt(at)).toList();
   }
 
-  /// Picks a photo for a post. Null if cancelled or it failed.
-  Future<Uint8List?> pickPostPhoto() async {
+  /// Picks a photo (for a post or a shop check). Null if cancelled or it failed.
+  Future<Uint8List?> pickPhoto() async {
     try {
       return await _picker.pick();
     } on Exception {
@@ -425,6 +457,7 @@ class AppState extends ChangeNotifier {
   Future<void> setFollowing(String restaurantId, {required bool follow}) async {
     await _session.setFollowed(restaurantId, follow: follow);
     await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
+    if (follow) await recordInsight(restaurantId, InsightKind.save);
     notifyListeners();
   }
 
@@ -545,6 +578,44 @@ class AppState extends ChangeNotifier {
     if (id == null) return;
     await _photos.removePhoto(id);
     notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- shop checks
+
+  static String _checkPhotoKey(String restaurantId, CheckPhoto kind) =>
+      '${kind.name}-$restaurantId';
+
+  Uint8List? checkPhoto(String restaurantId, CheckPhoto kind) =>
+      _photos.photoOf(_checkPhotoKey(restaurantId, kind));
+
+  /// Saves the permit or storefront photo for the shop being set up.
+  Future<bool> setCheckPhoto(String restaurantId, CheckPhoto kind, Uint8List bytes) async {
+    final saved = await _photos.setPhoto(_checkPhotoKey(restaurantId, kind), bytes);
+    if (saved) notifyListeners();
+    return saved;
+  }
+
+  /// What the admin should double-check before approving [shop].
+  List<ReviewFlag> reviewFlagsFor(Restaurant shop) => reviewFlags(
+    shop,
+    _restaurants,
+    hasPermitPhoto: checkPhoto(shop.id, CheckPhoto.permit) != null,
+    hasStorefrontPhoto: checkPhoto(shop.id, CheckPhoto.storefront) != null,
+  );
+
+  // ---------------------------------------------------------------- owner insights
+
+  /// Counts a customer action for the owner's insights. The owner's own taps
+  /// on their own shop don't count.
+  Future<void> recordInsight(String restaurantId, InsightKind kind) async {
+    if (restaurantId == _session.myRestaurantId) return;
+    await _insights.record(restaurantId, kind);
+  }
+
+  Map<InsightKind, int> myInsights({int days = 1}) {
+    final id = _session.myRestaurantId;
+    if (id == null) return {for (final k in InsightKind.values) k: 0};
+    return _insights.totals(id, days: days);
   }
 
   static String newRestaurantId() {

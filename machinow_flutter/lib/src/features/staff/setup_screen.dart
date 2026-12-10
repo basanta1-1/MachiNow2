@@ -1,7 +1,10 @@
+import 'dart:typed_data';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
+import '../../domain/shop_checks.dart';
 import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -29,6 +32,10 @@ class _SetupScreenState extends State<SetupScreen> {
   late final TextEditingController _seats;
   late final TextEditingController _phone;
   late final TextEditingController _mapsUrl;
+  late final TextEditingController _specialDish;
+  late final TextEditingController _permit;
+  Uint8List? _permitPhoto;
+  Uint8List? _storefrontPhoto;
   late final Set<String> _cuisines;
   late final Set<int> _busyHours;
   GeoPoint? _pin;
@@ -52,11 +59,35 @@ class _SetupScreenState extends State<SetupScreen> {
     _seats = TextEditingController(text: r == null ? '' : '${r.seats}');
     _phone = TextEditingController(text: r?.phone ?? '');
     _mapsUrl = TextEditingController(text: r?.mapsUrl ?? '');
+    _specialDish = TextEditingController(text: r?.specialDish ?? '');
+    _permit = TextEditingController(text: r?.permitNumber ?? '');
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
     _priceLevel = r?.priceLevel ?? 0;
     _id = r?.id ?? AppState.newRestaurantId();
     if (r != null) _pin = (latitude: r.latitude, longitude: r.longitude);
+    _permitPhoto = widget.state.checkPhoto(_id, CheckPhoto.permit);
+    _storefrontPhoto = widget.state.checkPhoto(_id, CheckPhoto.storefront);
+  }
+
+  /// The pin inside the pasted Google Maps link, if it has one.
+  LatLng? get _linkPin =>
+      isGoogleMapsLink(_mapsUrl.text) ? coordinatesFromMapsLink(_mapsUrl.text) : null;
+
+  void _useLinkPin() {
+    final point = _linkPin;
+    if (point == null) return;
+    setState(() {
+      _pin = point;
+      _pinIsSample = false;
+      _showPinError = false;
+    });
+  }
+
+  Future<void> _pickCheckPhoto(CheckPhoto kind) async {
+    final bytes = await widget.state.pickPhoto();
+    if (bytes == null || !mounted) return;
+    setState(() => kind == CheckPhoto.permit ? _permitPhoto = bytes : _storefrontPhoto = bytes);
   }
 
   @override
@@ -66,6 +97,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _seats.dispose();
     _phone.dispose();
     _mapsUrl.dispose();
+    _specialDish.dispose();
+    _permit.dispose();
     super.dispose();
   }
 
@@ -117,11 +150,19 @@ class _SetupScreenState extends State<SetupScreen> {
       longitude: pin.longitude,
       phone: _phone.text.trim(),
       mapsUrl: _mapsUrl.text.trim(),
+      specialDish: _specialDish.text.trim(),
+      permitNumber: _permit.text.trim(),
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
     await widget.state.saveMyRestaurant(updated);
+    final permit = _permitPhoto;
+    final storefront = _storefrontPhoto;
+    if (permit != null) await widget.state.setCheckPhoto(_id, CheckPhoto.permit, permit);
+    if (storefront != null) {
+      await widget.state.setCheckPhoto(_id, CheckPhoto.storefront, storefront);
+    }
     if (!mounted) return;
     navigator.pop();
     messenger.showSnackBar(
@@ -209,11 +250,58 @@ class _SetupScreenState extends State<SetupScreen> {
                       helperText: context.l10n.mapsLinkHint,
                       counterText: '',
                     ),
+                    onChanged: (_) => setState(() {}),
                     validator: (v) {
                       final text = (v ?? '').trim();
                       if (text.isEmpty || isGoogleMapsLink(text)) return null;
                       return context.l10n.mapsLinkInvalid;
                     },
+                  ),
+                  if (_linkPin != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: Insets.sm),
+                      child: OutlinedButton.icon(
+                        onPressed: _useLinkPin,
+                        icon: const Icon(Icons.push_pin_rounded),
+                        label: Text(context.l10n.useLinkPin),
+                      ),
+                    )
+                  else if (isShortMapsLink(_mapsUrl.text))
+                    Padding(
+                      padding: const EdgeInsets.only(top: Insets.sm),
+                      child: Text(
+                        context.l10n.shortLinkNote,
+                        style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+                      ),
+                    ),
+                  const SizedBox(height: Insets.md),
+                  TextFormField(
+                    controller: _permit,
+                    maxLength: Restaurant.maxPermitLength,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.permitNumber,
+                      helperText: context.l10n.permitHint,
+                      helperMaxLines: 2,
+                      counterText: '',
+                    ),
+                    validator: (v) => containsLink(v ?? '') ? context.l10n.permitInvalid : null,
+                  ),
+                  const SizedBox(height: Insets.md),
+                  _CheckPhotoRow(
+                    label: context.l10n.permitPhoto,
+                    photo: _permitPhoto,
+                    onPick: () => _pickCheckPhoto(CheckPhoto.permit),
+                  ),
+                  const SizedBox(height: Insets.sm),
+                  _CheckPhotoRow(
+                    label: context.l10n.storefrontPhoto,
+                    photo: _storefrontPhoto,
+                    onPick: () => _pickCheckPhoto(CheckPhoto.storefront),
+                  ),
+                  const SizedBox(height: Insets.sm),
+                  Text(
+                    context.l10n.checkPhotosPrivate,
+                    style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
                   ),
                 ],
               ),
@@ -258,6 +346,19 @@ class _SetupScreenState extends State<SetupScreen> {
                     ],
                   ),
                   if (_showCuisineError) _ErrorText(context.l10n.pickAtLeastOne),
+                  const SizedBox(height: Insets.md),
+                  TextFormField(
+                    controller: _specialDish,
+                    maxLength: Restaurant.maxSpecialDishLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.specialDishLabel,
+                      hintText: context.l10n.specialDishHint,
+                      counterText: '',
+                    ),
+                    validator: (v) =>
+                        containsLink(v ?? '') ? context.l10n.specialDishInvalid : null,
+                  ),
                 ],
               ),
             ),
@@ -305,6 +406,14 @@ class _SetupScreenState extends State<SetupScreen> {
     return null;
   }
 
+  /// How far the pin is from the place in the Maps link, when both exist.
+  double? get _pinDriftMeters {
+    final pin = _pin;
+    final linkPin = _linkPin;
+    if (pin == null || linkPin == null || _pinIsSample) return null;
+    return metersBetween(pin, linkPin);
+  }
+
   Widget _locationSection() {
     final pin = _pin;
     final String status;
@@ -332,6 +441,8 @@ class _SetupScreenState extends State<SetupScreen> {
             Expanded(child: Text(status, style: const TextStyle(height: 1.35))),
           ],
         ),
+        if (_pinDriftMeters case final drift? when drift > maxPinDriftMeters)
+          _ErrorText(context.l10n.pinFarFromLink(drift.round())),
         if (_locationProblem != null) _ErrorText(_problemText(context.l10n, _locationProblem!)),
         if (_showPinError) _ErrorText(context.l10n.pinMissing),
         const SizedBox(height: Insets.md),
@@ -374,6 +485,48 @@ class _ErrorText extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Insets.sm),
       child: Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13)),
+    );
+  }
+}
+
+/// "Add permit photo" with a small preview once one is picked.
+class _CheckPhotoRow extends StatelessWidget {
+  const _CheckPhotoRow({required this.label, required this.photo, required this.onPick});
+
+  final String label;
+  final Uint8List? photo;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = photo;
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: context.palette.fill,
+            borderRadius: const BorderRadius.all(Corners.sm),
+            image: bytes == null
+                ? null
+                : DecorationImage(
+                    image: ResizeImage(MemoryImage(bytes), width: 144),
+                    fit: BoxFit.cover,
+                  ),
+          ),
+          child: bytes == null ? Icon(Icons.image_outlined, color: context.palette.inkFaint) : null,
+        ),
+        const SizedBox(width: Insets.md),
+        Expanded(
+          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+        ),
+        TextButton.icon(
+          onPressed: onPick,
+          icon: Icon(bytes == null ? Icons.add_a_photo_outlined : Icons.check_circle_rounded),
+          label: Text(bytes == null ? context.l10n.addPhoto : context.l10n.changePhoto),
+        ),
+      ],
     );
   }
 }

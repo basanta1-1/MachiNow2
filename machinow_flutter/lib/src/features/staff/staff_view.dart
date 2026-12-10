@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../services/maps_links.dart';
 import '../../widgets/actions.dart';
+import 'insights_panel.dart';
 import 'post_panel.dart';
 import 'setup_screen.dart';
 import '../../text/texts.dart';
@@ -53,6 +54,8 @@ class StaffView extends StatelessWidget {
         ),
         const SizedBox(height: Insets.lg),
         PostPanel(state: state, restaurant: r),
+        const SizedBox(height: Insets.lg),
+        InsightsPanel(state: state),
         if (r.isOpen) ...[
           const SizedBox(height: Insets.lg),
           if (r.countsSeats)

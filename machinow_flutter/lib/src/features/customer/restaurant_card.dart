@@ -22,6 +22,7 @@ class RestaurantCard extends StatelessWidget {
     required this.onToggleSave,
     this.photo,
     this.onOpenStory,
+    this.storySeen = false,
   });
 
   static const coverHeight = 136.0;
@@ -36,6 +37,9 @@ class RestaurantCard extends StatelessWidget {
 
   /// Set when the shop posted today: shows its picture with a story ring.
   final VoidCallback? onOpenStory;
+
+  /// All of today's posts were watched: grey ring.
+  final bool storySeen;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +97,7 @@ class RestaurantCard extends StatelessWidget {
                         photo: photo,
                         size: 52,
                         ring: true,
+                        seen: storySeen,
                         semanticLabel: context.l10n.storyOpen,
                         onTap: openStory,
                       ),
@@ -129,7 +134,15 @@ class RestaurantCard extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            for (final c in r.cuisines.take(3)) Tag(cuisineName(context, c)),
+                            if (r.specialDish.isNotEmpty)
+                              Tag(
+                                r.specialDish,
+                                icon: Icons.star_rounded,
+                                color: palette.brandDark,
+                                background: palette.brandSoft,
+                              ),
+                            for (final c in r.cuisines.take(r.specialDish.isEmpty ? 3 : 2))
+                              Tag(cuisineName(context, c)),
                           ],
                         ),
                       ),

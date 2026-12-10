@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/insights_store.dart';
 import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/header_styles.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../feed/story_viewer.dart';
@@ -102,6 +104,7 @@ class _CustomerViewState extends State<CustomerView> {
                   onOpenStory: state.todaysPostsOf(r.id).isEmpty
                       ? null
                       : () => openStories(context, state, r),
+                  storySeen: !state.hasUnseenStory(r),
                   saved: state.isFollowing(r.id),
                   onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => _openDetail(r),
@@ -117,117 +120,123 @@ class _CustomerViewState extends State<CustomerView> {
   Widget _hero() {
     final l10n = context.l10n;
     final seatsFree = state.seatsFreeCount;
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.sunset,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
-      ),
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const BrandMark(size: 32),
-              const SizedBox(width: Insets.sm),
-              const Expanded(
-                child: Text(
-                  'MachiNow',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: const BoxDecoration(
-                  color: Color(0x2EFFFFFF),
-                  borderRadius: BorderRadius.all(Corners.pill),
-                ),
-                child: Text(
-                  l10n.appTagPreview,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: Insets.lg),
-          Text(
-            l10n.heroHiAnon,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.heroTitle,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 30,
-              height: 1.1,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.8,
-            ),
-          ),
-          const SizedBox(height: Insets.md),
-          Wrap(
-            spacing: Insets.sm,
-            runSpacing: Insets.sm,
-            children: [
-              _HeroChip(
-                icon: Icons.bolt_rounded,
-                label: l10n.heroSeatsFree(seatsFree),
-                onTap: seatsFree == 0
-                    ? null
-                    : () => setState(() => _filter = const _SeatsFreeFilter()),
-              ),
-              _HeroChip(
-                icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
-                label: state.usingRealLocation ? l10n.distancesFromYou : l10n.distancesFromShibuya,
-                onTap: state.usingRealLocation ? null : state.locateCustomer,
-                trailing: state.usingRealLocation ? null : l10n.useMyLocation,
-              ),
-            ],
-          ),
-          const SizedBox(height: Insets.lg),
-          TextField(
-            controller: _searchController,
-            onChanged: (value) => setState(() => _query = value),
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
-              hintText: l10n.searchHint,
-              border: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Corners.pill),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Corners.pill),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Corners.pill),
-                borderSide: BorderSide(color: Colors.white, width: 2),
-              ),
-              suffixIcon: _query.isEmpty
-                  ? null
-                  : IconButton(
-                      tooltip: l10n.clearSearch,
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => setState(() {
-                        _searchController.clear();
-                        _query = '';
-                      }),
+    return HeaderBackground(
+      style: state.headerStyle,
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const BrandMark(size: 32),
+                const SizedBox(width: Insets.sm),
+                const Expanded(
+                  child: Text(
+                    'MachiNow',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.3,
                     ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: const BoxDecoration(
+                    color: Color(0x2EFFFFFF),
+                    borderRadius: BorderRadius.all(Corners.pill),
+                  ),
+                  child: Text(
+                    l10n.appTagPreview,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: Insets.lg),
+            Text(
+              l10n.heroHiAnon,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.heroTitle,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 30,
+                height: 1.1,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
+              ),
+            ),
+            const SizedBox(height: Insets.md),
+            Wrap(
+              spacing: Insets.sm,
+              runSpacing: Insets.sm,
+              children: [
+                _HeroChip(
+                  icon: Icons.bolt_rounded,
+                  label: l10n.heroSeatsFree(seatsFree),
+                  onTap: seatsFree == 0
+                      ? null
+                      : () => setState(() => _filter = const _SeatsFreeFilter()),
+                ),
+                _HeroChip(
+                  icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
+                  label: state.usingRealLocation
+                      ? l10n.distancesFromYou
+                      : l10n.distancesFromShibuya,
+                  onTap: state.usingRealLocation ? null : state.locateCustomer,
+                  trailing: state.usingRealLocation ? null : l10n.useMyLocation,
+                ),
+              ],
+            ),
+            const SizedBox(height: Insets.lg),
+            TextField(
+              controller: _searchController,
+              onChanged: (value) => setState(() => _query = value),
+              textInputAction: TextInputAction.search,
+              decoration: InputDecoration(
+                prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
+                hintText: l10n.searchHint,
+                border: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Corners.pill),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Corners.pill),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Corners.pill),
+                  borderSide: BorderSide(color: Colors.white, width: 2),
+                ),
+                suffixIcon: _query.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: l10n.clearSearch,
+                        icon: const Icon(Icons.close_rounded),
+                        onPressed: () => setState(() {
+                          _searchController.clear();
+                          _query = '';
+                        }),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -310,6 +319,7 @@ class _CustomerViewState extends State<CustomerView> {
 
 /// Opens a restaurant's page. Shared by every list and by alerts.
 void openRestaurant(BuildContext context, AppState state, String id) {
+  state.recordInsight(id, InsightKind.view);
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => RestaurantDetailScreen(state: state, restaurantId: id),

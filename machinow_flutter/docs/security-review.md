@@ -221,3 +221,39 @@ match /posts/{postId} {
 The three-posts limit and like counts are enforced by a Cloud Function (rules
 can't count documents), and expired posts are removed by a scheduled
 function or a Firestore TTL policy on `createdAt`.
+
+
+## Stronger shop checks (v0.9)
+
+A phone number and a Maps link alone can be faked (a throwaway number, a link
+to someone else's shop). Sign-up now collects more proof, and the admin
+screen shows red flags so the reviewer knows where to look.
+
+Collected at sign-up (only the MachiNow team sees these):
+
+- **Business permit**: number and/or photo of the 飲食店営業許可証. Every
+  restaurant in Japan must display one.
+- **Storefront photo**: the shop's entrance, ideally with the sign.
+- **Exact pin**: from GPS at the shop or from the long Google Maps link.
+
+Red flags on the admin screen:
+
+- No Google Maps link, or a short link nobody has opened yet.
+- The pin is more than 150 m from the place in the Maps link.
+- The phone number is already used by another shop.
+- A mobile number (070/080/090): real shops usually list a landline. Call it.
+- No permit (number or photo), no storefront photo.
+- Same name as another shop within 1 km (copycat).
+
+At launch, in this order of value:
+
+1. **Google Business Profile check**: the owner signs in with the Google
+   account that manages their Maps listing; the Business Profile API confirms
+   they own it. This is the strongest automatic proof and takes seconds.
+2. **Call or SMS code to the number on the Maps listing** (not the number
+   they typed): proves they answer the shop's real phone.
+3. Permit photo matched against the shop name and address (manual, or OCR
+   later). Some prefectures publish permit lists to cross-check.
+4. Short Maps links are resolved by a Cloud Function, so the pin check works
+   for them too.
+5. Shops reported several times are hidden until someone checks again.

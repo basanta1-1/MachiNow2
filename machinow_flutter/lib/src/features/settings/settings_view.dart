@@ -4,6 +4,7 @@ import '../../app_info.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/header_styles.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../admin/admin_review_screen.dart';
@@ -112,6 +113,7 @@ class SettingsView extends StatelessWidget {
               options: {null: l10n.themeSystem, 'en': 'English', 'ja': '日本語'},
               onChanged: state.setLanguage,
             ),
+            _HeaderStylePicker(state: state),
           ],
         ),
         _Group(
@@ -341,6 +343,88 @@ class _ChoiceRow<T> extends StatelessWidget {
                   selected: entry.key == value,
                   showCheckmark: false,
                   onSelected: (_) => onChanged(entry.key),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Swatches for the Explore header look: sunset, sakura, matcha, indigo,
+/// marigold. Each one shows its colours and pattern.
+class _HeaderStylePicker extends StatelessWidget {
+  const _HeaderStylePicker({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final names = {
+      HeaderStyle.sunset: l10n.styleSunset,
+      HeaderStyle.sakura: l10n.styleSakura,
+      HeaderStyle.matcha: l10n.styleMatcha,
+      HeaderStyle.indigo: l10n.styleIndigo,
+      HeaderStyle.marigold: l10n.styleMarigold,
+    };
+    final current = state.headerStyle;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.wallpaper_rounded),
+              const SizedBox(width: Insets.lg),
+              Text(l10n.settingsHeaderStyle, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
+          const SizedBox(height: Insets.md),
+          Wrap(
+            spacing: 10,
+            runSpacing: Insets.md,
+            children: [
+              for (final style in HeaderStyle.values)
+                Semantics(
+                  button: true,
+                  selected: style == current,
+                  label: names[style],
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => state.setHeaderStyle(style),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            borderRadius: const BorderRadius.all(Corners.md),
+                            border: Border.all(
+                              color: style == current ? context.palette.ink : Colors.transparent,
+                              width: 2,
+                            ),
+                          ),
+                          child: HeaderBackground(
+                            style: style,
+                            borderRadius: const BorderRadius.all(Radius.circular(12)),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          names[style]!,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: style == current ? FontWeight.w800 : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
             ],
           ),
