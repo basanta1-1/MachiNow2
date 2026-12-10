@@ -46,7 +46,10 @@ class AppState extends ChangeNotifier {
     DateTime Function()? clock,
     Duration tickEvery = const Duration(seconds: 30),
   }) : _clock = clock ?? DateTime.now,
-       appearance = ValueNotifier((languageCode: _session.languageCode, theme: _session.theme)) {
+       appearance = ValueNotifier((
+         languageCode: _session.languageCode,
+         theme: _session.theme,
+       )) {
     _subscription = _repository.watchAll().listen((list) {
       _announceSeatsFree(_restaurants, list);
       _restaurants = list;
@@ -120,7 +123,10 @@ class AppState extends ChangeNotifier {
   }
 
   void _refreshAppearance() {
-    appearance.value = (languageCode: _session.languageCode, theme: _session.theme);
+    appearance.value = (
+      languageCode: _session.languageCode,
+      theme: _session.theme,
+    );
   }
 
   /// Null until the user picks on the welcome screen.
@@ -186,7 +192,8 @@ class AppState extends ChangeNotifier {
   Future<bool> reportRestaurant(String restaurantId, ReportReason reason) =>
       _reports.report(restaurantId, reason);
 
-  bool hasReported(String restaurantId) => _reports.reportedIds.contains(restaurantId);
+  bool hasReported(String restaurantId) =>
+      _reports.reportedIds.contains(restaurantId);
 
   // ---------------------------------------------------------------- customer side
 
@@ -208,11 +215,15 @@ class AppState extends ChangeNotifier {
       if (followedOnly && !followed.contains(r.id)) return false;
       return true;
     }).toList();
-    double distance(Restaurant r) =>
-        r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
-    int byDistance(Restaurant a, Restaurant b) => distance(a).compareTo(distance(b));
+    double distance(Restaurant r) => r.distanceMetersFrom(
+      _customerPosition.latitude,
+      _customerPosition.longitude,
+    );
+    int byDistance(Restaurant a, Restaurant b) =>
+        distance(a).compareTo(distance(b));
     int byStatus(Restaurant a, Restaurant b) =>
-        seatsFreeFirstRank(a.statusAt(at)).compareTo(seatsFreeFirstRank(b.statusAt(at)));
+        seatsFreeFirstRank(a.statusAt(at))
+            .compareTo(seatsFreeFirstRank(b.statusAt(at)));
     matches.sort(switch (sort) {
       SortOrder.nearest => byDistance,
       SortOrder.seatsFreeFirst => (a, b) {
@@ -229,11 +240,15 @@ class AppState extends ChangeNotifier {
 
   int get seatsFreeCount {
     final at = now;
-    return _restaurants.where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree).length;
+    return _restaurants
+        .where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree)
+        .length;
   }
 
-  double distanceTo(Restaurant r) =>
-      r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
+  double distanceTo(Restaurant r) => r.distanceMetersFrom(
+    _customerPosition.latitude,
+    _customerPosition.longitude,
+  );
 
   bool _triedAutoLocate = false;
 
@@ -263,7 +278,8 @@ class AppState extends ChangeNotifier {
   /// shows each one as an in-app alert.
   Stream<Restaurant> get seatAlerts => _seatAlerts.stream;
 
-  bool isFollowing(String restaurantId) => _session.followedIds.contains(restaurantId);
+  bool isFollowing(String restaurantId) =>
+      _session.followedIds.contains(restaurantId);
 
   Set<String> get followedIds => _session.followedIds;
 
@@ -311,14 +327,18 @@ class AppState extends ChangeNotifier {
     final toSave = needsReview
         ? restaurant.copyWith(review: ReviewStatus.pending, isVerified: false)
         : restaurant;
-    await _repository.upsert(isNew ? toSave.copyWith(createdAt: now).touched(now) : toSave);
+    await _repository.upsert(
+      isNew ? toSave.copyWith(createdAt: now).touched(now) : toSave,
+    );
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
   }
 
   /// Applies one staff tap, remembers the previous state for Undo, and saves.
-  Future<void> updateMyRestaurant(Restaurant Function(Restaurant current) change) async {
+  Future<void> updateMyRestaurant(
+    Restaurant Function(Restaurant current) change,
+  ) async {
     final current = myRestaurant;
     if (current == null) return;
     final next = change(current);
@@ -342,7 +362,9 @@ class AppState extends ChangeNotifier {
   /// Preview: anyone can open this from Settings. At launch it is gated by an
   /// admin claim on the account and the data comes from Firestore.
   List<Restaurant> get pendingShops {
-    final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
+    final pending = _restaurants
+        .where((r) => r.review == ReviewStatus.pending)
+        .toList();
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
     DateTime signedUp(Restaurant r) => r.createdAt ?? r.updatedAt ?? epoch;
     pending.sort((a, b) => signedUp(a).compareTo(signedUp(b)));
@@ -352,13 +374,17 @@ class AppState extends ChangeNotifier {
   Future<void> approveShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.upsert(r.copyWith(review: ReviewStatus.approved, isVerified: true));
+    await _repository.upsert(
+      r.copyWith(review: ReviewStatus.approved, isVerified: true),
+    );
   }
 
   Future<void> rejectShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.upsert(r.copyWith(review: ReviewStatus.rejected, isVerified: false));
+    await _repository.upsert(
+      r.copyWith(review: ReviewStatus.rejected, isVerified: false),
+    );
   }
 
   // ---------------------------------------------------------------- photos

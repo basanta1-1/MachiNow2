@@ -1,5 +1,7 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
 
 import 'features/home/home_shell.dart';
@@ -49,7 +51,10 @@ class MachiNowApp extends StatelessWidget {
       builder: (context, child) => ColoredBox(
         color: context.palette.canvas,
         child: Center(
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: child,
+          ),
         ),
       ),
       home: _RoleGate(state: state),

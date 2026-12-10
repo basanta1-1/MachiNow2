@@ -70,7 +70,15 @@ CuisineLook cuisineLook(String tag) => _cuisineLooks[tag] ?? _defaultLook;
 
 /// The look of a restaurant's cover art: its most specific cuisine wins.
 CuisineLook restaurantLook(List<String> cuisines) {
-  const preference = ['Momo', 'Biryani', 'Curry', 'Tandoori', 'Thali', 'Dal bhat', 'Naan'];
+  const preference = [
+    'Momo',
+    'Biryani',
+    'Curry',
+    'Tandoori',
+    'Thali',
+    'Dal bhat',
+    'Naan',
+  ];
   for (final tag in preference) {
     if (cuisines.contains(tag)) return cuisineLook(tag);
   }

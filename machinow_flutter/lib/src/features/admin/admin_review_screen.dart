@@ -38,14 +38,22 @@ class AdminReviewScreen extends StatelessWidget {
             );
           }
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
+            padding: const EdgeInsets.fromLTRB(
+              Insets.lg,
+              Insets.sm,
+              Insets.lg,
+              Insets.xxl,
+            ),
             itemCount: pending.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Text(
                   '${context.l10n.adminPendingCount(pending.length)} · ${context.l10n.adminChecklist}',
-                  style: TextStyle(color: context.palette.inkMuted, height: 1.4),
+                  style: TextStyle(
+                    color: context.palette.inkMuted,
+                    height: 1.4,
+                  ),
                 );
               }
               return _PendingShop(state: state, restaurant: pending[i - 1]);
@@ -67,11 +75,17 @@ class _PendingShop extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final name = restaurant.name;
-    await (approve ? state.approveShop(restaurant.id) : state.rejectShop(restaurant.id));
+    await (approve
+        ? state.approveShop(restaurant.id)
+        : state.rejectShop(restaurant.id));
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(approve ? l10n.adminApproved(name) : l10n.adminRejected(name))),
+        SnackBar(
+          content: Text(
+            approve ? l10n.adminApproved(name) : l10n.adminRejected(name),
+          ),
+        ),
       );
   }
 
@@ -91,7 +105,10 @@ class _PendingShop extends StatelessWidget {
           Icon(icon, size: 18, color: palette.inkMuted),
           const SizedBox(width: Insets.sm),
           Expanded(
-            child: Text(text, style: TextStyle(color: palette.ink, height: 1.35)),
+            child: Text(
+              text,
+              style: TextStyle(color: palette.ink, height: 1.35),
+            ),
           ),
         ],
       ),
@@ -104,7 +121,11 @@ class _PendingShop extends StatelessWidget {
         children: [
           SizedBox(
             height: 110,
-            child: RestaurantCover(cuisines: r.cuisines, photo: state.photoOf(r.id), emojiSize: 44),
+            child: RestaurantCover(
+              cuisines: r.cuisines,
+              photo: state.photoOf(r.id),
+              emojiSize: 44,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(Insets.lg),
@@ -128,7 +149,10 @@ class _PendingShop extends StatelessWidget {
                   ].join(' · '),
                 ),
                 detail(Icons.call_outlined, hasPhone ? r.phone : '—'),
-                detail(Icons.map_outlined, hasMapsLink ? r.mapsUrl : l10n.adminNoMapsLink),
+                detail(
+                  Icons.map_outlined,
+                  hasMapsLink ? r.mapsUrl : l10n.adminNoMapsLink,
+                ),
                 const SizedBox(height: Insets.md),
                 Wrap(
                   spacing: Insets.sm,
@@ -136,7 +160,10 @@ class _PendingShop extends StatelessWidget {
                   children: [
                     if (hasPhone)
                       _LinkButton(
-                        uri: Uri(scheme: 'tel', path: r.phone.replaceAll(' ', '')),
+                        uri: Uri(
+                          scheme: 'tel',
+                          path: r.phone.replaceAll(' ', ''),
+                        ),
                         icon: Icons.call_rounded,
                         label: l10n.adminCall,
                       ),
@@ -159,7 +186,9 @@ class _PendingShop extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _decide(context, approve: false),
-                        style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB42318)),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFB42318),
+                        ),
                         icon: const Icon(Icons.close_rounded),
                         label: Text(l10n.adminReject),
                       ),
@@ -189,7 +218,11 @@ class _PendingShop extends StatelessWidget {
 
 /// A real link (an <a> on the web), so tel: and map links work everywhere.
 class _LinkButton extends StatelessWidget {
-  const _LinkButton({required this.uri, required this.icon, required this.label});
+  const _LinkButton({
+    required this.uri,
+    required this.icon,
+    required this.label,
+  });
 
   final Uri uri;
   final IconData icon;

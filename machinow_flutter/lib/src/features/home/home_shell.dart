@@ -47,7 +47,10 @@ class _HomeShellState extends State<HomeShell> {
           duration: const Duration(seconds: 8),
           content: Row(
             children: [
-              const Icon(Icons.notifications_active_rounded, color: Colors.white),
+              const Icon(
+                Icons.notifications_active_rounded,
+                color: Colors.white,
+              ),
               const SizedBox(width: Insets.md),
               Expanded(child: Text(context.l10n.seatAlert(restaurant.name))),
             ],

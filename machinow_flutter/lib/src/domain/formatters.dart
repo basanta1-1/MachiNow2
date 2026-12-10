@@ -8,7 +8,10 @@ const _walkMetersPerMinute = 80.0;
 const _streetDetourFactor = 1.3;
 
 int walkMinutes(double meters) =>
-    (meters * _streetDetourFactor / _walkMetersPerMinute).round().clamp(1, 1 << 20);
+    (meters * _streetDetourFactor / _walkMetersPerMinute).round().clamp(
+      1,
+      1 << 20,
+    );
 
 String formatDistance(double meters) {
   final roundedMeters = (meters / 10).round() * 10;

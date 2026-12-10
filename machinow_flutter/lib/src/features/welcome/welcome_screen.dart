@@ -28,7 +28,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   void _openAuth(UserRole role, {required bool signUp}) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => AuthScreen(state: state, role: role, startWithSignUp: signUp),
+        builder: (_) =>
+            AuthScreen(state: state, role: role, startWithSignUp: signUp),
       ),
     );
   }
@@ -48,7 +49,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 builder: (context, constraints) => SingleChildScrollView(
                   padding: const EdgeInsets.all(Insets.xl),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight - Insets.xl * 2),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight - Insets.xl * 2,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -129,7 +132,10 @@ extension on _WelcomeScreenState {
       Text(
         l10n.roleSwitchLater,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ],
   );
@@ -199,12 +205,19 @@ class _ChoicePanel extends StatelessWidget {
                   label: Text(primaryLabel),
                 ),
                 const SizedBox(height: Insets.sm),
-                OutlinedButton(onPressed: onSecondary, child: Text(secondaryLabel)),
+                OutlinedButton(
+                  onPressed: onSecondary,
+                  child: Text(secondaryLabel),
+                ),
                 const SizedBox(height: Insets.md),
                 Text(
                   note,
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.4),
+                  style: TextStyle(
+                    color: palette.inkMuted,
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -256,7 +269,9 @@ class _WelcomeArt extends StatelessWidget {
                 height: w * 0.9,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: RadialGradient(colors: [Color(0x55FFE29A), Color(0x00FFE29A)]),
+                  gradient: RadialGradient(
+                    colors: [Color(0x55FFE29A), Color(0x00FFE29A)],
+                  ),
                 ),
               ),
             ),
@@ -266,7 +281,10 @@ class _WelcomeArt extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.22)],
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.22),
+                    ],
                     stops: const [0.5, 1],
                   ),
                 ),
@@ -285,9 +303,14 @@ class _WelcomeArt extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(d * 0.32),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.25),
+                      ),
                     ),
-                    child: Text(emoji, style: TextStyle(fontSize: d * 0.5, height: 1)),
+                    child: Text(
+                      emoji,
+                      style: TextStyle(fontSize: d * 0.5, height: 1),
+                    ),
                   ),
                 ),
               ),
@@ -321,7 +344,13 @@ class _LiveChip extends StatelessWidget {
       decoration: const BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.all(Corners.pill),
-        boxShadow: [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))],
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -329,12 +358,19 @@ class _LiveChip extends StatelessWidget {
           Container(
             width: 8,
             height: 8,
-            decoration: BoxDecoration(color: Color(color), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: Color(color),
+              shape: BoxShape.circle,
+            ),
           ),
           const SizedBox(width: 6),
           Text(
             text,
-            style: TextStyle(color: Color(color), fontWeight: FontWeight.w800, fontSize: 12),
+            style: TextStyle(
+              color: Color(color),
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
           ),
         ],
       ),
@@ -376,7 +412,10 @@ class _RoleCard extends StatelessWidget {
                   color: palette.brandSoft,
                   borderRadius: const BorderRadius.all(Corners.md),
                 ),
-                child: Text(emoji, style: const TextStyle(fontSize: 30, height: 1)),
+                child: Text(
+                  emoji,
+                  style: const TextStyle(fontSize: 30, height: 1),
+                ),
               ),
               const SizedBox(width: Insets.lg),
               Expanded(

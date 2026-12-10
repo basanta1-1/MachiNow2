@@ -18,7 +18,11 @@ class CachedEmoji extends StatefulWidget {
 
   static final Map<String, Future<ui.Image>> _cache = {};
 
-  static Future<ui.Image> _render(String emoji, double logicalSize, double ratio) {
+  static Future<ui.Image> _render(
+    String emoji,
+    double logicalSize,
+    double ratio,
+  ) {
     final key = '$emoji@${(logicalSize * ratio).round()}';
     return _cache.putIfAbsent(key, () {
       final pixels = logicalSize * ratio;
@@ -36,7 +40,10 @@ class CachedEmoji extends StatefulWidget {
       )..layout();
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
-      painter.paint(canvas, Offset((pixels - painter.width) / 2, (pixels - painter.height) / 2));
+      painter.paint(
+        canvas,
+        Offset((pixels - painter.width) / 2, (pixels - painter.height) / 2),
+      );
       painter.dispose();
       final side = pixels.ceil();
       return recorder.endRecording().toImage(side, side);
@@ -70,7 +77,8 @@ class _CachedEmojiState extends State<CachedEmoji> {
     _pending = future;
     unawaited(
       future.then((image) {
-        if (mounted && identical(future, _pending)) setState(() => _image = image);
+        if (mounted && identical(future, _pending))
+          setState(() => _image = image);
       }),
     );
   }
@@ -81,7 +89,11 @@ class _CachedEmojiState extends State<CachedEmoji> {
       dimension: widget.size,
       child: _image == null
           ? null
-          : RawImage(image: _image, fit: BoxFit.contain, filterQuality: FilterQuality.medium),
+          : RawImage(
+              image: _image,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+            ),
     );
   }
 }

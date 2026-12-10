@@ -105,7 +105,13 @@ class _SetupScreenState extends State<SetupScreen> {
 
     final base =
         widget.existing ??
-        Restaurant(id: _id, name: '', area: '', latitude: pin.latitude, longitude: pin.longitude);
+        Restaurant(
+          id: _id,
+          name: '',
+          area: '',
+          latitude: pin.latitude,
+          longitude: pin.longitude,
+        );
     final updated = base.copyWith(
       name: _name.text.trim(),
       area: _area.text.trim(),
@@ -125,18 +131,31 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     navigator.pop();
     messenger.showSnackBar(
-      SnackBar(content: Text(_isNew ? context.l10n.sentForReview : context.l10n.setupSaved)),
+      SnackBar(
+        content: Text(
+          _isNew ? context.l10n.sentForReview : context.l10n.setupSaved,
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isNew ? context.l10n.setUpRestaurant : context.l10n.editSetup)),
+      appBar: AppBar(
+        title: Text(
+          _isNew ? context.l10n.setUpRestaurant : context.l10n.editSetup,
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
+          padding: const EdgeInsets.fromLTRB(
+            Insets.lg,
+            Insets.sm,
+            Insets.lg,
+            Insets.xxl,
+          ),
           children: [
             Panel(
               child: Column(
@@ -149,7 +168,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       labelText: context.l10n.restaurantName,
                       counterText: '',
                     ),
-                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
+                    validator: (v) =>
+                        (v ?? '').trim().isEmpty || containsLink(v ?? '')
                         ? context.l10n.enterName
                         : null,
                   ),
@@ -163,7 +183,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       hintText: context.l10n.areaHint,
                       counterText: '',
                     ),
-                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
+                    validator: (v) =>
+                        (v ?? '').trim().isEmpty || containsLink(v ?? '')
                         ? context.l10n.enterArea
                         : null,
                   ),
@@ -171,7 +192,9 @@ class _SetupScreenState extends State<SetupScreen> {
                   TextFormField(
                     controller: _seats,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: context.l10n.numberOfSeats),
+                    decoration: InputDecoration(
+                      labelText: context.l10n.numberOfSeats,
+                    ),
                     validator: _validateSeats,
                   ),
                 ],
@@ -185,7 +208,10 @@ class _SetupScreenState extends State<SetupScreen> {
                   SectionLabel(context.l10n.verifyPanelTitle),
                   Text(
                     context.l10n.verifyPanelBody,
-                    style: TextStyle(color: context.palette.inkMuted, height: 1.35),
+                    style: TextStyle(
+                      color: context.palette.inkMuted,
+                      height: 1.35,
+                    ),
                   ),
                   const SizedBox(height: Insets.md),
                   TextFormField(
@@ -197,7 +223,8 @@ class _SetupScreenState extends State<SetupScreen> {
                       hintText: '03-1234-5678',
                       counterText: '',
                     ),
-                    validator: (v) => isValidPhone(v ?? '') ? null : context.l10n.enterPhone,
+                    validator: (v) =>
+                        isValidPhone(v ?? '') ? null : context.l10n.enterPhone,
                   ),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
@@ -235,7 +262,8 @@ class _SetupScreenState extends State<SetupScreen> {
                           ),
                           selected: _priceLevel == level,
                           showCheckmark: false,
-                          onSelected: (on) => setState(() => _priceLevel = on ? level : 0),
+                          onSelected: (on) =>
+                              setState(() => _priceLevel = on ? level : 0),
                         ),
                     ],
                   ),
@@ -257,7 +285,8 @@ class _SetupScreenState extends State<SetupScreen> {
                         ),
                     ],
                   ),
-                  if (_showCuisineError) _ErrorText(context.l10n.pickAtLeastOne),
+                  if (_showCuisineError)
+                    _ErrorText(context.l10n.pickAtLeastOne),
                 ],
               ),
             ),
@@ -276,8 +305,9 @@ class _SetupScreenState extends State<SetupScreen> {
                           label: Text('$h:00'),
                           selected: _busyHours.contains(h),
                           showCheckmark: false,
-                          onSelected: (on) =>
-                              setState(() => on ? _busyHours.add(h) : _busyHours.remove(h)),
+                          onSelected: (on) => setState(
+                            () => on ? _busyHours.add(h) : _busyHours.remove(h),
+                          ),
                         ),
                     ],
                   ),
@@ -289,7 +319,9 @@ class _SetupScreenState extends State<SetupScreen> {
             const SizedBox(height: Insets.xl),
             FilledButton(
               onPressed: _locating || _saving ? null : _save,
-              child: Text(_isNew ? context.l10n.saveAndGoLive : context.l10n.saveChanges),
+              child: Text(
+                _isNew ? context.l10n.saveAndGoLive : context.l10n.saveChanges,
+              ),
             ),
           ],
         ),
@@ -325,14 +357,17 @@ class _SetupScreenState extends State<SetupScreen> {
         Row(
           children: [
             Icon(
-              pin == null ? Icons.location_off_outlined : Icons.location_on_rounded,
+              pin == null
+                  ? Icons.location_off_outlined
+                  : Icons.location_on_rounded,
               color: pin == null ? context.palette.inkFaint : AppColors.brand,
             ),
             const SizedBox(width: Insets.sm),
             Expanded(child: Text(status, style: const TextStyle(height: 1.35))),
           ],
         ),
-        if (_locationProblem != null) _ErrorText(_problemText(context.l10n, _locationProblem!)),
+        if (_locationProblem != null)
+          _ErrorText(_problemText(context.l10n, _locationProblem!)),
         if (_showPinError) _ErrorText(context.l10n.pinMissing),
         const SizedBox(height: Insets.md),
         OutlinedButton.icon(
@@ -343,7 +378,11 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.my_location_rounded),
-          label: Text(pin == null || _pinIsSample ? context.l10n.pinHere : context.l10n.pinAgain),
+          label: Text(
+            pin == null || _pinIsSample
+                ? context.l10n.pinHere
+                : context.l10n.pinAgain,
+          ),
         ),
         if (_locationProblem == LocationProblem.deniedForever)
           TextButton(
@@ -351,17 +390,21 @@ class _SetupScreenState extends State<SetupScreen> {
             child: Text(context.l10n.openSettings),
           ),
         if (pin == null)
-          TextButton(onPressed: _useSampleSpot, child: Text(context.l10n.useSampleSpot)),
+          TextButton(
+            onPressed: _useSampleSpot,
+            child: Text(context.l10n.useSampleSpot),
+          ),
       ],
     );
   }
 
-  static String _problemText(AppLocalizations l, LocationProblem problem) => switch (problem) {
-    LocationProblem.serviceOff => l.locServiceOff,
-    LocationProblem.denied => l.locDenied,
-    LocationProblem.deniedForever => l.locDeniedForever,
-    LocationProblem.unavailable => l.locUnavailable,
-  };
+  static String _problemText(AppLocalizations l, LocationProblem problem) =>
+      switch (problem) {
+        LocationProblem.serviceOff => l.locServiceOff,
+        LocationProblem.denied => l.locDenied,
+        LocationProblem.deniedForever => l.locDeniedForever,
+        LocationProblem.unavailable => l.locUnavailable,
+      };
 }
 
 class _ErrorText extends StatelessWidget {
@@ -373,7 +416,13 @@ class _ErrorText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: Insets.sm),
-      child: Text(text, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: 13)),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.error,
+          fontSize: 13,
+        ),
+      ),
     );
   }
 }

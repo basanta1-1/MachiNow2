@@ -20,18 +20,31 @@ class SettingsView extends StatelessWidget {
     final l10n = context.l10n;
     final isOwner = state.role == UserRole.owner;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xxl),
+      padding: const EdgeInsets.fromLTRB(
+        Insets.lg,
+        Insets.xl,
+        Insets.lg,
+        Insets.xxl,
+      ),
       children: [
-        Text(l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
+        Text(
+          l10n.navSettings,
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
         const SizedBox(height: Insets.lg),
         _Group(
           title: l10n.settingsAccount,
           children: [
             if (state.accountProvider case final provider?)
               ListTile(
-                leading: const Icon(Icons.verified_user_rounded, color: Color(0xFF1E7A4F)),
+                leading: const Icon(
+                  Icons.verified_user_rounded,
+                  color: Color(0xFF1E7A4F),
+                ),
                 title: Text(
-                  l10n.signedInPreview(provider == 'email' ? l10n.providerEmail : provider),
+                  l10n.signedInPreview(
+                    provider == 'email' ? l10n.providerEmail : provider,
+                  ),
                   style: _titleStyle,
                 ),
                 trailing: TextButton(
@@ -65,14 +78,21 @@ class SettingsView extends StatelessWidget {
           title: l10n.settingsRole,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
+              padding: const EdgeInsets.fromLTRB(
+                Insets.lg,
+                Insets.md,
+                Insets.lg,
+                Insets.md,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
                     children: [
                       Icon(
-                        isOwner ? Icons.storefront_rounded : Icons.restaurant_rounded,
+                        isOwner
+                            ? Icons.storefront_rounded
+                            : Icons.restaurant_rounded,
                         color: AppColors.brand,
                       ),
                       const SizedBox(width: Insets.lg),
@@ -88,7 +108,9 @@ class SettingsView extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: () => _switchRole(context),
                     icon: const Icon(Icons.swap_horiz_rounded),
-                    label: Text(isOwner ? l10n.switchToCustomer : l10n.switchToOwner),
+                    label: Text(
+                      isOwner ? l10n.switchToCustomer : l10n.switchToOwner,
+                    ),
                   ),
                 ],
               ),
@@ -102,7 +124,11 @@ class SettingsView extends StatelessWidget {
               icon: Icons.palette_outlined,
               title: l10n.settingsTheme,
               value: state.theme,
-              options: {null: l10n.themeSystem, 'light': l10n.themeLight, 'dark': l10n.themeDark},
+              options: {
+                null: l10n.themeSystem,
+                'light': l10n.themeLight,
+                'dark': l10n.themeDark,
+              },
               onChanged: state.setTheme,
             ),
             _ChoiceRow<String?>(
@@ -131,15 +157,22 @@ class SettingsView extends StatelessWidget {
           children: [
             ListTile(
               leading: Icon(
-                state.usingRealLocation ? Icons.my_location_rounded : Icons.place_outlined,
+                state.usingRealLocation
+                    ? Icons.my_location_rounded
+                    : Icons.place_outlined,
               ),
               title: Text(
-                state.usingRealLocation ? l10n.settingsLocationOn : l10n.settingsLocationOff,
+                state.usingRealLocation
+                    ? l10n.settingsLocationOn
+                    : l10n.settingsLocationOff,
                 style: _titleStyle,
               ),
               trailing: state.usingRealLocation
                   ? null
-                  : TextButton(onPressed: state.locateCustomer, child: Text(l10n.useMyLocation)),
+                  : TextButton(
+                      onPressed: state.locateCustomer,
+                      child: Text(l10n.useMyLocation),
+                    ),
             ),
           ],
         ),
@@ -152,7 +185,10 @@ class SettingsView extends StatelessWidget {
               subtitle: Text(l10n.settingsWhatWeStoreBody),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD93025)),
+              leading: const Icon(
+                Icons.delete_outline_rounded,
+                color: Color(0xFFD93025),
+              ),
               title: Text(
                 l10n.settingsDeleteData,
                 style: _titleStyle.copyWith(color: const Color(0xFFD93025)),
@@ -174,8 +210,11 @@ class SettingsView extends StatelessWidget {
                 title: Text(l10n.adminReview, style: _titleStyle),
                 subtitle: Text(l10n.adminReviewBody),
                 trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AdminReviewScreen(state: state),
+                  ),
+                ),
               ),
             ],
           ),
@@ -185,8 +224,11 @@ class SettingsView extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.ios_share_rounded),
               title: Text(l10n.settingsTellFriend, style: _titleStyle),
-              onTap: () =>
-                  RestaurantActions.shareTextAndConfirm(context, state, l10n.tellFriendText),
+              onTap: () => RestaurantActions.shareTextAndConfirm(
+                context,
+                state,
+                l10n.tellFriendText,
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.restart_alt_rounded),
@@ -206,7 +248,10 @@ class SettingsView extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
               title: Text(l10n.settingsVersion, style: _titleStyle),
-              trailing: Text(appVersion, style: TextStyle(color: context.palette.inkMuted)),
+              trailing: Text(
+                appVersion,
+                style: TextStyle(color: context.palette.inkMuted),
+              ),
             ),
           ],
         ),
@@ -217,12 +262,18 @@ class SettingsView extends StatelessWidget {
   static const _titleStyle = TextStyle(fontWeight: FontWeight.w700);
 
   Future<void> _switchRole(BuildContext context) async {
-    final next = state.role == UserRole.owner ? UserRole.customer : UserRole.owner;
+    final next = state.role == UserRole.owner
+        ? UserRole.customer
+        : UserRole.owner;
     // Owners need an account: guests sign in first.
     if (next == UserRole.owner && !state.isSignedIn) {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => AuthScreen(state: state, role: UserRole.owner, startWithSignUp: true),
+          builder: (_) => AuthScreen(
+            state: state,
+            role: UserRole.owner,
+            startWithSignUp: true,
+          ),
         ),
       );
       return;
@@ -241,9 +292,14 @@ class SettingsView extends StatelessWidget {
         title: Text(l10n.deleteDataTitle),
         content: Text(l10n.deleteDataBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93025)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFD93025),
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.delete),
           ),
@@ -264,8 +320,14 @@ class SettingsView extends StatelessWidget {
         title: Text(l10n.restoreTitle),
         content: Text(l10n.restoreBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.restore)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.restore),
+          ),
         ],
       ),
     );
@@ -319,7 +381,12 @@ class _ChoiceRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
+      padding: const EdgeInsets.fromLTRB(
+        Insets.lg,
+        Insets.md,
+        Insets.lg,
+        Insets.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

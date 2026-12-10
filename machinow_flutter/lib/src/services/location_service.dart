@@ -42,7 +42,10 @@ class LocationService {
           timeLimit: _timeout,
         ),
       );
-      return (point: (latitude: position.latitude, longitude: position.longitude), problem: null);
+      return (
+        point: (latitude: position.latitude, longitude: position.longitude),
+        problem: null,
+      );
     } on Exception catch (e) {
       debugPrint('Location unavailable: $e');
       return (point: null, problem: LocationProblem.unavailable);

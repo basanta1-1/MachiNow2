@@ -142,8 +142,9 @@ class Restaurant {
   }
 
   /// True when customers can sit down right away.
-  bool get canSitNow =>
-      countsSeats ? seatsOpen > 0 && peopleWaiting == 0 : level == QuickLevel.seatsFree;
+  bool get canSitNow => countsSeats
+      ? seatsOpen > 0 && peopleWaiting == 0
+      : level == QuickLevel.seatsFree;
 
   /// True when customers can't sit right away and staff haven't posted a wait.
   bool get waitNotPosted => isOpen && !canSitNow && waitMinutes <= 0;
@@ -151,20 +152,26 @@ class Restaurant {
   // ---------------------------------------------------------------- staff actions
 
   /// Quick button. Going back to "Seats free" also clears the wait time.
-  Restaurant withLevel(QuickLevel next) =>
-      copyWith(level: next, waitMinutes: next == QuickLevel.seatsFree ? 0 : waitMinutes);
+  Restaurant withLevel(QuickLevel next) => copyWith(
+    level: next,
+    waitMinutes: next == QuickLevel.seatsFree ? 0 : waitMinutes,
+  );
 
   Restaurant withSeatsTakenChangedBy(int delta) =>
-      copyWith(seatsTaken: (seatsTaken + delta).clamp(0, seats))._clearWaitIfSeatsFree();
+      copyWith(seatsTaken: (seatsTaken + delta).clamp(0, seats))
+          ._clearWaitIfSeatsFree();
 
   Restaurant withPeopleWaitingChangedBy(int delta) =>
-      copyWith(peopleWaiting: math.max(0, peopleWaiting + delta))._clearWaitIfSeatsFree();
+      copyWith(peopleWaiting: math.max(0, peopleWaiting + delta))
+          ._clearWaitIfSeatsFree();
 
   /// Same rule as tapping "Seats free": once people can sit right away, an old
   /// wait time is cleared so it can't come back unseen at the next rush.
-  Restaurant _clearWaitIfSeatsFree() => canSitNow ? copyWith(waitMinutes: 0) : this;
+  Restaurant _clearWaitIfSeatsFree() =>
+      canSitNow ? copyWith(waitMinutes: 0) : this;
 
-  Restaurant withWaitMinutes(int minutes) => copyWith(waitMinutes: math.max(0, minutes));
+  Restaurant withWaitMinutes(int minutes) =>
+      copyWith(waitMinutes: math.max(0, minutes));
 
   /// Switches between quick buttons and exact counts. The new mode starts
   /// from what staff last told customers, as closely as counts allow:
@@ -186,7 +193,11 @@ class Restaurant {
         QuickLevel.seatsFree => math.min(seatsTaken, seats - 1),
       };
       final waiting = level == QuickLevel.seatsFree ? 0 : peopleWaiting;
-      return copyWith(countsSeats: true, seatsTaken: taken, peopleWaiting: waiting);
+      return copyWith(
+        countsSeats: true,
+        seatsTaken: taken,
+        peopleWaiting: waiting,
+      );
     }
     final nextLevel = switch (_countedStatus()) {
       LiveStatus.full => QuickLevel.full,
@@ -211,12 +222,19 @@ class Restaurant {
 
   // ---------------------------------------------------------------- search and distance
 
-  static const _ignoredSearchWords = {'restaurant', 'restaurants', 'food', 'near', 'me'};
+  static const _ignoredSearchWords = {
+    'restaurant',
+    'restaurants',
+    'food',
+    'near',
+    'me',
+  };
 
   /// Every word of the search must appear in the name, cuisines or area.
   bool matchesSearch(String query) {
     final japanese = cuisines.map((c) => cuisineNamesJa[c] ?? '');
-    final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area'.toLowerCase();
+    final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area'
+        .toLowerCase();
     return query
         .toLowerCase()
         .split(RegExp(r'\s+'))
@@ -234,7 +252,9 @@ class Restaurant {
     final dLng = rad(longitude - fromLongitude);
     final a =
         math.pow(math.sin(dLat / 2), 2) +
-        math.cos(rad(fromLatitude)) * math.cos(rad(latitude)) * math.pow(math.sin(dLng / 2), 2);
+        math.cos(rad(fromLatitude)) *
+            math.cos(rad(latitude)) *
+            math.pow(math.sin(dLng / 2), 2);
     return 2 * earthRadiusMeters * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
@@ -320,7 +340,9 @@ class Restaurant {
   factory Restaurant.fromJson(Map<String, Object?> json) {
     int readInt(String key, {int min = 0, int max = 1 << 30}) {
       final value = json[key];
-      return value is num && value.isFinite ? value.toInt().clamp(min, max) : min;
+      return value is num && value.isFinite
+          ? value.toInt().clamp(min, max)
+          : min;
     }
 
     List<Object?> readList(String key) {
@@ -357,7 +379,8 @@ class Restaurant {
       updatedAt: updatedAtMillis is int
           ? DateTime.fromMillisecondsSinceEpoch(updatedAtMillis)
           : null,
-      level: QuickLevel.values.asNameMap()[json['level']] ?? QuickLevel.seatsFree,
+      level:
+          QuickLevel.values.asNameMap()[json['level']] ?? QuickLevel.seatsFree,
       countsSeats: json['countsSeats'] == true,
       seats: seats,
       seatsTaken: readInt('seatsTaken', max: seats),
@@ -368,7 +391,8 @@ class Restaurant {
       // Data saved before reviews existed was all visible, so it stays so;
       // an unreadable value is treated as not yet reviewed.
       review: json.containsKey('review')
-          ? ReviewStatus.values.asNameMap()[json['review']] ?? ReviewStatus.pending
+          ? ReviewStatus.values.asNameMap()[json['review']] ??
+                ReviewStatus.pending
           : ReviewStatus.approved,
       phone: readString('phone', maxPhoneLength),
       mapsUrl: readString('mapsUrl', maxMapsUrlLength),
@@ -376,7 +400,10 @@ class Restaurant {
           ? DateTime.fromMillisecondsSinceEpoch(json['createdAt']! as int)
           : null,
       busyHours: List.unmodifiable(
-        readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
+        readList('busyHours')
+            .whereType<int>()
+            .where((h) => h >= 0 && h < 24)
+            .toSet(),
       ),
     );
   }
@@ -419,7 +446,9 @@ bool isGoogleMapsLink(String text) {
   final host = uri.host.toLowerCase();
   return host == 'maps.app.goo.gl' ||
       host == 'goo.gl' && uri.path.startsWith('/maps') ||
-      (host == 'www.google.com' || host == 'google.com' || host == 'maps.google.com') &&
+      (host == 'www.google.com' ||
+              host == 'google.com' ||
+              host == 'maps.google.com') &&
           (host == 'maps.google.com' || uri.path.startsWith('/maps'));
 }
 

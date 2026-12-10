@@ -4,7 +4,9 @@ import '../domain/restaurant.dart';
 
 /// Colors that are the same in light and dark mode.
 abstract final class AppColors {
-  static const brand = Color(0xFFD9542A); // terracotta, a touch brighter for the new look
+  static const brand = Color(
+    0xFFD9542A,
+  ); // terracotta, a touch brighter for the new look
   static const saffron = Color(0xFFFFA43A);
   static const hotPink = Color(0xFFFF4D7E);
   static const verified = Color(0xFF2F80ED);
@@ -71,7 +73,8 @@ class Palette extends ThemeExtension<Palette> {
   Palette copyWith() => this;
 
   @override
-  Palette lerp(Palette? other, double t) => t < 0.5 || other == null ? this : other;
+  Palette lerp(Palette? other, double t) =>
+      t < 0.5 || other == null ? this : other;
 }
 
 extension PaletteContext on BuildContext {
@@ -111,11 +114,17 @@ class StatusStyle {
         ? StatusStyle(Color(darkFg), Color(darkBg))
         : StatusStyle(Color(light), Color(lightBg));
     return switch (status) {
-      LiveStatus.seatsFree => tint(0xFF1E7A4F, 0xFFDDF5E8, 0xFF6EE7A8, 0xFF12301F),
+      LiveStatus.seatsFree => tint(
+        0xFF1E7A4F,
+        0xFFDDF5E8,
+        0xFF6EE7A8,
+        0xFF12301F,
+      ),
       LiveStatus.normal => tint(0xFF8A6400, 0xFFFFF1CC, 0xFFFFD46B, 0xFF33290F),
       LiveStatus.busy => tint(0xFFB4530F, 0xFFFDE8D7, 0xFFFFAD6B, 0xFF3A2414),
       LiveStatus.full => tint(0xFFB42318, 0xFFFCE2DF, 0xFFFF8A80, 0xFF3A1A18),
-      LiveStatus.closed || LiveStatus.outdated => StatusStyle(p.inkMuted, p.fill),
+      LiveStatus.closed ||
+      LiveStatus.outdated => StatusStyle(p.inkMuted, p.fill),
       LiveStatus.noLiveData => StatusStyle(p.inkFaint, p.fill),
     };
   }
@@ -151,16 +160,23 @@ ThemeData buildAppTheme(Brightness brightness) {
   );
   final text = base.textTheme.apply(bodyColor: p.ink, displayColor: p.ink);
 
-  OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
-    borderRadius: const BorderRadius.all(Corners.md),
-    borderSide: BorderSide(color: color, width: width),
-  );
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: const BorderRadius.all(Corners.md),
+        borderSide: BorderSide(color: color, width: width),
+      );
 
   return base.copyWith(
     scaffoldBackgroundColor: p.canvas,
     textTheme: text.copyWith(
-      headlineSmall: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.4),
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.3),
+      headlineSmall: text.headlineSmall?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
+      ),
+      titleLarge: text.titleLarge?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.3,
+      ),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
       labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
     ),
@@ -176,7 +192,10 @@ ThemeData buildAppTheme(Brightness brightness) {
       filled: true,
       fillColor: p.surface,
       hintStyle: TextStyle(color: p.inkFaint),
-      contentPadding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Insets.lg,
+        vertical: 14,
+      ),
       border: border(p.line),
       enabledBorder: border(p.line),
       focusedBorder: border(AppColors.brand, 1.5),
@@ -185,8 +204,15 @@ ThemeData buildAppTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 52),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.md)),
-        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Corners.md),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'PlusJakartaSans',
+          fontFamilyFallback: appFontFallback,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -194,8 +220,14 @@ ThemeData buildAppTheme(Brightness brightness) {
         minimumSize: const Size(0, 48),
         foregroundColor: p.ink,
         side: BorderSide(color: p.line),
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.md)),
-        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Corners.md),
+        ),
+        textStyle: const TextStyle(
+          fontFamily: 'PlusJakartaSans',
+          fontFamilyFallback: appFontFallback,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     chipTheme: base.chipTheme.copyWith(
@@ -213,14 +245,19 @@ ThemeData buildAppTheme(Brightness brightness) {
         ),
       ),
       checkmarkColor: p.canvas,
-      padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: Insets.xs),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Insets.sm,
+        vertical: Insets.xs,
+      ),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? Colors.white : null,
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected) ? const Color(0xFF1E7A4F) : null,
+        (states) => states.contains(WidgetState.selected)
+            ? const Color(0xFF1E7A4F)
+            : null,
       ),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
@@ -232,13 +269,17 @@ ThemeData buildAppTheme(Brightness brightness) {
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => TextStyle(
           fontSize: 12,
-          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w800 : FontWeight.w600,
+          fontWeight: states.contains(WidgetState.selected)
+              ? FontWeight.w800
+              : FontWeight.w600,
           color: states.contains(WidgetState.selected) ? p.ink : p.inkMuted,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
-          color: states.contains(WidgetState.selected) ? AppColors.brand : p.inkMuted,
+          color: states.contains(WidgetState.selected)
+              ? AppColors.brand
+              : p.inkMuted,
         ),
       ),
     ),
@@ -246,7 +287,11 @@ ThemeData buildAppTheme(Brightness brightness) {
     popupMenuTheme: PopupMenuThemeData(color: p.surface),
     listTileTheme: ListTileThemeData(
       iconColor: p.inkMuted,
-      subtitleTextStyle: TextStyle(color: p.inkMuted, fontSize: 13, height: 1.35),
+      subtitleTextStyle: TextStyle(
+        color: p.inkMuted,
+        fontSize: 13,
+        height: 1.35,
+      ),
     ),
   );
 }

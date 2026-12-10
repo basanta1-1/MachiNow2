@@ -27,21 +27,25 @@ class SessionStore {
   Future<void> setFollowed(String id, {required bool follow}) {
     final ids = followedIds;
     follow ? ids.add(id) : ids.remove(id);
-    final limited = ids.length > maxFollowed ? ids.skip(ids.length - maxFollowed) : ids;
+    final limited = ids.length > maxFollowed
+        ? ids.skip(ids.length - maxFollowed)
+        : ids;
     return _prefs.setStringList(_followedKey, limited.toList());
   }
 
   /// 'en' or 'ja' when the user picked a language; null = follow the phone.
   String? get languageCode => _prefs.getString(_languageKey);
 
-  Future<void> setLanguageCode(String? code) =>
-      code == null ? _prefs.remove(_languageKey) : _prefs.setString(_languageKey, code);
+  Future<void> setLanguageCode(String? code) => code == null
+      ? _prefs.remove(_languageKey)
+      : _prefs.setString(_languageKey, code);
 
   /// 'light' or 'dark' when the user picked a theme; null = follow the phone.
   String? get theme => _prefs.getString(_themeKey);
 
-  Future<void> setTheme(String? theme) =>
-      theme == null ? _prefs.remove(_themeKey) : _prefs.setString(_themeKey, theme);
+  Future<void> setTheme(String? theme) => theme == null
+      ? _prefs.remove(_themeKey)
+      : _prefs.setString(_themeKey, theme);
 
   /// 'customer' or 'owner', picked on the welcome screen; null = not yet.
   String? get role => _prefs.getString(_roleKey);
@@ -53,8 +57,9 @@ class SessionStore {
   /// ('Google', 'Apple', 'LINE', 'email'). Firebase Auth replaces this.
   String? get accountProvider => _prefs.getString(_accountKey);
 
-  Future<void> setAccountProvider(String? provider) =>
-      provider == null ? _prefs.remove(_accountKey) : _prefs.setString(_accountKey, provider);
+  Future<void> setAccountProvider(String? provider) => provider == null
+      ? _prefs.remove(_accountKey)
+      : _prefs.setString(_accountKey, provider);
 
   /// In-app "seats free" alerts for saved restaurants. On unless turned off.
   bool get seatAlertsOn => _prefs.getBool(_seatAlertsKey) ?? true;
@@ -79,5 +84,6 @@ class SessionStore {
 
   String? get myRestaurantId => _prefs.getString(_myRestaurantKey);
 
-  Future<void> setMyRestaurantId(String id) => _prefs.setString(_myRestaurantKey, id);
+  Future<void> setMyRestaurantId(String id) =>
+      _prefs.setString(_myRestaurantKey, id);
 }
