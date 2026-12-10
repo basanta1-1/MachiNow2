@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../admin/admin_review_screen.dart';
+import '../welcome/auth_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
 class SettingsView extends StatelessWidget {
@@ -23,6 +24,33 @@ class SettingsView extends StatelessWidget {
       children: [
         Text(l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: Insets.lg),
+        _Group(
+          title: l10n.settingsAccount,
+          children: [
+            if (state.accountProvider case final provider?)
+              ListTile(
+                leading: const Icon(Icons.verified_user_rounded, color: Color(0xFF1E7A4F)),
+                title: Text(l10n.signedInPreview(provider), style: _titleStyle),
+                trailing: TextButton(onPressed: state.logOut, child: Text(l10n.logOut)),
+              )
+            else
+              ListTile(
+                leading: const Icon(Icons.person_outline_rounded),
+                title: Text(l10n.notSignedIn, style: _titleStyle),
+                subtitle: Text(l10n.customerAccountWhy),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AuthScreen(
+                      state: state,
+                      role: state.role ?? UserRole.customer,
+                      startWithSignUp: false,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
         _Group(
           title: l10n.settingsRole,
           children: [

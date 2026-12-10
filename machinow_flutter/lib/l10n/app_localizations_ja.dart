@@ -206,8 +206,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。確認済みのお店には青いバッジが付きます。この試用版ではすぐに表示されます。';
 
   @override
-  String get outdatedWarning =>
-      '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
+  String get outdatedWarning => '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
   @override
   String get levelSeatsFree => '空席あり';
@@ -533,12 +532,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCopied => 'コピーしました！LINEやメッセンジャーに貼り付けてください。';
 
   @override
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  ) {
+  String shareRestaurantText(String area, String link, String name, String status) {
     return 'MachiNowで$nameをチェック：いま「$status」（$area）\n地図: $link';
   }
 
@@ -737,8 +731,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verifyPanelTitle => 'お店の確認のために';
 
   @override
-  String get verifyPanelBody =>
-      'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
+  String get verifyPanelBody => 'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
 
   @override
   String get shopPhone => 'お店の電話番号';
@@ -759,15 +752,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sentForReview => '審査に送信しました。確認後に公開されます。';
 
   @override
-  String get pendingBody =>
-      'お店はまだお客様に表示されていません。新しいお店は1〜2日以内に確認します。その間に準備を進められます。';
+  String get pendingBody => 'お店はまだお客様に表示されていません。新しいお店は1〜2日以内に確認します。その間に準備を進められます。';
 
   @override
   String get notApproved => '承認されませんでした';
 
   @override
-  String get rejectedBody =>
-      'お店を確認できませんでした。「設定を編集」で電話番号とマップURLを確認し、保存して再送信してください。';
+  String get rejectedBody => 'お店を確認できませんでした。「設定を編集」で電話番号とマップURLを確認し、保存して再送信してください。';
 
   @override
   String get adminSection => 'MachiNow運営';
@@ -820,12 +811,76 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminNoMapsLink => 'マップURLなし';
 
   @override
-  String get adminChecklist =>
-      '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
+  String get adminChecklist => '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
 
   @override
   String get sortNearestShort => '近い順';
 
   @override
   String get sortSeatsFreeShort => '空席順';
+
+  @override
+  String get exploreNoSignIn => 'ログインせずに使う';
+
+  @override
+  String get logInOrSignUp => 'ログイン・新規登録';
+
+  @override
+  String get customerAccountWhy => 'アカウントは不要です。アカウントがあると保存したお店をどの端末でも使え、今後の座席予約にも必要になります。';
+
+  @override
+  String get ownerSignUp => 'お店を新規登録';
+
+  @override
+  String get ownerLogIn => 'アカウントをお持ちの方：ログイン';
+
+  @override
+  String get ownerAccountWhy => 'お店の状況を変更できるのがご本人だけになるよう、オーナーはログインが必要です。';
+
+  @override
+  String get back => '戻る';
+
+  @override
+  String get signUpTitle => 'アカウントを作成';
+
+  @override
+  String get logInTitle => 'おかえりなさい';
+
+  @override
+  String get continueWithGoogle => 'Googleで続ける';
+
+  @override
+  String get continueWithApple => 'Appleで続ける';
+
+  @override
+  String get continueWithLine => 'LINEで続ける';
+
+  @override
+  String get continueWithEmail => 'メールで続ける';
+
+  @override
+  String get haveAccountLogIn => 'アカウントをお持ちの方はログイン';
+
+  @override
+  String get newHereSignUp => 'はじめての方は新規登録';
+
+  @override
+  String get authPreviewNote => '試用版：まだ実際のログインは行いません。正式版でFirebaseに接続します。パスワードを私たちが見ることはありません。';
+
+  @override
+  String signedInPreview(String provider) {
+    return '$providerでログイン中（試用版）';
+  }
+
+  @override
+  String get settingsAccount => 'アカウント';
+
+  @override
+  String get notSignedIn => 'ログインしていません';
+
+  @override
+  String get logOut => 'ログアウト';
+
+  @override
+  String get providerEmail => 'メール';
 }

@@ -16,6 +16,7 @@ class SessionStore {
   static const _themeKey = 'theme';
   static const _seatAlertsKey = 'seat_alerts';
   static const _roleKey = 'role';
+  static const _accountKey = 'account_provider';
   static const maxFollowed = 50;
 
   final SharedPreferences _prefs;
@@ -45,7 +46,15 @@ class SessionStore {
   /// 'customer' or 'owner', picked on the welcome screen; null = not yet.
   String? get role => _prefs.getString(_roleKey);
 
-  Future<void> setRole(String role) => _prefs.setString(_roleKey, role);
+  Future<void> setRole(String? role) =>
+      role == null ? _prefs.remove(_roleKey) : _prefs.setString(_roleKey, role);
+
+  /// Preview stand-in for a signed-in account: which provider was tapped
+  /// ('Google', 'Apple', 'LINE', 'email'). Firebase Auth replaces this.
+  String? get accountProvider => _prefs.getString(_accountKey);
+
+  Future<void> setAccountProvider(String? provider) =>
+      provider == null ? _prefs.remove(_accountKey) : _prefs.setString(_accountKey, provider);
 
   /// In-app "seats free" alerts for saved restaurants. On unless turned off.
   bool get seatAlertsOn => _prefs.getBool(_seatAlertsKey) ?? true;
@@ -62,6 +71,7 @@ class SessionStore {
       _themeKey,
       _seatAlertsKey,
       _roleKey,
+      _accountKey,
     ]) {
       await _prefs.remove(key);
     }

@@ -62,8 +62,7 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,16 +82,10 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ja'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
 
   /// No description provided for @appTagPreview.
   ///
@@ -1017,12 +1009,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  );
+  String shareRestaurantText(String area, String link, String name, String status);
 
   /// No description provided for @inviteTitle.
   ///
@@ -1563,10 +1550,135 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Free first'**
   String get sortSeatsFreeShort;
+
+  /// No description provided for @exploreNoSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore without signing in'**
+  String get exploreNoSignIn;
+
+  /// No description provided for @logInOrSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in or sign up'**
+  String get logInOrSignUp;
+
+  /// No description provided for @customerAccountWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed. An account keeps your saved spots on every phone, and you\'ll need one to reserve a seat later.'**
+  String get customerAccountWhy;
+
+  /// No description provided for @ownerSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up your restaurant'**
+  String get ownerSignUp;
+
+  /// No description provided for @ownerLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account: log in'**
+  String get ownerLogIn;
+
+  /// No description provided for @ownerAccountWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners sign in so only you can change your shop\'s status.'**
+  String get ownerAccountWhy;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get signUpTitle;
+
+  /// No description provided for @logInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get logInTitle;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @continueWithApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get continueWithApple;
+
+  /// No description provided for @continueWithLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with LINE'**
+  String get continueWithLine;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @haveAccountLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Log in'**
+  String get haveAccountLogIn;
+
+  /// No description provided for @newHereSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'New here? Sign up'**
+  String get newHereSignUp;
+
+  /// No description provided for @authPreviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview: no real sign-in yet. It connects to Firebase at launch, and we never see your password.'**
+  String get authPreviewNote;
+
+  /// No description provided for @signedInPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in with {provider} (preview)'**
+  String signedInPreview(String provider);
+
+  /// No description provided for @settingsAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get settingsAccount;
+
+  /// No description provided for @notSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get notSignedIn;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @providerEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'email'**
+  String get providerEmail;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1575,8 +1687,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

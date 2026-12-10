@@ -515,5 +515,33 @@
   "adminNoMapsLink": "No Maps link given",
   "adminChecklist": "Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.",
   "sortNearestShort": "Nearest",
-  "sortSeatsFreeShort": "Free first"
+  "sortSeatsFreeShort": "Free first",
+  "exploreNoSignIn": "Explore without signing in",
+  "logInOrSignUp": "Log in or sign up",
+  "customerAccountWhy": "No account needed. An account keeps your saved spots on every phone, and you'll need one to reserve a seat later.",
+  "ownerSignUp": "Sign up your restaurant",
+  "ownerLogIn": "I already have an account: log in",
+  "ownerAccountWhy": "Owners sign in so only you can change your shop's status.",
+  "back": "Back",
+  "signUpTitle": "Create your account",
+  "logInTitle": "Welcome back",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "continueWithLine": "Continue with LINE",
+  "continueWithEmail": "Continue with email",
+  "haveAccountLogIn": "Already have an account? Log in",
+  "newHereSignUp": "New here? Sign up",
+  "authPreviewNote": "Preview: no real sign-in yet. It connects to Firebase at launch, and we never see your password.",
+  "signedInPreview": "Signed in with {provider} (preview)",
+  "@signedInPreview": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccount": "Account",
+  "notSignedIn": "Not signed in",
+  "logOut": "Log out",
+  "providerEmail": "email"
 }

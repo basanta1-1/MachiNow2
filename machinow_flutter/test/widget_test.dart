@@ -141,11 +141,15 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Dark'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Dark'));
     await tester.pumpAndSettle();
     expect(state.theme, 'dark');
     expect(Theme.of(tester.element(find.byType(NavigationBar))).brightness, Brightness.dark);
 
+    await tester.ensureVisible(find.widgetWithText(ChoiceChip, '日本語'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, '日本語'));
     await tester.pumpAndSettle();
     expect(state.languageCode, 'ja');
@@ -216,7 +220,15 @@ void main() {
 
     await tester.tap(find.text('I run a restaurant'));
     await tester.pumpAndSettle();
+    expect(find.text('Sign up your restaurant'), findsOneWidget);
+    expect(find.text('I already have an account: log in'), findsOneWidget);
+    await tester.tap(find.text('I already have an account: log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
     expect(state.role, UserRole.owner);
+    expect(state.accountProvider, 'Google');
     expect(find.text('MachiNow for restaurants'), findsOneWidget);
     expect(find.text('Explore'), findsNothing);
 
@@ -266,6 +278,19 @@ void main() {
     );
     expect(find.text('MACHINOW TEAM'), findsNothing);
     expect(find.text('Review new shops'), findsNothing);
+    await finish(tester, state);
+  });
+
+  testWidgets('customers can explore without signing in', (tester) async {
+    final state = await pumpApp(tester, prefs: const {});
+    await tester.tap(find.text("I'm hungry"));
+    await tester.pumpAndSettle();
+    expect(find.text('Log in or sign up'), findsOneWidget);
+    await tester.tap(find.text('Explore without signing in'));
+    await tester.pumpAndSettle();
+    expect(state.role, UserRole.customer);
+    expect(state.isSignedIn, isFalse);
+    expect(find.text('Where are we eating?'), findsOneWidget);
     await finish(tester, state);
   });
 }

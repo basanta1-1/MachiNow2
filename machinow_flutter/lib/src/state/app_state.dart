@@ -136,6 +136,24 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Preview only: which sign-in button was used, or null for a guest.
+  String? get accountProvider => _session.accountProvider;
+  bool get isSignedIn => accountProvider != null;
+
+  /// Preview stand-in for Firebase Auth: remembers the provider and role.
+  Future<void> signInPreview(String provider, UserRole role) async {
+    await _session.setAccountProvider(provider);
+    await setRole(role);
+  }
+
+  /// Owners need an account, so logging out takes them back to the welcome
+  /// screen. Customers just carry on as guests.
+  Future<void> logOut() async {
+    await _session.setAccountProvider(null);
+    if (role == UserRole.owner) await _session.setRole(null);
+    notifyListeners();
+  }
+
   void selectTab(AppTab next) {
     if (tab == next) return;
     tab = next;
