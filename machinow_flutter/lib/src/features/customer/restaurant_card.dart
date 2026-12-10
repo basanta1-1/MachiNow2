@@ -8,6 +8,7 @@ import '../../domain/restaurant.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/shop_avatar.dart';
 
 /// One restaurant in a list: cover on top, live status on it, details below.
 class RestaurantCard extends StatelessWidget {
@@ -20,6 +21,7 @@ class RestaurantCard extends StatelessWidget {
     required this.saved,
     required this.onToggleSave,
     this.photo,
+    this.onOpenStory,
   });
 
   static const coverHeight = 136.0;
@@ -31,6 +33,9 @@ class RestaurantCard extends StatelessWidget {
   final bool saved;
   final VoidCallback onToggleSave;
   final Uint8List? photo;
+
+  /// Set when the shop posted today: shows its picture with a story ring.
+  final VoidCallback? onOpenStory;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +84,19 @@ class RestaurantCard extends StatelessWidget {
                     bottom: Insets.md,
                     child: _DistanceBadge(meters: distanceMeters),
                   ),
+                  if (onOpenStory case final openStory?)
+                    Positioned(
+                      right: Insets.md,
+                      bottom: Insets.md,
+                      child: ShopAvatar(
+                        cuisines: r.cuisines,
+                        photo: photo,
+                        size: 52,
+                        ring: true,
+                        semanticLabel: context.l10n.storyOpen,
+                        onTap: openStory,
+                      ),
+                    ),
                 ],
               ),
             ),

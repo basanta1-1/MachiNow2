@@ -8,7 +8,10 @@ import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
+import '../../domain/shop_post.dart';
 import '../../widgets/common.dart';
+import '../../widgets/shop_avatar.dart';
+import '../feed/story_viewer.dart';
 import '../../text/texts.dart';
 
 /// What a customer sees after tapping a restaurant. Read-only by design.
@@ -52,6 +55,7 @@ class _DetailBody extends StatelessWidget {
     final status = r.statusAt(now);
     final meters = state.distanceTo(r);
     final textTheme = Theme.of(context).textTheme;
+    final todaysPosts = state.todaysPostsOf(r.id);
     final palette = context.palette;
 
     Widget circleButton({
@@ -133,7 +137,22 @@ class _DetailBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
           sliver: SliverList.list(
             children: [
-              Text(r.name, style: textTheme.headlineSmall),
+              Row(
+                children: [
+                  if (todaysPosts.isNotEmpty) ...[
+                    ShopAvatar(
+                      cuisines: r.cuisines,
+                      photo: state.photoOf(r.id),
+                      size: 52,
+                      ring: true,
+                      semanticLabel: context.l10n.storyOpen,
+                      onTap: () => openStories(context, state, r, showShopButton: false),
+                    ),
+                    const SizedBox(width: Insets.md),
+                  ],
+                  Expanded(child: Text(r.name, style: textTheme.headlineSmall)),
+                ],
+              ),
               const SizedBox(height: Insets.sm),
               Wrap(
                 spacing: 6,
@@ -161,6 +180,10 @@ class _DetailBody extends StatelessWidget {
               const SizedBox(height: Insets.lg),
               _Actions(restaurant: r, state: state),
               const SizedBox(height: Insets.xl),
+              if (todaysPosts.isNotEmpty) ...[
+                _TodaySection(state: state, restaurant: r, posts: todaysPosts),
+                const SizedBox(height: Insets.lg),
+              ],
               if (!r.hasJoined) ...[
                 _InviteCard(restaurant: r, state: state),
                 const SizedBox(height: Insets.lg),
@@ -463,6 +486,57 @@ class _TrustNote extends StatelessWidget {
           child: Text(text, style: TextStyle(color: context.palette.inkMuted, height: 1.4)),
         ),
       ],
+    );
+  }
+}
+
+/// "Today": the shop's posts from the last 24 hours, newest first.
+/// Tapping one plays them full screen, like stories.
+class _TodaySection extends StatelessWidget {
+  const _TodaySection({required this.state, required this.restaurant, required this.posts});
+
+  final AppState state;
+  final Restaurant restaurant;
+  final List<ShopPost> posts;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Panel(
+      padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+            child: SectionLabel(l10n.detailToday),
+          ),
+          for (final post in posts.reversed)
+            InkWell(
+              onTap: () => openStories(context, state, restaurant, showShopButton: false),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(child: PostKindLabel(post.kind)),
+                        const SizedBox(width: Insets.sm),
+                        Text(
+                          formatAgo(l10n, post.createdAt, state.now),
+                          style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    Text(post.text, style: const TextStyle(fontSize: 15, height: 1.35)),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

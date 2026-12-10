@@ -122,6 +122,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.myRestaurant!.statusAt(testNow).name, 'seatsFree');
 
+    // Post today's special to the Feed.
+    await tester.scrollUntilVisible(
+      find.text('New post'),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('New post'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Momo set ¥900 today');
+    await tester.tap(find.text('Post'));
+    await tester.pumpAndSettle();
+    expect(state.myLivePosts.single.text, 'Momo set ¥900 today');
+    expect(find.text('Momo set ¥900 today'), findsOneWidget);
+
     await finish(tester, state);
   });
 

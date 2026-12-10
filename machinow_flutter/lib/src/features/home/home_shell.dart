@@ -8,6 +8,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../customer/customer_view.dart';
 import '../customer/saved_view.dart';
+import '../feed/feed_view.dart';
 import '../settings/settings_view.dart';
 
 /// The app's frame: the current tab and the bottom bar. Also shows
@@ -70,6 +71,7 @@ class _HomeShellState extends State<HomeShell> {
           bottom: false,
           child: switch (state.tab) {
             AppTab.explore => CustomerView(state: state),
+            AppTab.feed => FeedView(state: state),
             AppTab.saved => SavedView(state: state),
             AppTab.settings => SettingsView(state: state),
           },
@@ -82,6 +84,11 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.explore_outlined),
               selectedIcon: const Icon(Icons.explore_rounded),
               label: l10n.navExplore,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.dynamic_feed_outlined),
+              selectedIcon: const Icon(Icons.dynamic_feed_rounded),
+              label: l10n.navFeed,
             ),
             NavigationDestination(
               icon: Badge(

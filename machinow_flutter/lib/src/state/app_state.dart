@@ -4,10 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../data/photo_store.dart';
+import '../data/post_store.dart';
 import '../data/report_store.dart';
 import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../domain/restaurant.dart';
+import '../domain/shop_post.dart';
 import '../services/location_service.dart';
 import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
@@ -17,7 +19,7 @@ import '../services/share_service.dart';
 enum SortOrder { nearest, seatsFreeFirst }
 
 /// The tabs in the bottom bar.
-enum AppTab { explore, saved, settings }
+enum AppTab { explore, feed, saved, settings }
 
 /// Who is using the app. Picked once on the welcome screen.
 enum UserRole { customer, owner }
@@ -26,6 +28,10 @@ enum UserRole { customer, owner }
 /// these two settings rebuild the whole app; everything else rebuilds just
 /// the screen that shows it.
 typedef Appearance = ({String? languageCode, String? theme});
+
+/// One card in the Feed: a shop's post, or (when [post] is null) an automatic
+/// "seats free now" card for a saved shop. [fromSaved] puts it in the top part.
+typedef FeedEntry = ({Restaurant restaurant, ShopPost? post, DateTime at, bool fromSaved});
 
 /// What happened when the owner tried to set a cover photo.
 enum PhotoResult { saved, cancelled, tooBig, failed }
@@ -38,6 +44,7 @@ class AppState extends ChangeNotifier {
     required this._session,
     required this._photos,
     required this._reports,
+    required this._posts,
     this._location = const LocationService(),
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
@@ -62,6 +69,7 @@ class AppState extends ChangeNotifier {
   final PushNotifications _push;
   final PhotoStore _photos;
   final ReportStore _reports;
+  final PostStore _posts;
   final ShareService _share;
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
@@ -176,6 +184,7 @@ class AppState extends ChangeNotifier {
     }
     await _session.clearCustomerData();
     await _reports.clear();
+    await _posts.clearLikes();
     _refreshAppearance();
     notifyListeners();
   }
@@ -254,8 +263,151 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> restoreSampleRestaurants() =>
-      _repository.restoreSamples(keepId: _session.myRestaurantId);
+  Future<void> restoreSampleRestaurants() async {
+    await _repository.restoreSamples(keepId: _session.myRestaurantId);
+    await _posts.restoreSamples(keepRestaurantId: _session.myRestaurantId);
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- feed
+
+  /// How long a shop's "seats free" stays in the Feed as its own card.
+  static const seatsFreeCardFor = Duration(hours: 1);
+
+  /// The Feed. Posts and seats-free cards from saved shops come first,
+  /// newest first. Then everything from other shops, nearest first, so
+  /// someone who saved nothing still sees what's happening close by.
+  List<FeedEntry> feed() {
+    final at = now;
+    final saved = _session.followedIds;
+    final visible = {
+      for (final r in _restaurants)
+        if (r.isApproved) r.id: r,
+    };
+    final top = <FeedEntry>[];
+    final rest = <FeedEntry>[];
+    for (final post in _posts.all) {
+      final r = visible[post.restaurantId];
+      if (r == null || !post.isLiveAt(at)) continue;
+      final fromSaved = saved.contains(r.id);
+      (fromSaved ? top : rest).add((
+        restaurant: r,
+        post: post,
+        at: post.createdAt,
+        fromSaved: fromSaved,
+      ));
+    }
+    // Automatic "seats free now" cards, so the Feed is never empty.
+    for (final r in visible.values) {
+      final updated = r.updatedAt;
+      if (updated == null || r.statusAt(at) != LiveStatus.seatsFree) continue;
+      if (at.difference(updated) > seatsFreeCardFor) continue;
+      final fromSaved = saved.contains(r.id);
+      (fromSaved ? top : rest).add((restaurant: r, post: null, at: updated, fromSaved: fromSaved));
+    }
+    top.sort((a, b) => b.at.compareTo(a.at));
+    rest.sort((a, b) {
+      final distance = distanceTo(a.restaurant).compareTo(distanceTo(b.restaurant));
+      return distance != 0 ? distance : b.at.compareTo(a.at);
+    });
+    return [...top, ...rest];
+  }
+
+  /// A shop's posts from the last 24 hours, oldest first (story order).
+  /// Empty for shops customers can't see.
+  List<ShopPost> todaysPostsOf(String restaurantId) {
+    final r = restaurantById(restaurantId);
+    if (r == null || !r.isApproved) return const [];
+    final at = now;
+    return _posts.all.where((p) => p.restaurantId == restaurantId && p.isLiveAt(at)).toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  }
+
+  /// Shops that posted today, for the ring and the Feed's stories row.
+  /// Saved shops first, then nearest.
+  List<Restaurant> shopsWithPostsToday() {
+    final at = now;
+    final posting = {
+      for (final p in _posts.all)
+        if (p.isLiveAt(at)) p.restaurantId,
+    };
+    final saved = _session.followedIds;
+    final list = nearbyRestaurants().where((r) => posting.contains(r.id)).toList();
+    return [
+      ...list.where((r) => saved.contains(r.id)),
+      ...list.where((r) => !saved.contains(r.id)),
+    ];
+  }
+
+  bool isLiked(String postId) => _posts.likedIds.contains(postId);
+
+  int likeCount(ShopPost post) => post.likes + (isLiked(post.id) ? 1 : 0);
+
+  Future<void> toggleLike(String postId) async {
+    await _posts.setLiked(postId, liked: !isLiked(postId));
+    notifyListeners();
+  }
+
+  Uint8List? postPhoto(ShopPost post) =>
+      post.hasPhoto ? _photos.photoOf(_postPhotoKey(post.id)) : null;
+
+  static String _postPhotoKey(String postId) => 'post-$postId';
+
+  /// This shop's posts that customers can still see, newest first.
+  List<ShopPost> get myLivePosts {
+    final id = _session.myRestaurantId;
+    if (id == null) return const [];
+    final at = now;
+    return _posts.all.where((p) => p.restaurantId == id && p.isLiveAt(at)).toList();
+  }
+
+  /// Picks a photo for a post. Null if cancelled or it failed.
+  Future<Uint8List?> pickPostPhoto() async {
+    try {
+      return await _picker.pick();
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Publishes a post for this phone's shop. Null when it worked.
+  Future<PostProblem?> addMyPost(PostKind kind, String text, {Uint8List? photo}) async {
+    final shopId = _session.myRestaurantId;
+    if (shopId == null || myRestaurant == null) return PostProblem.noShop;
+    final problem = checkPostText(text);
+    if (problem != null) return problem;
+    if (myLivePosts.length >= ShopPost.maxLivePerShop) return PostProblem.tooMany;
+    final id = newRestaurantId();
+    final hasPhoto = photo != null && await _photos.setPhoto(_postPhotoKey(id), photo);
+    await _removeExpiredPostPhotos();
+    await _posts.add(
+      ShopPost(
+        id: id,
+        restaurantId: shopId,
+        kind: kind,
+        text: text.trim(),
+        createdAt: now,
+        hasPhoto: hasPhoto,
+      ),
+    );
+    notifyListeners();
+    return null;
+  }
+
+  Future<void> deleteMyPost(String postId) async {
+    final mine = myLivePosts.where((p) => p.id == postId);
+    if (mine.isEmpty) return;
+    if (mine.first.hasPhoto) await _photos.removePhoto(_postPhotoKey(postId));
+    await _posts.remove(postId);
+    notifyListeners();
+  }
+
+  Future<void> _removeExpiredPostPhotos() async {
+    final at = now;
+    for (final p in _posts.all) {
+      if (p.hasPhoto && !p.isLiveAt(at)) await _photos.removePhoto(_postPhotoKey(p.id));
+    }
+  }
 
   // ---------------------------------------------------------------- seats-free alerts
 

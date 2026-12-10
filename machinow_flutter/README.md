@@ -11,7 +11,12 @@ for **iPhone, Android and the web**.
 - **Restaurant staff:** set up once, then one tap for *Seats free / Getting busy /
   Full*, an optional wait time, optional exact seat counts, Undo, Open/Closed.
   Owners can add a **cover photo** and **share their live status** (e.g. to LINE).
-- **Bottom tabs:** Explore, Saved (hearted places, with seats-free alerts), My shop,
+- **Feed** (Instagram style): shops post today's special, a deal or a new dish
+  with a photo. Saved shops come first, then everything nearby, nearest first.
+  Posts last 24 hours. Automatic "seats free now" cards keep it lively. Double-tap
+  to like. Shops that posted today get a **story ring** on Explore and their page;
+  tap it for full-screen stories.
+- **Bottom tabs:** Explore, Feed, Saved (hearted places, with seats-free alerts),
   Settings (profile, light/dark/phone theme, English/日本語, alerts, location,
   "Delete my data", licenses, version).
 - **Share** any restaurant (status + Google Maps link) through the phone's share

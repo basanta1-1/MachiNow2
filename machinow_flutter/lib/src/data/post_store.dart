@@ -1,0 +1,69 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/shop_post.dart';
+import 'sample_posts.dart';
+
+/// Feed posts and which ones this phone liked.
+///
+/// Preview: kept on this phone. With Firebase, posts live in a `posts`
+/// collection that only a shop's owner can write, and likes are counted on
+/// the server.
+class PostStore {
+  PostStore(this._prefs, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  static const _key = 'shop_posts_v1';
+  static const _likedKey = 'liked_posts';
+
+  final SharedPreferences _prefs;
+  final DateTime Function() _clock;
+  List<ShopPost>? _cache;
+
+  /// Every stored post, newest first. Sample posts are added on first use.
+  List<ShopPost> get all {
+    final cached = _cache;
+    if (cached != null) return cached;
+    final raw = _prefs.getString(_key);
+    if (raw == null) return _cache = samplePosts(_clock());
+    try {
+      final decoded = jsonDecode(raw);
+      final posts = decoded is List
+          ? decoded.map(ShopPost.fromJson).whereType<ShopPost>().toList()
+          : <ShopPost>[];
+      return _cache = _sorted(posts);
+    } on FormatException {
+      return _cache = const [];
+    }
+  }
+
+  Future<void> add(ShopPost post) => _save([post, ...all]);
+
+  Future<void> remove(String postId) => _save(all.where((p) => p.id != postId).toList());
+
+  Future<void> restoreSamples({String? keepRestaurantId}) async {
+    final own = all.where((p) => p.restaurantId == keepRestaurantId);
+    await _save([...samplePosts(_clock()), ...own]);
+  }
+
+  Set<String> get likedIds => {...?_prefs.getStringList(_likedKey)};
+
+  Future<void> setLiked(String postId, {required bool liked}) async {
+    final ids = likedIds;
+    liked ? ids.add(postId) : ids.remove(postId);
+    await _prefs.setStringList(_likedKey, ids.toList());
+  }
+
+  Future<void> clearLikes() => _prefs.remove(_likedKey);
+
+  /// Drops expired posts as it saves, so storage never grows without limit.
+  Future<void> _save(List<ShopPost> posts) async {
+    final now = _clock();
+    final live = _sorted(posts.where((p) => p.isLiveAt(now)).toList());
+    _cache = live;
+    await _prefs.setString(_key, jsonEncode([for (final p in live) p.toJson()]));
+  }
+
+  static List<ShopPost> _sorted(List<ShopPost> posts) =>
+      posts..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+}

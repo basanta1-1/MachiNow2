@@ -5,6 +5,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import 'customer_view.dart';
+import '../feed/story_viewer.dart';
 import 'restaurant_card.dart';
 
 /// Saved tab: the restaurants the customer hearted, seats-free ones first.
@@ -51,6 +52,9 @@ class SavedView extends StatelessWidget {
                   distanceMeters: state.distanceTo(r),
                   now: state.now,
                   photo: state.photoOf(r.id),
+                  onOpenStory: state.todaysPostsOf(r.id).isEmpty
+                      ? null
+                      : () => openStories(context, state, r),
                   saved: true,
                   onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => openRestaurant(context, state, r.id),

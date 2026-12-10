@@ -917,6 +917,210 @@ abstract class AppLocalizations {
   /// **'Explore'**
   String get navExplore;
 
+  /// No description provided for @navFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get navFeed;
+
+  /// No description provided for @feedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get feedTitle;
+
+  /// No description provided for @feedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s specials and live seats near you'**
+  String get feedSubtitle;
+
+  /// No description provided for @feedSeatsFreeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats free now'**
+  String get feedSeatsFreeNow;
+
+  /// No description provided for @feedFromSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'From your saved spots'**
+  String get feedFromSaved;
+
+  /// No description provided for @feedNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get feedNearby;
+
+  /// No description provided for @feedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing posted yet'**
+  String get feedEmptyTitle;
+
+  /// No description provided for @feedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When restaurants near you post today\'s special or get free seats, it shows up here.'**
+  String get feedEmptyBody;
+
+  /// No description provided for @feedSeatsFreeCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats free right now. Walk over!'**
+  String get feedSeatsFreeCaption;
+
+  /// No description provided for @feedLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get feedLike;
+
+  /// No description provided for @postKindSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s special'**
+  String get postKindSpecial;
+
+  /// No description provided for @postKindOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Deal'**
+  String get postKindOffer;
+
+  /// No description provided for @postKindNewDish.
+  ///
+  /// In en, this message translates to:
+  /// **'New dish'**
+  String get postKindNewDish;
+
+  /// No description provided for @postKindNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get postKindNews;
+
+  /// No description provided for @postPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post to the Feed'**
+  String get postPanelTitle;
+
+  /// No description provided for @postPanelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Share today\'s special or a deal. Nearby customers see it for 24 hours.'**
+  String get postPanelBody;
+
+  /// No description provided for @postPanelPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers see your posts once your shop is approved.'**
+  String get postPanelPending;
+
+  /// No description provided for @postNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New post'**
+  String get postNew;
+
+  /// No description provided for @postLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} posts at a time. Delete one to post again.'**
+  String postLimit(int count);
+
+  /// No description provided for @postHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Butter chicken set ¥1,000, today only!'**
+  String get postHint;
+
+  /// No description provided for @postAddPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get postAddPhoto;
+
+  /// No description provided for @postRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get postRemovePhoto;
+
+  /// No description provided for @postSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postSend;
+
+  /// No description provided for @postDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get postDelete;
+
+  /// No description provided for @postEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something first.'**
+  String get postEmpty;
+
+  /// No description provided for @postTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it to 140 characters.'**
+  String get postTooLong;
+
+  /// No description provided for @postHasLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Links aren\'t allowed in posts.'**
+  String get postHasLink;
+
+  /// No description provided for @postNoShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your restaurant first.'**
+  String get postNoShop;
+
+  /// No description provided for @postSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted! Nearby customers can see it for 24 hours.'**
+  String get postSent;
+
+  /// No description provided for @postHoursLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours}h left'**
+  String postHoursLeft(int hours);
+
+  /// No description provided for @feedStories.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s posts'**
+  String get feedStories;
+
+  /// No description provided for @storySeeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'See restaurant'**
+  String get storySeeShop;
+
+  /// No description provided for @storyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'See today\'s posts'**
+  String get storyOpen;
+
+  /// No description provided for @detailToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get detailToday;
+
   /// No description provided for @navSaved.
   ///
   /// In en, this message translates to:

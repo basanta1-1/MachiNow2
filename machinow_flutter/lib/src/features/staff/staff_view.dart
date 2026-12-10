@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../services/maps_links.dart';
 import '../../widgets/actions.dart';
+import 'post_panel.dart';
 import 'setup_screen.dart';
 import '../../text/texts.dart';
 
@@ -50,6 +51,8 @@ class StaffView extends StatelessWidget {
           icon: const Icon(Icons.campaign_rounded),
           label: Text(context.l10n.staffShareStatus),
         ),
+        const SizedBox(height: Insets.lg),
+        PostPanel(state: state, restaurant: r),
         if (r.isOpen) ...[
           const SizedBox(height: Insets.lg),
           if (r.countsSeats)

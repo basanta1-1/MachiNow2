@@ -7,6 +7,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
+import '../feed/story_viewer.dart';
 import 'restaurant_card.dart';
 import 'restaurant_detail_screen.dart';
 
@@ -98,6 +99,9 @@ class _CustomerViewState extends State<CustomerView> {
                   distanceMeters: state.distanceTo(r),
                   now: state.now,
                   photo: state.photoOf(r.id),
+                  onOpenStory: state.todaysPostsOf(r.id).isEmpty
+                      ? null
+                      : () => openStories(context, state, r),
                   saved: state.isFollowing(r.id),
                   onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => _openDetail(r),

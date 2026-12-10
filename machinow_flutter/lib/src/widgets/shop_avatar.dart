@@ -1,0 +1,64 @@
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'common.dart';
+
+/// A shop's round picture. With [ring], a sunset ring around it, like an
+/// Instagram story: it means the shop posted something today.
+class ShopAvatar extends StatelessWidget {
+  const ShopAvatar({
+    super.key,
+    required this.cuisines,
+    this.photo,
+    this.size = 40,
+    this.ring = false,
+    this.onTap,
+    this.semanticLabel,
+  });
+
+  final List<String> cuisines;
+  final Uint8List? photo;
+  final double size;
+  final bool ring;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = ring ? size - 8 : size;
+    final picture = SizedBox.square(
+      dimension: inner,
+      child: RestaurantCover(
+        cuisines: cuisines,
+        photo: photo,
+        emojiSize: inner * 0.42,
+        borderRadius: BorderRadius.circular(inner),
+        decorations: false,
+      ),
+    );
+    Widget avatar = ring
+        ? Container(
+            width: size,
+            height: size,
+            padding: const EdgeInsets.all(2.5),
+            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.sunset),
+            child: Container(
+              padding: const EdgeInsets.all(1.5),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.canvas),
+              child: picture,
+            ),
+          )
+        : picture;
+    final tap = onTap;
+    if (tap != null) {
+      avatar = Semantics(
+        button: true,
+        label: semanticLabel,
+        child: GestureDetector(onTap: tap, behavior: HitTestBehavior.opaque, child: avatar),
+      );
+    }
+    return avatar;
+  }
+}

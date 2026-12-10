@@ -338,6 +338,54 @@
     }
   },
   "navExplore": "Explore",
+  "navFeed": "Feed",
+  "feedTitle": "Feed",
+  "feedSubtitle": "Today's specials and live seats near you",
+  "feedSeatsFreeNow": "Seats free now",
+  "feedFromSaved": "From your saved spots",
+  "feedNearby": "Near you",
+  "feedEmptyTitle": "Nothing posted yet",
+  "feedEmptyBody": "When restaurants near you post today's special or get free seats, it shows up here.",
+  "feedSeatsFreeCaption": "Seats free right now. Walk over!",
+  "feedLike": "Like",
+  "postKindSpecial": "Today's special",
+  "postKindOffer": "Deal",
+  "postKindNewDish": "New dish",
+  "postKindNews": "News",
+  "postPanelTitle": "Post to the Feed",
+  "postPanelBody": "Share today's special or a deal. Nearby customers see it for 24 hours.",
+  "postPanelPending": "Customers see your posts once your shop is approved.",
+  "postNew": "New post",
+  "postLimit": "Up to {count} posts at a time. Delete one to post again.",
+  "@postLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postHint": "Butter chicken set ¥1,000, today only!",
+  "postAddPhoto": "Add photo",
+  "postRemovePhoto": "Remove photo",
+  "postSend": "Post",
+  "postDelete": "Delete post",
+  "postEmpty": "Write something first.",
+  "postTooLong": "Keep it to 140 characters.",
+  "postHasLink": "Links aren't allowed in posts.",
+  "postNoShop": "Set up your restaurant first.",
+  "postSent": "Posted! Nearby customers can see it for 24 hours.",
+  "postHoursLeft": "{hours}h left",
+  "@postHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "feedStories": "Today's posts",
+  "storySeeShop": "See restaurant",
+  "storyOpen": "See today's posts",
+  "detailToday": "Today",
   "navSaved": "Saved",
   "navSettings": "Settings",
   "heroHiAnon": "Hey there 👋",

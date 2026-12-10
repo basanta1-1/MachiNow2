@@ -183,3 +183,41 @@ right away. At launch the app quietly uses Firebase **anonymous auth**, so
 each phone has an id for alerts, one-report-per-shop and rate limits,
 without asking for anything. An optional "Sign in to sync across phones"
 can come later in Settings. Owners and admins always sign in.
+
+## Feed posts (v0.9)
+
+Shops can post a short update (today's special, a deal, a new dish, news) with
+an optional photo. Customers can like, share and report, but not post, so
+there is nothing from strangers to moderate.
+
+- **Only approved shops are seen.** Posts from pending or rejected shops are
+  stored but never shown, in the Feed, the story ring or the restaurant page.
+- **No links.** Post text can't contain URLs, so a post can't send people to a
+  phishing page. 140 characters at most.
+- **No flooding.** Three live posts per shop at a time. Posts expire after
+  24 hours and are deleted from storage (with their photos) on the next save.
+- **Bad data never crashes the Feed.** Malformed or tampered entries are
+  dropped; unknown post kinds become "News"; negative like counts become 0.
+- **Likes stay on the phone** in the preview and are wiped by *Delete my data*.
+
+At launch (Firestore):
+
+```
+match /posts/{postId} {
+  allow read: if get(/databases/$(database)/documents/restaurants/$(resource.data.shopId)).data.status == 'approved'
+              && resource.data.createdAt > request.time - duration.value(24, 'h');
+  allow create: if isOwnerOf(request.resource.data.shopId)
+    && request.resource.data.keys().hasOnly(['shopId','kind','text','createdAt','photoPath'])
+    && request.resource.data.kind in ['special','offer','newDish','news']
+    && request.resource.data.text is string
+    && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 140
+    && !request.resource.data.text.matches('(?i).*(https?:|www\\.|://).*')
+    && request.resource.data.createdAt == request.time;
+  allow delete: if isOwnerOf(resource.data.shopId) || isAdmin();
+  allow update: if false;
+}
+```
+
+The three-posts limit and like counts are enforced by a Cloud Function (rules
+can't count documents), and expired posts are removed by a scheduled
+function or a Firestore TTL policy on `createdAt`.

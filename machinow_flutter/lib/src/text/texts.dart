@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../domain/best_time.dart';
 import '../domain/cuisines.dart';
 import '../domain/restaurant.dart';
+import '../domain/shop_post.dart';
 
 export '../../l10n/app_localizations.dart';
 
@@ -94,3 +95,11 @@ String priceDescription(AppLocalizations l, int level) => switch (level) {
 /// Cuisine tags are stored in English; shown in the phone's language.
 String cuisineName(BuildContext context, String tag) =>
     context.isJapanese ? (cuisineNamesJa[tag] ?? tag) : tag;
+
+/// Label on a Feed post, e.g. "Today's special".
+String postKindLabel(AppLocalizations l10n, PostKind kind) => switch (kind) {
+  PostKind.special => l10n.postKindSpecial,
+  PostKind.offer => l10n.postKindOffer,
+  PostKind.newDish => l10n.postKindNewDish,
+  PostKind.news => l10n.postKindNews,
+};

@@ -477,6 +477,112 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navExplore => 'さがす';
 
   @override
+  String get navFeed => 'フィード';
+
+  @override
+  String get feedTitle => 'フィード';
+
+  @override
+  String get feedSubtitle => '近くのお店の今日のおすすめと空席';
+
+  @override
+  String get feedSeatsFreeNow => 'いま空席あり';
+
+  @override
+  String get feedFromSaved => '保存したお店から';
+
+  @override
+  String get feedNearby => '近くのお店';
+
+  @override
+  String get feedEmptyTitle => 'まだ投稿はありません';
+
+  @override
+  String get feedEmptyBody => '近くのお店が今日のおすすめを投稿したり、空席が出たりすると、ここに表示されます。';
+
+  @override
+  String get feedSeatsFreeCaption => 'いま空席があります。今すぐどうぞ！';
+
+  @override
+  String get feedLike => 'いいね';
+
+  @override
+  String get postKindSpecial => '今日のおすすめ';
+
+  @override
+  String get postKindOffer => 'お得情報';
+
+  @override
+  String get postKindNewDish => '新メニュー';
+
+  @override
+  String get postKindNews => 'お知らせ';
+
+  @override
+  String get postPanelTitle => 'フィードに投稿';
+
+  @override
+  String get postPanelBody => '今日のおすすめやお得情報をシェアしましょう。近くのお客さんに24時間表示されます。';
+
+  @override
+  String get postPanelPending => 'お店が承認されると、お客さんに投稿が表示されます。';
+
+  @override
+  String get postNew => '新しく投稿';
+
+  @override
+  String postLimit(int count) {
+    return '同時に投稿できるのは$count件までです。1件削除するとまた投稿できます。';
+  }
+
+  @override
+  String get postHint => '本日限定 バターチキンセット ¥1,000！';
+
+  @override
+  String get postAddPhoto => '写真を追加';
+
+  @override
+  String get postRemovePhoto => '写真を外す';
+
+  @override
+  String get postSend => '投稿する';
+
+  @override
+  String get postDelete => '投稿を削除';
+
+  @override
+  String get postEmpty => '内容を入力してください。';
+
+  @override
+  String get postTooLong => '140文字以内にしてください。';
+
+  @override
+  String get postHasLink => '投稿にリンクは使えません。';
+
+  @override
+  String get postNoShop => '先にお店を登録してください。';
+
+  @override
+  String get postSent => '投稿しました！近くのお客さんに24時間表示されます。';
+
+  @override
+  String postHoursLeft(int hours) {
+    return '残り$hours時間';
+  }
+
+  @override
+  String get feedStories => '今日の投稿';
+
+  @override
+  String get storySeeShop => 'お店を見る';
+
+  @override
+  String get storyOpen => '今日の投稿を見る';
+
+  @override
+  String get detailToday => '今日の投稿';
+
+  @override
   String get navSaved => '保存';
 
   @override

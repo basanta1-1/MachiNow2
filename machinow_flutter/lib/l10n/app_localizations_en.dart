@@ -509,6 +509,115 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navExplore => 'Explore';
 
   @override
+  String get navFeed => 'Feed';
+
+  @override
+  String get feedTitle => 'Feed';
+
+  @override
+  String get feedSubtitle => 'Today\'s specials and live seats near you';
+
+  @override
+  String get feedSeatsFreeNow => 'Seats free now';
+
+  @override
+  String get feedFromSaved => 'From your saved spots';
+
+  @override
+  String get feedNearby => 'Near you';
+
+  @override
+  String get feedEmptyTitle => 'Nothing posted yet';
+
+  @override
+  String get feedEmptyBody =>
+      'When restaurants near you post today\'s special or get free seats, it shows up here.';
+
+  @override
+  String get feedSeatsFreeCaption => 'Seats free right now. Walk over!';
+
+  @override
+  String get feedLike => 'Like';
+
+  @override
+  String get postKindSpecial => 'Today\'s special';
+
+  @override
+  String get postKindOffer => 'Deal';
+
+  @override
+  String get postKindNewDish => 'New dish';
+
+  @override
+  String get postKindNews => 'News';
+
+  @override
+  String get postPanelTitle => 'Post to the Feed';
+
+  @override
+  String get postPanelBody =>
+      'Share today\'s special or a deal. Nearby customers see it for 24 hours.';
+
+  @override
+  String get postPanelPending =>
+      'Customers see your posts once your shop is approved.';
+
+  @override
+  String get postNew => 'New post';
+
+  @override
+  String postLimit(int count) {
+    return 'Up to $count posts at a time. Delete one to post again.';
+  }
+
+  @override
+  String get postHint => 'Butter chicken set ¥1,000, today only!';
+
+  @override
+  String get postAddPhoto => 'Add photo';
+
+  @override
+  String get postRemovePhoto => 'Remove photo';
+
+  @override
+  String get postSend => 'Post';
+
+  @override
+  String get postDelete => 'Delete post';
+
+  @override
+  String get postEmpty => 'Write something first.';
+
+  @override
+  String get postTooLong => 'Keep it to 140 characters.';
+
+  @override
+  String get postHasLink => 'Links aren\'t allowed in posts.';
+
+  @override
+  String get postNoShop => 'Set up your restaurant first.';
+
+  @override
+  String get postSent => 'Posted! Nearby customers can see it for 24 hours.';
+
+  @override
+  String postHoursLeft(int hours) {
+    return '${hours}h left';
+  }
+
+  @override
+  String get feedStories => 'Today\'s posts';
+
+  @override
+  String get storySeeShop => 'See restaurant';
+
+  @override
+  String get storyOpen => 'See today\'s posts';
+
+  @override
+  String get detailToday => 'Today';
+
+  @override
   String get navSaved => 'Saved';
 
   @override
