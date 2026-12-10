@@ -149,7 +149,7 @@ class _SetupScreenState extends State<SetupScreen> {
       latitude: pin.latitude,
       longitude: pin.longitude,
       phone: _phone.text.trim(),
-      mapsUrl: _mapsUrl.text.trim(),
+      mapsUrl: compactMapsLink(_mapsUrl.text),
       specialDish: _specialDish.text.trim(),
       permitNumber: _permit.text.trim(),
     );
@@ -244,7 +244,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   TextFormField(
                     controller: _mapsUrl,
                     keyboardType: TextInputType.url,
-                    maxLength: Restaurant.maxMapsUrlLength,
+                    maxLength: 2000,
                     decoration: InputDecoration(
                       labelText: context.l10n.mapsLinkLabel,
                       helperText: context.l10n.mapsLinkHint,

@@ -396,7 +396,8 @@ class Restaurant {
           ? ReviewStatus.values.asNameMap()[json['review']] ?? ReviewStatus.pending
           : ReviewStatus.approved,
       phone: readString('phone', maxPhoneLength),
-      mapsUrl: readString('mapsUrl', maxMapsUrlLength),
+      // Older saves could cut a link mid-escape; never keep a broken one.
+      mapsUrl: readString('mapsUrl', maxMapsUrlLength).replaceFirst(RegExp(r'%[0-9A-Fa-f]?$'), ''),
       createdAt: json['createdAt'] is int
           ? DateTime.fromMillisecondsSinceEpoch(json['createdAt']! as int)
           : null,

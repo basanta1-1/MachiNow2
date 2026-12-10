@@ -208,4 +208,27 @@ void main() {
       expect(state.reviewFlagsFor(state.restaurantById('new')!), isEmpty);
     });
   });
+
+  group('broken or very long Maps links', () {
+    const cut = 'https://www.google.com/maps/place/%E3%82%A8%E3%83%99%E3%83';
+    test('a link cut mid-escape never throws', () {
+      expect(coordinatesFromMapsLink(cut), isNull);
+      expect(coordinatesFromMapsLink('$cut/@35.6595,139.7005,17z'), isNotNull);
+      expect(withoutBrokenEscape('https://x.jp/a%E3%8'), 'https://x.jp/a%E3');
+    });
+
+    test('a long place link is shortened without losing the pin', () {
+      final long =
+          'https://www.google.com/maps/place/${'%E3%82%A8' * 40}/@35.6,139.7,17z/data=!3m1!4b1!4m6!3m5!1s0x0:0x1!8m2!3d35.6595!4d139.7005';
+      final short = compactMapsLink(long);
+      expect(short.length, lessThanOrEqualTo(Restaurant.maxMapsUrlLength));
+      expect(coordinatesFromMapsLink(short), (latitude: 35.6595, longitude: 139.7005));
+      expect(compactMapsLink('https://maps.app.goo.gl/abc '), 'https://maps.app.goo.gl/abc');
+    });
+
+    test('a saved link that was cut off is cleaned when read', () {
+      final r = Restaurant.fromJson({'id': 'x', 'mapsUrl': '$cut%8'});
+      expect(r.mapsUrl, cut);
+    });
+  });
 }

@@ -13,7 +13,15 @@ typedef LatLng = ({double latitude, double longitude});
 /// position behind a redirect; those return null here and are resolved on the
 /// server at launch.
 LatLng? coordinatesFromMapsLink(String link) {
-  final text = Uri.decodeFull(link.trim());
+  // Only the characters the patterns need are decoded. A full decode throws
+  // on a broken escape (for example a link cut off in the middle of a
+  // Japanese place name), and a bad link must never break a screen.
+  final text = link
+      .trim()
+      .replaceAll(RegExp('%2C', caseSensitive: false), ',')
+      .replaceAll(RegExp('%21'), '!')
+      .replaceAll(RegExp('%40'), '@')
+      .replaceAll(RegExp('%3D', caseSensitive: false), '=');
   final patterns = [
     RegExp(r'!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)'),
     RegExp(r'[?&](?:q|query|destination|ll|daddr)=(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)'),
@@ -29,6 +37,24 @@ LatLng? coordinatesFromMapsLink(String link) {
     return (latitude: latitude, longitude: longitude);
   }
   return null;
+}
+
+/// Drops a `%` escape that was cut off at the end of [text] (`...%E3%8`).
+String withoutBrokenEscape(String text) => text.replaceFirst(RegExp(r'%[0-9A-Fa-f]?$'), '');
+
+/// Fits a pasted Google Maps link into [maxLength] characters.
+///
+/// Links to places with Japanese names can be very long. Cutting them off
+/// would lose the pin, so a long link is replaced by a short one that points
+/// at the same spot.
+String compactMapsLink(String link, {int maxLength = Restaurant.maxMapsUrlLength}) {
+  final text = link.trim();
+  if (text.length <= maxLength) return withoutBrokenEscape(text);
+  final point = coordinatesFromMapsLink(text);
+  if (point != null) {
+    return 'https://www.google.com/maps/search/?api=1&query=${point.latitude},${point.longitude}';
+  }
+  return withoutBrokenEscape(text.substring(0, maxLength));
 }
 
 /// True for short share links whose position can't be read on the phone.
