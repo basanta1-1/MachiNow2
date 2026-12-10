@@ -1,0 +1,297 @@
+import 'dart:math' as math;
+
+/// What staff pick with one tap in quick mode.
+enum QuickLevel { seatsFree, gettingBusy, full }
+
+/// What a customer sees. Worked out from the restaurant's own data; never typed
+/// in by a customer.
+enum LiveStatus { seatsFree, normal, busy, full, closed, outdated, noLiveData }
+
+/// One restaurant and how busy it is right now.
+///
+/// Immutable: every change returns a new copy. That makes undo trivial and
+/// keeps screens from changing data behind each other's backs.
+///
+/// Only the restaurant's own staff change the live numbers. Customers can only
+/// look (product rule: fake numbers could hurt a shop).
+class Restaurant {
+  const Restaurant({
+    required this.id,
+    required this.name,
+    required this.area,
+    required this.latitude,
+    required this.longitude,
+    this.cuisines = const [],
+    this.hasJoined = true,
+    this.isOpen = true,
+    this.updatedAt,
+    this.level = QuickLevel.seatsFree,
+    this.countsSeats = false,
+    this.seats = 0,
+    this.seatsTaken = 0,
+    this.peopleWaiting = 0,
+    this.waitMinutes = 0,
+    this.busyHours = const [],
+  });
+
+  /// Without a fresh update for this long, the status is hidden as outdated.
+  /// GUESS: three hours is long enough for a quiet afternoon, short enough
+  /// that "Full" from lunch does not show at dinner.
+  static const outdatedAfter = Duration(hours: 3);
+
+  /// Count mode thresholds (share of seats taken).
+  static const busyShare = 0.8;
+  static const normalShare = 0.4;
+
+  static const maxSeats = 500;
+  static const maxNameLength = 60;
+  static const maxAreaLength = 40;
+
+  final String id;
+  final String name;
+  final String area;
+  final List<String> cuisines;
+  final double latitude;
+  final double longitude;
+
+  /// False for places that have not signed up: they show "No live data".
+  final bool hasJoined;
+  final bool isOpen;
+  final DateTime? updatedAt;
+
+  // Quick mode
+  final QuickLevel level;
+
+  // Optional exact counts, used only when [countsSeats] is on.
+  final bool countsSeats;
+  final int seats;
+  final int seatsTaken;
+  final int peopleWaiting;
+
+  /// Wait time staff tell customers. 0 = not posted.
+  final int waitMinutes;
+
+  /// Hours of the day (0-23) that are usually busy. 12 means 12:00-13:00.
+  final List<int> busyHours;
+
+  int get seatsOpen => math.max(0, seats - seatsTaken);
+
+  bool isOutdated(DateTime now) {
+    final last = updatedAt;
+    return last == null || now.difference(last) > outdatedAfter;
+  }
+
+  LiveStatus statusAt(DateTime now) {
+    if (!hasJoined) return LiveStatus.noLiveData;
+    if (!isOpen) return LiveStatus.closed;
+    if (isOutdated(now)) return LiveStatus.outdated;
+    return countsSeats ? _countedStatus() : _quickStatus();
+  }
+
+  LiveStatus _quickStatus() => switch (level) {
+    QuickLevel.full => LiveStatus.full,
+    QuickLevel.gettingBusy => LiveStatus.busy,
+    QuickLevel.seatsFree => LiveStatus.seatsFree,
+  };
+
+  LiveStatus _countedStatus() {
+    if (seats > 0 && seatsTaken >= seats) return LiveStatus.full;
+    if (peopleWaiting > 0) return LiveStatus.busy;
+    if (seats <= 0) return LiveStatus.normal;
+    final share = seatsTaken / seats;
+    if (share >= busyShare) return LiveStatus.busy;
+    if (share >= normalShare) return LiveStatus.normal;
+    return LiveStatus.seatsFree;
+  }
+
+  /// True when customers can sit down right away.
+  bool get canSitNow =>
+      countsSeats ? seatsOpen > 0 && peopleWaiting == 0 : level == QuickLevel.seatsFree;
+
+  /// True when customers can't sit right away and staff haven't posted a wait.
+  bool get waitNotPosted => isOpen && !canSitNow && waitMinutes <= 0;
+
+  // ---------------------------------------------------------------- staff actions
+
+  /// Quick button. Going back to "Seats free" also clears the wait time.
+  Restaurant withLevel(QuickLevel next) =>
+      copyWith(level: next, waitMinutes: next == QuickLevel.seatsFree ? 0 : waitMinutes);
+
+  Restaurant withSeatsTakenChangedBy(int delta) =>
+      copyWith(seatsTaken: (seatsTaken + delta).clamp(0, seats));
+
+  Restaurant withPeopleWaitingChangedBy(int delta) =>
+      copyWith(peopleWaiting: math.max(0, peopleWaiting + delta));
+
+  Restaurant withWaitMinutes(int minutes) => copyWith(waitMinutes: math.max(0, minutes));
+
+  /// Switches between quick buttons and exact counts without changing what
+  /// customers see: the new mode starts from what staff last told them.
+  Restaurant withCountMode(bool on) {
+    if (on == countsSeats) return this;
+    if (on) {
+      final taken = switch (level) {
+        QuickLevel.full => seats,
+        QuickLevel.gettingBusy => math.max(seatsTaken, (seats * busyShare).ceil()),
+        QuickLevel.seatsFree => math.min(seatsTaken, math.max(0, seats - 1)),
+      };
+      final waiting = level == QuickLevel.seatsFree ? 0 : peopleWaiting;
+      return copyWith(countsSeats: true, seatsTaken: taken, peopleWaiting: waiting);
+    }
+    final nextLevel = switch (_countedStatus()) {
+      LiveStatus.full => QuickLevel.full,
+      LiveStatus.busy => QuickLevel.gettingBusy,
+      _ => canSitNow ? QuickLevel.seatsFree : QuickLevel.gettingBusy,
+    };
+    return copyWith(countsSeats: false).withLevel(nextLevel);
+  }
+
+  /// Closing time: clear everything for tomorrow.
+  Restaurant closed() => copyWith(
+    isOpen: false,
+    level: QuickLevel.seatsFree,
+    seatsTaken: 0,
+    peopleWaiting: 0,
+    waitMinutes: 0,
+  );
+
+  Restaurant opened() => copyWith(isOpen: true);
+
+  Restaurant touched(DateTime now) => copyWith(updatedAt: now);
+
+  // ---------------------------------------------------------------- search and distance
+
+  static const _ignoredSearchWords = {'restaurant', 'restaurants', 'food', 'near', 'me'};
+
+  /// Every word of the search must appear in the name, cuisines or area.
+  bool matchesSearch(String query) {
+    final haystack = '$name ${cuisines.join(' ')} $area'.toLowerCase();
+    return query
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty && !_ignoredSearchWords.contains(w))
+        .every(haystack.contains);
+  }
+
+  bool servesCuisine(String cuisine) =>
+      cuisines.any((c) => c.toLowerCase() == cuisine.toLowerCase());
+
+  double distanceMetersFrom(double fromLatitude, double fromLongitude) {
+    const earthRadiusMeters = 6371000.0;
+    double rad(double deg) => deg * math.pi / 180;
+    final dLat = rad(latitude - fromLatitude);
+    final dLng = rad(longitude - fromLongitude);
+    final a =
+        math.pow(math.sin(dLat / 2), 2) +
+        math.cos(rad(fromLatitude)) * math.cos(rad(latitude)) * math.pow(math.sin(dLng / 2), 2);
+    return 2 * earthRadiusMeters * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+  }
+
+  // ---------------------------------------------------------------- copy and JSON
+
+  Restaurant copyWith({
+    String? name,
+    String? area,
+    List<String>? cuisines,
+    double? latitude,
+    double? longitude,
+    bool? hasJoined,
+    bool? isOpen,
+    DateTime? updatedAt,
+    QuickLevel? level,
+    bool? countsSeats,
+    int? seats,
+    int? seatsTaken,
+    int? peopleWaiting,
+    int? waitMinutes,
+    List<int>? busyHours,
+  }) {
+    final nextSeats = seats ?? this.seats;
+    return Restaurant(
+      id: id,
+      name: name ?? this.name,
+      area: area ?? this.area,
+      cuisines: List.unmodifiable(cuisines ?? this.cuisines),
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      hasJoined: hasJoined ?? this.hasJoined,
+      isOpen: isOpen ?? this.isOpen,
+      updatedAt: updatedAt ?? this.updatedAt,
+      level: level ?? this.level,
+      countsSeats: countsSeats ?? this.countsSeats,
+      seats: nextSeats,
+      seatsTaken: math.min(seatsTaken ?? this.seatsTaken, nextSeats),
+      peopleWaiting: peopleWaiting ?? this.peopleWaiting,
+      waitMinutes: waitMinutes ?? this.waitMinutes,
+      busyHours: List.unmodifiable(busyHours ?? this.busyHours),
+    );
+  }
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'area': area,
+    'cuisines': cuisines,
+    'lat': latitude,
+    'lng': longitude,
+    'hasJoined': hasJoined,
+    'isOpen': isOpen,
+    'updatedAt': updatedAt?.millisecondsSinceEpoch,
+    'level': level.name,
+    'countsSeats': countsSeats,
+    'seats': seats,
+    'seatsTaken': seatsTaken,
+    'peopleWaiting': peopleWaiting,
+    'waitMinutes': waitMinutes,
+    'busyHours': busyHours,
+  };
+
+  /// Reads saved data defensively: anything missing or out of range falls back
+  /// to a safe value instead of crashing the app.
+  factory Restaurant.fromJson(Map<String, Object?> json) {
+    int readInt(String key, {int min = 0, int max = 1 << 30}) {
+      final value = json[key];
+      return value is num ? value.toInt().clamp(min, max) : min;
+    }
+
+    double readDouble(String key) {
+      final value = json[key];
+      return value is num && value.isFinite ? value.toDouble() : 0;
+    }
+
+    String readString(String key, int maxLength) {
+      final value = json[key];
+      final text = value is String ? value.trim() : '';
+      return text.length > maxLength ? text.substring(0, maxLength) : text;
+    }
+
+    final id = json['id'];
+    if (id is! String || id.isEmpty) {
+      throw const FormatException('Restaurant without id');
+    }
+    final updatedAtMillis = json['updatedAt'];
+    final seats = readInt('seats', max: maxSeats);
+    return Restaurant(
+      id: id,
+      name: readString('name', maxNameLength),
+      area: readString('area', maxAreaLength),
+      cuisines: List.unmodifiable((json['cuisines'] as List? ?? const []).whereType<String>()),
+      latitude: readDouble('lat'),
+      longitude: readDouble('lng'),
+      hasJoined: json['hasJoined'] != false,
+      isOpen: json['isOpen'] != false,
+      updatedAt: updatedAtMillis is int
+          ? DateTime.fromMillisecondsSinceEpoch(updatedAtMillis)
+          : null,
+      level: QuickLevel.values.asNameMap()[json['level']] ?? QuickLevel.seatsFree,
+      countsSeats: json['countsSeats'] == true,
+      seats: seats,
+      seatsTaken: readInt('seatsTaken', max: seats),
+      peopleWaiting: readInt('peopleWaiting', max: 9999),
+      waitMinutes: readInt('waitMinutes', max: 24 * 60),
+      busyHours: List.unmodifiable(
+        (json['busyHours'] as List? ?? const []).whereType<int>().where((h) => h >= 0 && h < 24),
+      ),
+    );
+  }
+}
