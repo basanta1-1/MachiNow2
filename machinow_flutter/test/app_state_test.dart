@@ -77,13 +77,6 @@ void main() {
     expect(state.myRestaurant?.name, 'My Momo');
   });
 
-  test('customer name is trimmed and capped', () async {
-    await state.signIn('  ${'a' * 100}  ');
-    expect(state.customerName!.length, 40);
-    await state.signOut();
-    expect(state.customerName, isNull);
-  });
-
   test('restaurant ids are random and long enough not to guess', () {
     final a = AppState.newRestaurantId();
     final b = AppState.newRestaurantId();

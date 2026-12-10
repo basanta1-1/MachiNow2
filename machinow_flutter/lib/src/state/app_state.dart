@@ -89,7 +89,6 @@ class AppState extends ChangeNotifier {
   List<Restaurant> get restaurants => _restaurants;
   GeoPoint get customerPosition => _customerPosition;
   bool get usingRealLocation => _usingRealLocation;
-  String? get customerName => _session.customerName;
   bool get canUndo => _undoStack.isNotEmpty;
 
   Restaurant? restaurantById(String id) {
@@ -233,16 +232,6 @@ class AppState extends ChangeNotifier {
     if (point == null) return;
     _customerPosition = point;
     _usingRealLocation = true;
-    notifyListeners();
-  }
-
-  Future<void> signIn(String name) async {
-    await _session.setCustomerName(name);
-    notifyListeners();
-  }
-
-  Future<void> signOut() async {
-    await _session.setCustomerName(null);
     notifyListeners();
   }
 

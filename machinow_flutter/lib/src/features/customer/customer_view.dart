@@ -112,7 +112,6 @@ class _CustomerViewState extends State<CustomerView> {
 
   Widget _hero() {
     final l10n = context.l10n;
-    final name = state.customerName;
     final seatsFree = state.seatsFreeCount;
     return Container(
       decoration: const BoxDecoration(
@@ -158,7 +157,7 @@ class _CustomerViewState extends State<CustomerView> {
           ),
           const SizedBox(height: Insets.lg),
           Text(
-            name == null ? l10n.heroHiAnon : l10n.heroHi(name),
+            l10n.heroHiAnon,
             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
           ),
           const SizedBox(height: 4),

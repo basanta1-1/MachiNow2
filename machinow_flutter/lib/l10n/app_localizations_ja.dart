@@ -50,15 +50,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sortSeatsFree => '空席ありを先に';
 
   @override
-  String get yourName => 'お名前';
-
-  @override
-  String get signIn => 'サインイン';
-
-  @override
-  String get signOut => 'サインアウト';
-
-  @override
   String get distancesFromYou => '現在地からの距離';
 
   @override
@@ -498,11 +489,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navSettings => '設定';
 
   @override
-  String heroHi(String name) {
-    return '$nameさん、こんにちは 👋';
-  }
-
-  @override
   String get heroHiAnon => 'こんにちは 👋';
 
   @override
@@ -600,18 +586,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get coverPhoto => 'カバー写真';
 
   @override
-  String get settingsProfile => 'プロフィール';
-
-  @override
-  String get settingsName => '名前';
-
-  @override
-  String get settingsNameNotSet => '未設定';
-
-  @override
-  String get saveButton => '保存';
-
-  @override
   String get settingsAppearance => '表示';
 
   @override
@@ -655,7 +629,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsWhatWeStoreBody =>
-      '現在はすべてこの端末内に保存されます（名前、保存したお店、設定）。位置情報は距離の計算にのみ使い、保存も送信もしません。';
+      'アカウント登録は不要です。保存したお店と設定はこの端末内にだけ保存されます。位置情報は距離の計算にのみ使い、保存も送信もしません。';
 
   @override
   String get settingsDeleteData => 'データを削除';
@@ -664,7 +638,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get deleteDataTitle => 'データを削除しますか？';
 
   @override
-  String get deleteDataBody => '名前、保存したお店、設定をこの端末から削除します。登録したお店はそのまま残ります。';
+  String get deleteDataBody => '保存したお店と設定をこの端末から削除します。登録したお店はそのまま残ります。';
 
   @override
   String get delete => '削除';

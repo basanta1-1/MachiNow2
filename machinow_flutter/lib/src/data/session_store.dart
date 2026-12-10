@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class SessionStore {
   SessionStore(this._prefs);
 
+  /// Older previews stored a display name; kept only so Delete my data wipes it.
   static const _customerNameKey = 'customer_name';
   static const _myRestaurantKey = 'my_restaurant_id';
   static const _languageKey = 'language_code';
@@ -15,24 +16,9 @@ class SessionStore {
   static const _themeKey = 'theme';
   static const _seatAlertsKey = 'seat_alerts';
   static const _roleKey = 'role';
-  static const maxCustomerNameLength = 40;
   static const maxFollowed = 50;
 
   final SharedPreferences _prefs;
-
-  String? get customerName => _prefs.getString(_customerNameKey);
-
-  Future<void> setCustomerName(String? name) async {
-    final cleaned = name?.trim() ?? '';
-    if (cleaned.isEmpty) {
-      await _prefs.remove(_customerNameKey);
-      return;
-    }
-    final limited = cleaned.length > maxCustomerNameLength
-        ? cleaned.substring(0, maxCustomerNameLength)
-        : cleaned;
-    await _prefs.setString(_customerNameKey, limited);
-  }
 
   /// Restaurants the customer wants a "seats free" alert for.
   Set<String> get followedIds => {...?_prefs.getStringList(_followedKey)};

@@ -56,15 +56,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortSeatsFree => 'Seats free first';
 
   @override
-  String get yourName => 'Your name';
-
-  @override
-  String get signIn => 'Sign in';
-
-  @override
-  String get signOut => 'Sign out';
-
-  @override
   String get distancesFromYou => 'Distances from your location';
 
   @override
@@ -530,11 +521,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String heroHi(String name) {
-    return 'Hey $name 👋';
-  }
-
-  @override
   String get heroHiAnon => 'Hey there 👋';
 
   @override
@@ -636,18 +622,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coverPhoto => 'Cover photo';
 
   @override
-  String get settingsProfile => 'Profile';
-
-  @override
-  String get settingsName => 'Name';
-
-  @override
-  String get settingsNameNotSet => 'Not set';
-
-  @override
-  String get saveButton => 'Save';
-
-  @override
   String get settingsAppearance => 'Appearance';
 
   @override
@@ -692,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsWhatWeStoreBody =>
-      'For now everything stays on this phone: your name, saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.';
+      'No account needed. Everything stays on this phone: saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.';
 
   @override
   String get settingsDeleteData => 'Delete my data';
@@ -702,7 +676,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteDataBody =>
-      'This removes your name, saved restaurants and settings from this phone. Your restaurant, if you run one, stays.';
+      'This removes your saved restaurants and settings from this phone. Your restaurant, if you run one, stays.';
 
   @override
   String get delete => 'Delete';

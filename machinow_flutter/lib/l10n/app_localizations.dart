@@ -167,24 +167,6 @@ abstract class AppLocalizations {
   /// **'Seats free first'**
   String get sortSeatsFree;
 
-  /// No description provided for @yourName.
-  ///
-  /// In en, this message translates to:
-  /// **'Your name'**
-  String get yourName;
-
-  /// No description provided for @signIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in'**
-  String get signIn;
-
-  /// No description provided for @signOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign out'**
-  String get signOut;
-
   /// No description provided for @distancesFromYou.
   ///
   /// In en, this message translates to:
@@ -959,12 +941,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @heroHi.
-  ///
-  /// In en, this message translates to:
-  /// **'Hey {name} 👋'**
-  String heroHi(String name);
-
   /// No description provided for @heroHiAnon.
   ///
   /// In en, this message translates to:
@@ -1126,30 +1102,6 @@ abstract class AppLocalizations {
   /// **'Cover photo'**
   String get coverPhoto;
 
-  /// No description provided for @settingsProfile.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile'**
-  String get settingsProfile;
-
-  /// No description provided for @settingsName.
-  ///
-  /// In en, this message translates to:
-  /// **'Name'**
-  String get settingsName;
-
-  /// No description provided for @settingsNameNotSet.
-  ///
-  /// In en, this message translates to:
-  /// **'Not set'**
-  String get settingsNameNotSet;
-
-  /// No description provided for @saveButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get saveButton;
-
   /// No description provided for @settingsAppearance.
   ///
   /// In en, this message translates to:
@@ -1237,7 +1189,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWhatWeStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'For now everything stays on this phone: your name, saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.'**
+  /// **'No account needed. Everything stays on this phone: saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.'**
   String get settingsWhatWeStoreBody;
 
   /// No description provided for @settingsDeleteData.
@@ -1255,7 +1207,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteDataBody.
   ///
   /// In en, this message translates to:
-  /// **'This removes your name, saved restaurants and settings from this phone. Your restaurant, if you run one, stays.'**
+  /// **'This removes your saved restaurants and settings from this phone. Your restaurant, if you run one, stays.'**
   String get deleteDataBody;
 
   /// No description provided for @delete.

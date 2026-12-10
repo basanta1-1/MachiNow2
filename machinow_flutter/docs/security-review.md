@@ -168,3 +168,11 @@ Storage: `shops/{shopId}/cover.jpg` writable only by that shop's owner,
 New sign-ups reach the admin by a Cloud Function on `restaurants` create
 that emails the admin (Firebase "Trigger Email" extension) with the shop's
 name, area, phone and Maps link, and a link to the review screen.
+
+## Customer accounts (decided 2026-12-10)
+
+Customers never sign in. They browse, save, get alerts, share and report
+right away. At launch the app quietly uses Firebase **anonymous auth**, so
+each phone has an id for alerts, one-report-per-shop and rate limits,
+without asking for anything. An optional "Sign in to sync across phones"
+can come later in Settings. Owners and admins always sign in.

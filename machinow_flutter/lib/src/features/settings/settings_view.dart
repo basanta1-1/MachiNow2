@@ -23,7 +23,6 @@ class SettingsView extends StatelessWidget {
       children: [
         Text(l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: Insets.lg),
-        _ProfileCard(state: state),
         _Group(
           title: l10n.settingsRole,
           children: [
@@ -223,95 +222,6 @@ class SettingsView extends StatelessWidget {
       ),
     );
     if (confirmed == true) await state.restoreSampleRestaurants();
-  }
-}
-
-/// Name (no password yet: real accounts come with Firebase Auth).
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.state});
-
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final name = state.customerName;
-    return Panel(
-      padding: const EdgeInsets.all(Insets.lg),
-      child: Row(
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(gradient: AppColors.sunset, shape: BoxShape.circle),
-            child: name == null
-                ? const Icon(Icons.person_rounded, color: Colors.white, size: 28)
-                : Text(
-                    name.characters.first.toUpperCase(),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: Insets.lg),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.settingsProfile,
-                  style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
-                ),
-                Text(
-                  name ?? l10n.settingsNameNotSet,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                ),
-              ],
-            ),
-          ),
-          if (name != null)
-            TextButton(onPressed: state.signOut, child: Text(l10n.signOut))
-          else
-            FilledButton(
-              onPressed: () => _askName(context),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-              child: Text(l10n.signIn),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _askName(BuildContext context) async {
-    final l10n = context.l10n;
-    final controller = TextEditingController();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.yourName),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          textCapitalization: TextCapitalization.words,
-          onSubmitted: (value) => Navigator.pop(context, value),
-          decoration: InputDecoration(hintText: l10n.yourName, counterText: ''),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(l10n.saveButton),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (name != null && name.trim().isNotEmpty) await state.signIn(name);
   }
 }
 

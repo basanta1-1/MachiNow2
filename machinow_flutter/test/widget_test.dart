@@ -236,10 +236,11 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Review new shops'),
+      find.text('Open-source licenses'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Review new shops'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Everest Momo Bar'), findsOneWidget);

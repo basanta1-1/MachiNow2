@@ -44,13 +44,11 @@ void main() {
     state.dispose();
   });
 
-  test('delete my data clears name, saved and settings but keeps the shop', () async {
+  test('delete my data clears saved places and settings but keeps the shop', () async {
     final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
-    await state.signIn('Aiko');
     await state.setFollowing('r1', follow: true);
     await state.setTheme('dark');
     await state.deleteCustomerData();
-    expect(state.customerName, isNull);
     expect(state.followedIds, isEmpty);
     expect(state.theme, isNull);
     expect(state.seatAlertsOn, isTrue);
