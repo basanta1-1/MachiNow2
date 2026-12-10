@@ -1,16 +1,68 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../customer/customer_view.dart';
+import '../customer/restaurant_detail_screen.dart';
 import '../staff/staff_view.dart';
 
 /// Top of the app: brand header and the Customer / Restaurant staff switch.
-class HomeShell extends StatelessWidget {
+/// Also shows "seats free now" alerts for restaurants the customer follows.
+class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.state});
 
   final AppState state;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  late final StreamSubscription<Restaurant> _alerts;
+
+  AppState get state => widget.state;
+
+  @override
+  void initState() {
+    super.initState();
+    _alerts = state.seatAlerts.listen(_showSeatsFreeAlert);
+  }
+
+  @override
+  void dispose() {
+    _alerts.cancel();
+    super.dispose();
+  }
+
+  void _showSeatsFreeAlert(Restaurant restaurant) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 8),
+          content: Row(
+            children: [
+              const Icon(Icons.notifications_active_rounded, color: Colors.white),
+              const SizedBox(width: Insets.md),
+              Expanded(child: Text('${restaurant.name} has seats free now')),
+            ],
+          ),
+          action: SnackBarAction(
+            label: 'View',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => RestaurantDetailScreen(state: state, restaurantId: restaurant.id),
+              ),
+            ),
+          ),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {

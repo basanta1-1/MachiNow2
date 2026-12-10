@@ -5,6 +5,9 @@ for **iPhone, Android and the web**.
 
 - **Find a table (customers):** nearby restaurants, nearest first, with search and
   filter chips (Seats free, Curry, Momo, Biryani…). Customers can only look.
+  Each restaurant has **Directions** (opens Google Maps, or Apple Maps on iPhone;
+  no API key needed) and **Notify me**, which alerts the customer when that
+  restaurant turns to *Seats free*.
 - **Restaurant staff:** set up once, then one tap for *Seats free / Getting busy /
   Full*, an optional wait time, optional exact seat counts, Undo, Open/Closed.
 
@@ -42,7 +45,10 @@ lib/
       local_restaurant_repository.dart  on-phone storage
       session_store.dart       customer name, this phone's restaurant
       sample_restaurants.dart  made-up demo restaurants
-    services/location_service.dart  GPS, with clear error reasons
+    services/
+      location_service.dart    GPS, with clear error reasons
+      maps_links.dart          Google / Apple Maps directions links
+      push_notifications.dart  phone push interface (Firebase later)
     state/app_state.dart       the one place app state lives
     theme/app_theme.dart       colors, spacing, status styles
     widgets/common.dart        shared pieces (StatusPill, Tag, Panel…)
@@ -64,11 +70,16 @@ test/                          unit and widget tests
 
 ## Before going live
 
+See also [docs/security-review.md](docs/security-review.md) (draft Firestore rules included).
+
 1. **Firebase**: Firestore for live data, Firebase Auth for restaurant logins,
    security rules so only a shop's owner can write its status.
-2. **Shop verification**: approve restaurants by hand at first, show a Verified badge.
-3. **Japanese** text (Flutter `gen-l10n`), privacy policy, store listings.
-4. **Release signing**: Android upload key (Play Console), Apple Developer account
+2. **Phone notifications**: implement `PushNotifications` with Firebase Cloud
+   Messaging (topic per restaurant) plus a Cloud Function that sends when a
+   status turns to Seats free. Today the alert shows inside the app only.
+3. **Shop verification**: approve restaurants by hand at first, show a Verified badge.
+4. **Japanese** text (Flutter `gen-l10n`), privacy policy, store listings.
+5. **Release signing**: Android upload key (Play Console), Apple Developer account
    ($99/year) and a Mac or a cloud build service for iOS.
 
 Font: Plus Jakarta Sans (SIL Open Font License, see `assets/fonts/LICENSE.txt`).

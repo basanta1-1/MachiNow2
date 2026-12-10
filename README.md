@@ -1,4 +1,9 @@
-# MachiNow（バージョン 0.6：インド・ネパール料理店）
+# MachiNow
+
+> **新しいアプリ（Flutter版 0.7）は [`machinow_flutter/`](machinow_flutter/) にあります。** iPhone・Android・Web を1つのコードで動かします。実行方法と構成は [machinow_flutter/README.md](machinow_flutter/README.md) を見てください。以下は以前の Java（Android）版 0.6 の説明です。
+>
+> **The new app (Flutter, version 0.7) is in [`machinow_flutter/`](machinow_flutter/).** One codebase for iPhone, Android and the web. See [machinow_flutter/README.md](machinow_flutter/README.md) to run it. Everything below describes the older Java (Android) prototype, version 0.6.
+
 
 [日本語](#日本語) | [English](#english)
 

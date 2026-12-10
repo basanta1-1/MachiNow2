@@ -31,6 +31,8 @@ class _SetupScreenState extends State<SetupScreen> {
   GeoPoint? _pin;
   bool _pinIsSample = false;
   bool _locating = false;
+  bool _saving = false;
+  late final String _id;
   LocationProblem? _locationProblem;
   bool _showCuisineError = false;
   bool _showPinError = false;
@@ -46,6 +48,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _seats = TextEditingController(text: r == null ? '' : '${r.seats}');
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
+    _id = r?.id ?? AppState.newRestaurantId();
     if (r != null) _pin = (latitude: r.latitude, longitude: r.longitude);
   }
 
@@ -82,6 +85,7 @@ class _SetupScreenState extends State<SetupScreen> {
   });
 
   Future<void> _save() async {
+    if (_saving) return;
     final formOk = _formKey.currentState!.validate();
     setState(() {
       _showCuisineError = _cuisines.isEmpty;
@@ -92,13 +96,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
     final base =
         widget.existing ??
-        Restaurant(
-          id: AppState.newRestaurantId(),
-          name: '',
-          area: '',
-          latitude: pin.latitude,
-          longitude: pin.longitude,
-        );
+        Restaurant(id: _id, name: '', area: '', latitude: pin.latitude, longitude: pin.longitude);
     final updated = base.copyWith(
       name: _name.text.trim(),
       area: _area.text.trim(),
@@ -110,6 +108,7 @@ class _SetupScreenState extends State<SetupScreen> {
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
+    setState(() => _saving = true);
     await widget.state.saveMyRestaurant(updated);
     if (!mounted) return;
     navigator.pop();
@@ -216,7 +215,7 @@ class _SetupScreenState extends State<SetupScreen> {
             Panel(child: _locationSection()),
             const SizedBox(height: Insets.xl),
             FilledButton(
-              onPressed: _locating ? null : _save,
+              onPressed: _locating || _saving ? null : _save,
               child: Text(_isNew ? 'Save and go live' : 'Save changes'),
             ),
           ],

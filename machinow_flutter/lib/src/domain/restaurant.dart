@@ -118,22 +118,35 @@ class Restaurant {
       copyWith(level: next, waitMinutes: next == QuickLevel.seatsFree ? 0 : waitMinutes);
 
   Restaurant withSeatsTakenChangedBy(int delta) =>
-      copyWith(seatsTaken: (seatsTaken + delta).clamp(0, seats));
+      copyWith(seatsTaken: (seatsTaken + delta).clamp(0, seats))._clearWaitIfSeatsFree();
 
   Restaurant withPeopleWaitingChangedBy(int delta) =>
-      copyWith(peopleWaiting: math.max(0, peopleWaiting + delta));
+      copyWith(peopleWaiting: math.max(0, peopleWaiting + delta))._clearWaitIfSeatsFree();
+
+  /// Same rule as tapping "Seats free": once people can sit right away, an old
+  /// wait time is cleared so it can't come back unseen at the next rush.
+  Restaurant _clearWaitIfSeatsFree() => canSitNow ? copyWith(waitMinutes: 0) : this;
 
   Restaurant withWaitMinutes(int minutes) => copyWith(waitMinutes: math.max(0, minutes));
 
-  /// Switches between quick buttons and exact counts without changing what
-  /// customers see: the new mode starts from what staff last told them.
+  /// Switches between quick buttons and exact counts. The new mode starts
+  /// from what staff last told customers, as closely as counts allow:
+  /// - Full <-> every seat taken.
+  /// - Getting busy -> 80% of seats taken, never all of them, so it does not
+  ///   jump to Full. Restaurants with 4 seats or fewer show Normal until staff
+  ///   add people waiting.
+  /// - Counts -> quick: Normal and Seats free both become "Seats free", since
+  ///   customers can sit right away in both.
   Restaurant withCountMode(bool on) {
-    if (on == countsSeats) return this;
+    if (on == countsSeats || seats <= 0) return this;
     if (on) {
       final taken = switch (level) {
         QuickLevel.full => seats,
-        QuickLevel.gettingBusy => math.max(seatsTaken, (seats * busyShare).ceil()),
-        QuickLevel.seatsFree => math.min(seatsTaken, math.max(0, seats - 1)),
+        QuickLevel.gettingBusy => math.min(
+          seats - 1,
+          math.max(seatsTaken, (seats * busyShare).ceil()),
+        ),
+        QuickLevel.seatsFree => math.min(seatsTaken, seats - 1),
       };
       final waiting = level == QuickLevel.seatsFree ? 0 : peopleWaiting;
       return copyWith(countsSeats: true, seatsTaken: taken, peopleWaiting: waiting);
@@ -251,7 +264,12 @@ class Restaurant {
   factory Restaurant.fromJson(Map<String, Object?> json) {
     int readInt(String key, {int min = 0, int max = 1 << 30}) {
       final value = json[key];
-      return value is num ? value.toInt().clamp(min, max) : min;
+      return value is num && value.isFinite ? value.toInt().clamp(min, max) : min;
+    }
+
+    List<Object?> readList(String key) {
+      final value = json[key];
+      return value is List ? value : const [];
     }
 
     double readDouble(String key) {
@@ -275,7 +293,7 @@ class Restaurant {
       id: id,
       name: readString('name', maxNameLength),
       area: readString('area', maxAreaLength),
-      cuisines: List.unmodifiable((json['cuisines'] as List? ?? const []).whereType<String>()),
+      cuisines: List.unmodifiable(readList('cuisines').whereType<String>()),
       latitude: readDouble('lat'),
       longitude: readDouble('lng'),
       hasJoined: json['hasJoined'] != false,
@@ -290,8 +308,17 @@ class Restaurant {
       peopleWaiting: readInt('peopleWaiting', max: 9999),
       waitMinutes: readInt('waitMinutes', max: 24 * 60),
       busyHours: List.unmodifiable(
-        (json['busyHours'] as List? ?? const []).whereType<int>().where((h) => h >= 0 && h < 24),
+        readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
     );
   }
+}
+
+/// True when a followed restaurant has just freed up, so followers should be
+/// told. Only a change *into* Seats free counts, so a restaurant that stays
+/// free doesn't alert again on every update.
+bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
+  if (before == null) return false;
+  return before.statusAt(now) != LiveStatus.seatsFree &&
+      after.statusAt(now) == LiveStatus.seatsFree;
 }

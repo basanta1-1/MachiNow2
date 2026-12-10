@@ -48,6 +48,12 @@ void main() {
     await tester.tap(find.text('Biryani Palace'));
     await tester.pumpAndSettle();
     expect(find.text('Right now'.toUpperCase()), findsOneWidget);
+    expect(find.text('Directions'), findsOneWidget);
+    await tester.tap(find.text('Notify me'));
+    await tester.pumpAndSettle();
+    expect(find.text('Following'), findsOneWidget);
+    expect(state.isFollowing(state.nearbyRestaurants(cuisine: 'Biryani').single.id), isTrue);
+
     // Customers get no buttons that change the status.
     expect(find.text('Full'), findsNothing);
     expect(find.byType(Switch), findsNothing);

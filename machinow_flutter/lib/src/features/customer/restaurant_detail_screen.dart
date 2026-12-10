@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../domain/customer_text.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
+import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -64,6 +66,8 @@ class _DetailBody extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: Insets.lg),
+        _Actions(restaurant: r, state: state),
         const SizedBox(height: Insets.xl),
         Panel(
           child: _LiveSection(restaurant: r, status: status),
@@ -78,6 +82,73 @@ class _DetailBody extends StatelessWidget {
         _TrustNote(restaurant: r, now: now),
       ],
     );
+  }
+}
+
+/// "Directions" opens the phone's map app; "Notify me" follows the restaurant.
+class _Actions extends StatelessWidget {
+  const _Actions({required this.restaurant, required this.state});
+
+  final Restaurant restaurant;
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = restaurant;
+    final following = state.isFollowing(r.id);
+    return Row(
+      children: [
+        Expanded(
+          // A real link (an <a> tag on the web), so it opens the map app or a
+          // new tab everywhere, even where pop-ups are blocked.
+          child: Link(
+            uri: MapsLinks.directions(r.latitude, r.longitude),
+            target: LinkTarget.blank,
+            builder: (context, followLink) => FilledButton.icon(
+              onPressed: followLink,
+              icon: const Icon(Icons.directions_walk_rounded),
+              label: const Text('Directions'),
+            ),
+          ),
+        ),
+        if (r.hasJoined) ...[
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _toggleFollow(context, following),
+              style: following
+                  ? OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 52),
+                      backgroundColor: AppColors.brandSoft,
+                      foregroundColor: AppColors.brandDark,
+                      side: const BorderSide(color: AppColors.brandSoft),
+                    )
+                  : OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
+              icon: Icon(
+                following ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+              ),
+              label: Text(following ? 'Following' : 'Notify me'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _toggleFollow(BuildContext context, bool following) async {
+    final messenger = ScaffoldMessenger.of(context);
+    await state.setFollowing(restaurant.id, follow: !following);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            following
+                ? 'Stopped following ${restaurant.name}'
+                : 'We\'ll tell you when ${restaurant.name} has seats free',
+          ),
+        ),
+      );
   }
 }
 
@@ -115,6 +186,7 @@ class _LiveSection extends StatelessWidget {
         if (isLive && (r.countsSeats || wait != null)) ...[
           const SizedBox(height: Insets.lg),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (r.countsSeats) ...[
                 Expanded(
@@ -125,7 +197,14 @@ class _LiveSection extends StatelessWidget {
                 ),
               ],
               Expanded(
-                child: _Metric(label: 'Wait', value: wait ?? 'None'),
+                child: _Metric(
+                  label: 'Wait',
+                  value: wait == null
+                      ? 'None'
+                      : r.waitNotPosted
+                      ? 'Ask'
+                      : formatWait(r.waitMinutes),
+                ),
               ),
             ],
           ),

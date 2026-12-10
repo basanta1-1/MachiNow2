@@ -20,4 +20,14 @@ void main() {
     expect(list.map((r) => r.id), ['ok']);
     repo.dispose();
   });
+
+  test('entries with wrong field types are skipped or cleaned, never fatal', () async {
+    SharedPreferences.setMockInitialValues({
+      'restaurants_v1': '[{"id":"a","cuisines":"Curry"},{"id":"b","name":"Fine","seats":5}]',
+    });
+    final repo = LocalRestaurantRepository(await SharedPreferences.getInstance());
+    final list = await repo.watchAll().first;
+    expect(list.map((r) => r.id), ['a', 'b']);
+    repo.dispose();
+  });
 }

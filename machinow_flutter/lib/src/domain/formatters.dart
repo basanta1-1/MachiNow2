@@ -10,7 +10,8 @@ int walkMinutes(double meters) =>
     (meters * _streetDetourFactor / _walkMetersPerMinute).round().clamp(1, 1 << 20);
 
 String formatDistance(double meters) {
-  if (meters < 1000) return '${(meters / 10).round() * 10} m';
+  final roundedMeters = (meters / 10).round() * 10;
+  if (roundedMeters < 1000) return '$roundedMeters m';
   return '${(meters / 1000).toStringAsFixed(1)} km';
 }
 
@@ -35,7 +36,7 @@ String formatAgo(DateTime? time, DateTime now) {
 /// [12, 13, 18, 19, 20] -> "12:00–14:00, 18:00–21:00"
 String formatHours(List<int> hours) {
   if (hours.isEmpty) return '';
-  final sorted = [...hours]..sort();
+  final sorted = {...hours}.toList()..sort();
   final ranges = <String>[];
   var start = sorted.first;
   var previous = start;

@@ -27,6 +27,10 @@ class _SeatsFreeFilter extends _Filter {
   const _SeatsFreeFilter();
 }
 
+class _FollowingFilter extends _Filter {
+  const _FollowingFilter();
+}
+
 class _CuisineFilter extends _Filter {
   const _CuisineFilter(this.cuisine);
   final String cuisine;
@@ -42,7 +46,7 @@ class _CustomerViewState extends State<CustomerView> {
   @override
   void initState() {
     super.initState();
-    if (!state.usingRealLocation) state.locateCustomer();
+    state.locateCustomerOnce();
   }
 
   @override
@@ -65,6 +69,7 @@ class _CustomerViewState extends State<CustomerView> {
     final results = state.nearbyRestaurants(
       query: _query,
       seatsFreeOnly: filter is _SeatsFreeFilter,
+      followedOnly: filter is _FollowingFilter,
       cuisine: filter is _CuisineFilter ? filter.cuisine : null,
     );
 
@@ -164,6 +169,17 @@ class _CustomerViewState extends State<CustomerView> {
               ),
             ),
           ),
+          if (state.followedIds.isNotEmpty)
+            chip(
+              label: 'Following',
+              selected: filter is _FollowingFilter,
+              value: const _FollowingFilter(),
+              avatar: Icon(
+                Icons.notifications_active_rounded,
+                size: 16,
+                color: filter is _FollowingFilter ? Colors.white : AppColors.brand,
+              ),
+            ),
           for (final cuisine in featuredCuisineFilters)
             chip(
               label: cuisine,

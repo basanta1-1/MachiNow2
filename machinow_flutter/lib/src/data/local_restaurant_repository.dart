@@ -67,7 +67,8 @@ class LocalRestaurantRepository implements RestaurantRepository {
       for (final item in list) {
         try {
           if (item is Map<String, Object?>) restaurants.add(Restaurant.fromJson(item));
-        } on FormatException catch (e) {
+        } catch (e) {
+          // Any bad entry (wrong type, old format) is skipped, never fatal.
           debugPrint('Skipping unreadable restaurant: $e');
         }
       }

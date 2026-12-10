@@ -40,6 +40,19 @@ void main() {
     expect(state.myRestaurant?.updatedAt, testNow);
   });
 
+  test('editing setup does not make an old status look fresh', () async {
+    final old = testNow.subtract(const Duration(hours: 5));
+    await state.saveMyRestaurant(myShop());
+    await pumpEventQueue();
+    // Pretend the last status tap was 5 hours ago.
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(updatedAt: old));
+    await pumpEventQueue();
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(name: 'Renamed'));
+    await pumpEventQueue();
+    expect(state.myRestaurant!.updatedAt, old);
+    expect(state.myRestaurant!.statusAt(testNow), LiveStatus.outdated);
+  });
+
   test('staff taps can be undone step by step', () async {
     await state.saveMyRestaurant(myShop());
     await pumpEventQueue();

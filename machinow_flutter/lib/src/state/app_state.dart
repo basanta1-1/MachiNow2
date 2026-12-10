@@ -7,6 +7,7 @@ import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../domain/restaurant.dart';
 import '../services/location_service.dart';
+import '../services/push_notifications.dart';
 
 /// Which side of the app is showing.
 enum AppMode { customer, staff }
@@ -18,10 +19,12 @@ class AppState extends ChangeNotifier {
     required this._repository,
     required this._session,
     this._location = const LocationService(),
+    this._push = const NoPushNotifications(),
     DateTime Function()? clock,
     Duration tickEvery = const Duration(seconds: 30),
   }) : _clock = clock ?? DateTime.now {
     _subscription = _repository.watchAll().listen((list) {
+      _announceSeatsFree(_restaurants, list);
       _restaurants = list;
       notifyListeners();
     });
@@ -32,6 +35,8 @@ class AppState extends ChangeNotifier {
   final RestaurantRepository _repository;
   final SessionStore _session;
   final LocationService _location;
+  final PushNotifications _push;
+  final _seatAlerts = StreamController<Restaurant>.broadcast();
   final DateTime Function() _clock;
   late final StreamSubscription<List<Restaurant>> _subscription;
   late final Timer _ticker;
@@ -75,13 +80,16 @@ class AppState extends ChangeNotifier {
   List<Restaurant> nearbyRestaurants({
     String query = '',
     bool seatsFreeOnly = false,
+    bool followedOnly = false,
     String? cuisine,
   }) {
+    final followed = followedOnly ? _session.followedIds : const <String>{};
     final at = now;
     final matches = _restaurants.where((r) {
       if (!r.matchesSearch(query)) return false;
       if (cuisine != null && !r.servesCuisine(cuisine)) return false;
       if (seatsFreeOnly && r.statusAt(at) != LiveStatus.seatsFree) return false;
+      if (followedOnly && !followed.contains(r.id)) return false;
       return true;
     }).toList();
     double distance(Restaurant r) =>
@@ -92,6 +100,16 @@ class AppState extends ChangeNotifier {
 
   double distanceTo(Restaurant r) =>
       r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
+
+  bool _triedAutoLocate = false;
+
+  /// Asks for the customer's location once per app launch. After that only
+  /// the "Use my location" link asks again, so a "no" is respected.
+  Future<void> locateCustomerOnce() async {
+    if (_triedAutoLocate || _usingRealLocation) return;
+    _triedAutoLocate = true;
+    await locateCustomer();
+  }
 
   Future<void> locateCustomer() async {
     final result = await _location.currentPosition(precise: false);
@@ -115,6 +133,34 @@ class AppState extends ChangeNotifier {
   Future<void> restoreSampleRestaurants() =>
       _repository.restoreSamples(keepId: _session.myRestaurantId);
 
+  // ---------------------------------------------------------------- seats-free alerts
+
+  /// Followed restaurants that just turned to Seats free. The home screen
+  /// shows each one as an in-app alert.
+  Stream<Restaurant> get seatAlerts => _seatAlerts.stream;
+
+  bool isFollowing(String restaurantId) => _session.followedIds.contains(restaurantId);
+
+  Set<String> get followedIds => _session.followedIds;
+
+  Future<void> setFollowing(String restaurantId, {required bool follow}) async {
+    await _session.setFollowed(restaurantId, follow: follow);
+    await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
+    notifyListeners();
+  }
+
+  void _announceSeatsFree(List<Restaurant> before, List<Restaurant> after) {
+    final followed = _session.followedIds;
+    if (followed.isEmpty) return;
+    final previous = {for (final r in before) r.id: r};
+    final at = now;
+    for (final r in after) {
+      if (followed.contains(r.id) && becameSeatsFree(previous[r.id], r, at)) {
+        _seatAlerts.add(r);
+      }
+    }
+  }
+
   // ---------------------------------------------------------------- staff side
 
   Future<LocationResult> pinHere() => _location.currentPosition(precise: true);
@@ -122,8 +168,12 @@ class AppState extends ChangeNotifier {
   Future<void> openLocationSettings() => _location.openSettings();
 
   /// Creates or edits this phone's restaurant (the setup form).
+  ///
+  /// Editing setup (name, seats, hours) is not a status update, so it keeps
+  /// the old update time: an outdated status stays marked as outdated.
   Future<void> saveMyRestaurant(Restaurant restaurant) async {
-    await _repository.upsert(restaurant.touched(now));
+    final isNew = restaurantById(restaurant.id) == null;
+    await _repository.upsert(isNew ? restaurant.touched(now) : restaurant);
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
@@ -157,6 +207,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _ticker.cancel();
     _subscription.cancel();
+    _seatAlerts.close();
     _repository.dispose();
     super.dispose();
   }

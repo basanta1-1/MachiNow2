@@ -87,6 +87,13 @@ void main() {
       expect(changed.seatsTaken, 3);
     });
 
+    test('an old wait time is cleared once seats free up in count mode', () {
+      final rush = make(countsSeats: true, taken: 10, waitMinutes: 45);
+      final calm = rush.withSeatsTakenChangedBy(-3);
+      expect(calm.waitMinutes, 0);
+      expect(calm.withPeopleWaitingChangedBy(1).waitMinutes, 0);
+    });
+
     test('closing clears the day', () {
       final r = make(countsSeats: true, taken: 7, waiting: 3, waitMinutes: 20).closed();
       expect([r.isOpen, r.seatsTaken, r.peopleWaiting, r.waitMinutes], [false, 0, 0, 0]);
@@ -104,6 +111,16 @@ void main() {
         if (level == QuickLevel.gettingBusy) expect(after.statusAt(now), LiveStatus.busy);
       });
     }
+
+    test('getting busy never jumps to Full in a small restaurant', () {
+      final r = make(seats: 4, level: QuickLevel.gettingBusy).withCountMode(true);
+      expect(r.statusAt(now), isNot(LiveStatus.full));
+    });
+
+    test('a restaurant without seats keeps quick mode', () {
+      final r = make(seats: 0, level: QuickLevel.full);
+      expect(r.withCountMode(true), same(r));
+    });
 
     test('turning counts off from a full room taps Full', () {
       final r = make(countsSeats: true, taken: 10).withCountMode(false);
@@ -163,6 +180,20 @@ void main() {
       expect(r.level, QuickLevel.seatsFree);
       expect(r.busyHours, [12]);
       expect(r.latitude, 0);
+    });
+
+    test('wrong types never throw', () {
+      final r = Restaurant.fromJson({
+        'id': 'x',
+        'cuisines': 'Curry',
+        'busyHours': 12,
+        'seats': double.infinity,
+        'waitMinutes': double.nan,
+      });
+      expect(r.cuisines, isEmpty);
+      expect(r.busyHours, isEmpty);
+      expect(r.seats, 0);
+      expect(r.waitMinutes, 0);
     });
 
     test('an entry without an id is rejected', () {

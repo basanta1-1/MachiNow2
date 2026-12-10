@@ -10,7 +10,9 @@ class SessionStore {
 
   static const _customerNameKey = 'customer_name';
   static const _myRestaurantKey = 'my_restaurant_id';
+  static const _followedKey = 'followed_restaurant_ids';
   static const maxCustomerNameLength = 40;
+  static const maxFollowed = 50;
 
   final SharedPreferences _prefs;
 
@@ -26,6 +28,16 @@ class SessionStore {
         ? cleaned.substring(0, maxCustomerNameLength)
         : cleaned;
     await _prefs.setString(_customerNameKey, limited);
+  }
+
+  /// Restaurants the customer wants a "seats free" alert for.
+  Set<String> get followedIds => {...?_prefs.getStringList(_followedKey)};
+
+  Future<void> setFollowed(String id, {required bool follow}) {
+    final ids = followedIds;
+    follow ? ids.add(id) : ids.remove(id);
+    final limited = ids.length > maxFollowed ? ids.skip(ids.length - maxFollowed) : ids;
+    return _prefs.setStringList(_followedKey, limited.toList());
   }
 
   String? get myRestaurantId => _prefs.getString(_myRestaurantKey);

@@ -10,11 +10,13 @@ void main() {
     expect(formatHours([18, 12, 13, 19, 20]), '12:00–14:00, 18:00–21:00');
     expect(formatHours([]), '');
     expect(formatHours([23]), '23:00–24:00');
+    expect(formatHours([12, 12, 13]), '12:00–14:00');
   });
 
   test('formatDistance and walkMinutes', () {
     expect(formatDistance(234), '230 m');
     expect(formatDistance(1530), '1.5 km');
+    expect(formatDistance(996), '1.0 km');
     expect(walkMinutes(0), 1);
     expect(walkMinutes(800), 13);
   });
