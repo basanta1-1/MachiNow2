@@ -8,11 +8,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
 
-Future<AppState> pumpApp(WidgetTester tester, {ShareService share = const ShareService()}) async {
+Future<AppState> pumpApp(
+  WidgetTester tester, {
+  ShareService share = const ShareService(),
+  Map<String, Object> prefs = const {'role': 'customer'},
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final state = await tester.runAsync(() => makeState(share: share));
+  final state = await tester.runAsync(() => makeState(share: share, prefs: prefs));
   await tester.pumpWidget(MachiNowApp(state: state!));
   await tester.pumpAndSettle();
   return state;
@@ -34,7 +38,7 @@ Future<void> tapInSetup(WidgetTester tester, String label) async {
 Future<void> openOwnerSide(WidgetTester tester) async {
   await tester.tap(find.text('Settings'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('For restaurant owners'));
+  await tester.tap(find.text('Switch to restaurant owner'));
   await tester.pumpAndSettle();
 }
 
@@ -194,6 +198,26 @@ void main() {
     expect(find.text("Thanks. We'll check this shop."), findsOneWidget);
     final id = state.nearbyRestaurants(query: 'Spice Garden').single.id;
     expect(state.hasReported(id), isTrue);
+    await finish(tester, state);
+  });
+
+  testWidgets('first launch asks once: hungry or restaurant, then remembers', (tester) async {
+    final state = await pumpApp(tester, prefs: const {});
+    expect(find.text("I'm hungry"), findsOneWidget);
+    expect(find.text('I run a restaurant'), findsOneWidget);
+
+    await tester.tap(find.text('I run a restaurant'));
+    await tester.pumpAndSettle();
+    expect(state.role, UserRole.owner);
+    expect(find.text('MachiNow for restaurants'), findsOneWidget);
+    expect(find.text('Explore'), findsNothing);
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Switch to customer'));
+    await tester.pumpAndSettle();
+    expect(state.role, UserRole.customer);
+    expect(find.text('Where are we eating?'), findsOneWidget);
     await finish(tester, state);
   });
 }

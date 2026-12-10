@@ -93,7 +93,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restore => 'Restore';
 
   @override
-  String get previewNote => 'Preview version: restaurants and numbers are samples.';
+  String get previewNote =>
+      'Preview version: restaurants and numbers are samples.';
 
   @override
   String get restoreSamples => 'Restore sample restaurants';
@@ -180,7 +181,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countSeatsTitle => 'Count seats exactly';
 
   @override
-  String get countSeatsSubtitle => 'Optional. Use − / + instead of the three buttons.';
+  String get countSeatsSubtitle =>
+      'Optional. Use − / + instead of the three buttons.';
 
   @override
   String get undo => 'Undo last tap';
@@ -196,13 +198,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.';
 
   @override
-  String get welcomePoint1 => 'One tap to update, from any phone at the counter';
+  String get welcomePoint1 =>
+      'One tap to update, from any phone at the counter';
 
   @override
   String get welcomePoint2 => 'Only your staff can change your status';
 
   @override
-  String get welcomePoint3 => 'Post a wait time so people know before they walk over';
+  String get welcomePoint3 =>
+      'Post a wait time so people know before they walk over';
 
   @override
   String get setUpRestaurant => 'Set up your restaurant';
@@ -346,7 +350,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get notPinned => 'Not pinned yet. Stand inside your restaurant and tap the button.';
+  String get notPinned =>
+      'Not pinned yet. Stand inside your restaurant and tap the button.';
 
   @override
   String get pinnedSample =>
@@ -373,16 +378,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useSampleSpot => 'Testing? Use Shibuya Station instead';
 
   @override
-  String get locServiceOff => 'Location is turned off on this phone. Turn it on and try again.';
+  String get locServiceOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
 
   @override
-  String get locDenied => 'MachiNow needs location permission to pin your restaurant.';
+  String get locDenied =>
+      'MachiNow needs location permission to pin your restaurant.';
 
   @override
   String get locDeniedForever => 'Location permission is blocked for MachiNow.';
 
   @override
-  String get locUnavailable => 'Couldn\'t get a location. Try again near a window.';
+  String get locUnavailable =>
+      'Couldn\'t get a location. Try again near a window.';
 
   @override
   String get statusSeatsFree => 'Seats free';
@@ -573,7 +581,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopied => 'Copied! Paste it in LINE, Messenger or anywhere.';
 
   @override
-  String shareRestaurantText(String area, String link, String name, String status) {
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
     return '$name on MachiNow: $status right now ($area).\nDirections: $link';
   }
 
@@ -610,7 +623,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRemove => 'Remove photo';
 
   @override
-  String get photoHint => 'A bright photo of your food or shop front. It shows on your card.';
+  String get photoHint =>
+      'A bright photo of your food or shop front. It shows on your card.';
 
   @override
   String get photoTooBig => 'That photo is too big. Try another one.';
@@ -716,12 +730,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsSamples => 'Sample restaurants';
 
   @override
-  String get forOwners => 'For restaurant owners';
-
-  @override
-  String get forOwnersBody => 'Run a restaurant? Post your live seats.';
-
-  @override
   String get pendingReview => 'Pending review';
 
   @override
@@ -753,4 +761,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreOptions => 'More';
+
+  @override
+  String get welcomeHeadline =>
+      'Live seats at Nepali and Indian spots near you';
+
+  @override
+  String get roleHungry => 'I\'m hungry';
+
+  @override
+  String get roleHungryBody => 'Find a place with seats free now';
+
+  @override
+  String get roleOwner => 'I run a restaurant';
+
+  @override
+  String get roleOwnerBody => 'Tell nearby customers you have seats';
+
+  @override
+  String get roleSwitchLater => 'You can switch any time in Settings.';
+
+  @override
+  String get settingsRole => 'Using MachiNow as';
+
+  @override
+  String get roleCustomerName => 'Customer';
+
+  @override
+  String get roleOwnerName => 'Restaurant owner';
+
+  @override
+  String get switchToOwner => 'Switch to restaurant owner';
+
+  @override
+  String get switchToCustomer => 'Switch to customer';
+
+  @override
+  String get ownerHomeTitle => 'MachiNow for restaurants';
 }

@@ -201,8 +201,6 @@
   "settingsTellFriend": "友だちにMachiNowを教える",
   "tellFriendText": "MachiNowで近くのお店の空席がリアルタイムでわかるよ。使ってみて！",
   "settingsSamples": "サンプルのお店",
-  "forOwners": "飲食店オーナーの方へ",
-  "forOwnersBody": "お店の空席情報を発信できます。",
   "pendingReview": "審査中",
   "reportShop": "このお店を報告",
   "reportTitle": "どんな問題ですか？",
@@ -213,5 +211,17 @@
   "reportSend": "報告する",
   "reportThanks": "ありがとうございます。このお店を確認します。",
   "reportAlready": "このお店はすでに報告済みです。",
-  "moreOptions": "その他の操作"
+  "moreOptions": "その他の操作",
+  "welcomeHeadline": "近くのネパール・インド料理店の空席がリアルタイムでわかる",
+  "roleHungry": "お腹すいた！",
+  "roleHungryBody": "いま座れるお店をさがす",
+  "roleOwner": "お店を経営しています",
+  "roleOwnerBody": "近くのお客様に空席を伝える",
+  "roleSwitchLater": "あとから設定でいつでも切り替えられます。",
+  "settingsRole": "利用モード",
+  "roleCustomerName": "お客様",
+  "roleOwnerName": "飲食店オーナー",
+  "switchToOwner": "飲食店オーナーに切り替え",
+  "switchToCustomer": "お客様モードに切り替え",
+  "ownerHomeTitle": "MachiNow 飲食店向け"
 }

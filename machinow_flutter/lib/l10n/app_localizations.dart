@@ -62,7 +62,8 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,10 +84,16 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ja'),
+  ];
 
   /// No description provided for @appTagPreview.
   ///
@@ -1033,7 +1041,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(String area, String link, String name, String status);
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  );
 
   /// No description provided for @inviteTitle.
   ///
@@ -1293,18 +1306,6 @@ abstract class AppLocalizations {
   /// **'Sample restaurants'**
   String get settingsSamples;
 
-  /// No description provided for @forOwners.
-  ///
-  /// In en, this message translates to:
-  /// **'For restaurant owners'**
-  String get forOwners;
-
-  /// No description provided for @forOwnersBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Run a restaurant? Post your live seats.'**
-  String get forOwnersBody;
-
   /// No description provided for @pendingReview.
   ///
   /// In en, this message translates to:
@@ -1370,9 +1371,82 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get moreOptions;
+
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Live seats at Nepali and Indian spots near you'**
+  String get welcomeHeadline;
+
+  /// No description provided for @roleHungry.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m hungry'**
+  String get roleHungry;
+
+  /// No description provided for @roleHungryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a place with seats free now'**
+  String get roleHungryBody;
+
+  /// No description provided for @roleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'I run a restaurant'**
+  String get roleOwner;
+
+  /// No description provided for @roleOwnerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell nearby customers you have seats'**
+  String get roleOwnerBody;
+
+  /// No description provided for @roleSwitchLater.
+  ///
+  /// In en, this message translates to:
+  /// **'You can switch any time in Settings.'**
+  String get roleSwitchLater;
+
+  /// No description provided for @settingsRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Using MachiNow as'**
+  String get settingsRole;
+
+  /// No description provided for @roleCustomerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get roleCustomerName;
+
+  /// No description provided for @roleOwnerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Restaurant owner'**
+  String get roleOwnerName;
+
+  /// No description provided for @switchToOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to restaurant owner'**
+  String get switchToOwner;
+
+  /// No description provided for @switchToCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to customer'**
+  String get switchToCustomer;
+
+  /// No description provided for @ownerHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'MachiNow for restaurants'**
+  String get ownerHomeTitle;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -1381,7 +1455,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

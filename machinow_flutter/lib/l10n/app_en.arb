@@ -452,8 +452,6 @@
   "settingsTellFriend": "Tell a friend about MachiNow",
   "tellFriendText": "I use MachiNow to see which restaurants nearby have seats free right now. Try it!",
   "settingsSamples": "Sample restaurants",
-  "forOwners": "For restaurant owners",
-  "forOwnersBody": "Run a restaurant? Post your live seats.",
   "pendingReview": "Pending review",
   "reportShop": "Report this shop",
   "reportTitle": "What's wrong?",
@@ -464,5 +462,17 @@
   "reportSend": "Send report",
   "reportThanks": "Thanks. We'll check this shop.",
   "reportAlready": "You already reported this shop.",
-  "moreOptions": "More"
+  "moreOptions": "More",
+  "welcomeHeadline": "Live seats at Nepali and Indian spots near you",
+  "roleHungry": "I'm hungry",
+  "roleHungryBody": "Find a place with seats free now",
+  "roleOwner": "I run a restaurant",
+  "roleOwnerBody": "Tell nearby customers you have seats",
+  "roleSwitchLater": "You can switch any time in Settings.",
+  "settingsRole": "Using MachiNow as",
+  "roleCustomerName": "Customer",
+  "roleOwnerName": "Restaurant owner",
+  "switchToOwner": "Switch to restaurant owner",
+  "switchToCustomer": "Switch to customer",
+  "ownerHomeTitle": "MachiNow for restaurants"
 }

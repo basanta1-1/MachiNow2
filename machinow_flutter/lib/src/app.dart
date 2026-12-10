@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:material_ui/material_ui.dart';
 
 import 'features/home/home_shell.dart';
+import 'features/staff/owner_home.dart';
+import 'features/welcome/welcome_screen.dart';
 import 'state/app_state.dart';
 import 'text/texts.dart';
 import 'theme/app_theme.dart';
@@ -50,7 +52,26 @@ class MachiNowApp extends StatelessWidget {
           child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
         ),
       ),
-      home: HomeShell(state: state),
+      home: _RoleGate(state: state),
+    );
+  }
+}
+
+/// Welcome screen until a role is picked, then that role's home for good.
+class _RoleGate extends StatelessWidget {
+  const _RoleGate({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: state,
+      builder: (context, _) => switch (state.role) {
+        null => WelcomeScreen(state: state),
+        UserRole.customer => HomeShell(state: state),
+        UserRole.owner => OwnerHome(state: state),
+      },
     );
   }
 }

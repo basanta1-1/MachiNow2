@@ -19,6 +19,9 @@ enum SortOrder { nearest, seatsFreeFirst }
 /// The tabs in the bottom bar.
 enum AppTab { explore, saved, settings }
 
+/// Who is using the app. Picked once on the welcome screen.
+enum UserRole { customer, owner }
+
 /// Language and theme. Kept apart from the rest of the state so that only
 /// these two settings rebuild the whole app; everything else rebuilds just
 /// the screen that shows it.
@@ -111,6 +114,19 @@ class AppState extends ChangeNotifier {
 
   void _refreshAppearance() {
     appearance.value = (languageCode: _session.languageCode, theme: _session.theme);
+  }
+
+  /// Null until the user picks on the welcome screen.
+  UserRole? get role => switch (_session.role) {
+    'customer' => UserRole.customer,
+    'owner' => UserRole.owner,
+    _ => null,
+  };
+
+  Future<void> setRole(UserRole role) async {
+    await _session.setRole(role.name);
+    tab = AppTab.explore;
+    notifyListeners();
   }
 
   void selectTab(AppTab next) {

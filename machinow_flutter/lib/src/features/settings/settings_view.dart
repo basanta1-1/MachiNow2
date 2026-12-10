@@ -6,7 +6,6 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
-import '../staff/owner_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
 class SettingsView extends StatelessWidget {
@@ -17,24 +16,46 @@ class SettingsView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isOwner = state.role == UserRole.owner;
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xxl),
       children: [
         Text(l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: Insets.lg),
         _ProfileCard(state: state),
-        const SizedBox(height: Insets.md),
-        Panel(
-          padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-          child: ListTile(
-            leading: const Icon(Icons.storefront_rounded, color: AppColors.brand),
-            title: Text(l10n.forOwners, style: _titleStyle),
-            subtitle: Text(l10n.forOwnersBody),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () =>
-                Navigator.of(context)
-                    .push(MaterialPageRoute<void>(builder: (_) => OwnerScreen(state: state))),
-          ),
+        _Group(
+          title: l10n.settingsRole,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        isOwner ? Icons.storefront_rounded : Icons.restaurant_rounded,
+                        color: AppColors.brand,
+                      ),
+                      const SizedBox(width: Insets.lg),
+                      Expanded(
+                        child: Text(
+                          isOwner ? l10n.roleOwnerName : l10n.roleCustomerName,
+                          style: _titleStyle,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: Insets.md),
+                  OutlinedButton.icon(
+                    onPressed: () => _switchRole(context),
+                    icon: const Icon(Icons.swap_horiz_rounded),
+                    label: Text(isOwner ? l10n.switchToCustomer : l10n.switchToOwner),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         _Group(
           title: l10n.settingsAppearance,
@@ -138,6 +159,13 @@ class SettingsView extends StatelessWidget {
   }
 
   static const _titleStyle = TextStyle(fontWeight: FontWeight.w700);
+
+  Future<void> _switchRole(BuildContext context) async {
+    final next = state.role == UserRole.owner ? UserRole.customer : UserRole.owner;
+    // Settings may be a pushed page (owner side): go back to the new home.
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    await state.setRole(next);
+  }
 
   Future<void> _confirmDelete(BuildContext context) async {
     final l10n = context.l10n;

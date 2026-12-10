@@ -215,7 +215,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。確認済みのお店には青いバッジが付きます。この試用版ではすぐに表示されます。';
 
   @override
-  String get outdatedWarning => '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
+  String get outdatedWarning =>
+      '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
   @override
   String get levelSeatsFree => '空席あり';
@@ -546,7 +547,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCopied => 'コピーしました！LINEやメッセンジャーに貼り付けてください。';
 
   @override
-  String shareRestaurantText(String area, String link, String name, String status) {
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
     return 'MachiNowで$nameをチェック：いま「$status」（$area）\n地図: $link';
   }
 
@@ -685,12 +691,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settingsSamples => 'サンプルのお店';
 
   @override
-  String get forOwners => '飲食店オーナーの方へ';
-
-  @override
-  String get forOwnersBody => 'お店の空席情報を発信できます。';
-
-  @override
   String get pendingReview => '審査中';
 
   @override
@@ -722,4 +722,40 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get moreOptions => 'その他の操作';
+
+  @override
+  String get welcomeHeadline => '近くのネパール・インド料理店の空席がリアルタイムでわかる';
+
+  @override
+  String get roleHungry => 'お腹すいた！';
+
+  @override
+  String get roleHungryBody => 'いま座れるお店をさがす';
+
+  @override
+  String get roleOwner => 'お店を経営しています';
+
+  @override
+  String get roleOwnerBody => '近くのお客様に空席を伝える';
+
+  @override
+  String get roleSwitchLater => 'あとから設定でいつでも切り替えられます。';
+
+  @override
+  String get settingsRole => '利用モード';
+
+  @override
+  String get roleCustomerName => 'お客様';
+
+  @override
+  String get roleOwnerName => '飲食店オーナー';
+
+  @override
+  String get switchToOwner => '飲食店オーナーに切り替え';
+
+  @override
+  String get switchToCustomer => 'お客様モードに切り替え';
+
+  @override
+  String get ownerHomeTitle => 'MachiNow 飲食店向け';
 }

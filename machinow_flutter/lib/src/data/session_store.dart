@@ -14,6 +14,7 @@ class SessionStore {
   static const _followedKey = 'followed_restaurant_ids';
   static const _themeKey = 'theme';
   static const _seatAlertsKey = 'seat_alerts';
+  static const _roleKey = 'role';
   static const maxCustomerNameLength = 40;
   static const maxFollowed = 50;
 
@@ -55,6 +56,11 @@ class SessionStore {
   Future<void> setTheme(String? theme) =>
       theme == null ? _prefs.remove(_themeKey) : _prefs.setString(_themeKey, theme);
 
+  /// 'customer' or 'owner', picked on the welcome screen; null = not yet.
+  String? get role => _prefs.getString(_roleKey);
+
+  Future<void> setRole(String role) => _prefs.setString(_roleKey, role);
+
   /// In-app "seats free" alerts for saved restaurants. On unless turned off.
   bool get seatAlertsOn => _prefs.getBool(_seatAlertsKey) ?? true;
 
@@ -63,7 +69,14 @@ class SessionStore {
   /// Removes everything about the customer. The restaurant this phone runs
   /// is the shop's data, not the customer's, so it stays.
   Future<void> clearCustomerData() async {
-    for (final key in [_customerNameKey, _followedKey, _languageKey, _themeKey, _seatAlertsKey]) {
+    for (final key in [
+      _customerNameKey,
+      _followedKey,
+      _languageKey,
+      _themeKey,
+      _seatAlertsKey,
+      _roleKey,
+    ]) {
       await _prefs.remove(key);
     }
   }

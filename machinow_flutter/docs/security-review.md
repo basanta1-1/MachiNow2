@@ -64,7 +64,7 @@ become blocking the day Firebase is added.
 The preview runs on one phone, so anyone can set up a "shop" there and only
 they see it. Before launch, a fake shop must never reach other customers:
 
-1. **Owner accounts.** "For restaurant owners" requires signing in (Firebase
+1. **Owner accounts.** Choosing "I run a restaurant" on the welcome screen leads to sign-in (Firebase
    Auth: Google, Apple, email). Customers never need an account.
 2. **New shops start as `pending`.** Firestore rules let an owner create a shop
    only with `status: 'pending'` and `verified: false`; only an admin can change
