@@ -543,5 +543,13 @@
   "settingsAccount": "Account",
   "notSignedIn": "Not signed in",
   "logOut": "Log out",
-  "providerEmail": "email"
+  "providerEmail": "email",
+  "adminSeats": "{count} seats",
+  "@adminSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

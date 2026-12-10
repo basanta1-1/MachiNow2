@@ -84,7 +84,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restore => 'Restore';
 
   @override
-  String get previewNote => 'Preview version: restaurants and numbers are samples.';
+  String get previewNote =>
+      'Preview version: restaurants and numbers are samples.';
 
   @override
   String get restoreSamples => 'Restore sample restaurants';
@@ -171,7 +172,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countSeatsTitle => 'Count seats exactly';
 
   @override
-  String get countSeatsSubtitle => 'Optional. Use − / + instead of the three buttons.';
+  String get countSeatsSubtitle =>
+      'Optional. Use − / + instead of the three buttons.';
 
   @override
   String get undo => 'Undo last tap';
@@ -187,13 +189,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.';
 
   @override
-  String get welcomePoint1 => 'One tap to update, from any phone at the counter';
+  String get welcomePoint1 =>
+      'One tap to update, from any phone at the counter';
 
   @override
   String get welcomePoint2 => 'Only your staff can change your status';
 
   @override
-  String get welcomePoint3 => 'Post a wait time so people know before they walk over';
+  String get welcomePoint3 =>
+      'Post a wait time so people know before they walk over';
 
   @override
   String get setUpRestaurant => 'Set up your restaurant';
@@ -337,7 +341,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get notPinned => 'Not pinned yet. Stand inside your restaurant and tap the button.';
+  String get notPinned =>
+      'Not pinned yet. Stand inside your restaurant and tap the button.';
 
   @override
   String get pinnedSample =>
@@ -364,16 +369,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useSampleSpot => 'Testing? Use Shibuya Station instead';
 
   @override
-  String get locServiceOff => 'Location is turned off on this phone. Turn it on and try again.';
+  String get locServiceOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
 
   @override
-  String get locDenied => 'MachiNow needs location permission to pin your restaurant.';
+  String get locDenied =>
+      'MachiNow needs location permission to pin your restaurant.';
 
   @override
   String get locDeniedForever => 'Location permission is blocked for MachiNow.';
 
   @override
-  String get locUnavailable => 'Couldn\'t get a location. Try again near a window.';
+  String get locUnavailable =>
+      'Couldn\'t get a location. Try again near a window.';
 
   @override
   String get statusSeatsFree => 'Seats free';
@@ -559,7 +567,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopied => 'Copied! Paste it in LINE, Messenger or anywhere.';
 
   @override
-  String shareRestaurantText(String area, String link, String name, String status) {
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
     return '$name on MachiNow: $status right now ($area).\nDirections: $link';
   }
 
@@ -596,7 +609,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRemove => 'Remove photo';
 
   @override
-  String get photoHint => 'A bright photo of your food or shop front. It shows on your card.';
+  String get photoHint =>
+      'A bright photo of your food or shop front. It shows on your card.';
 
   @override
   String get photoTooBig => 'That photo is too big. Try another one.';
@@ -723,7 +737,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More';
 
   @override
-  String get welcomeHeadline => 'Live seats at Nepali and Indian spots near you';
+  String get welcomeHeadline =>
+      'Live seats at Nepali and Indian spots near you';
 
   @override
   String get roleHungry => 'I\'m hungry';
@@ -781,7 +796,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapsLinkInvalid => 'Paste a Google Maps link';
 
   @override
-  String get sentForReview => 'Sent for review. You\'ll go live once we check it.';
+  String get sentForReview =>
+      'Sent for review. You\'ll go live once we check it.';
 
   @override
   String get pendingBody =>
@@ -801,7 +817,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReview => 'Review new shops';
 
   @override
-  String get adminReviewBody => 'Preview only. At launch only your admin account sees this.';
+  String get adminReviewBody =>
+      'Preview only. At launch only your admin account sees this.';
 
   @override
   String get adminEmpty => 'No shops waiting. New sign-ups show up here.';
@@ -877,7 +894,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerLogIn => 'I already have an account: log in';
 
   @override
-  String get ownerAccountWhy => 'Owners sign in so only you can change your shop\'s status.';
+  String get ownerAccountWhy =>
+      'Owners sign in so only you can change your shop\'s status.';
 
   @override
   String get back => 'Back';
@@ -926,4 +944,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerEmail => 'email';
+
+  @override
+  String adminSeats(int count) {
+    return '$count seats';
+  }
 }

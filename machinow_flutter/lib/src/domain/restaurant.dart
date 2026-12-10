@@ -42,6 +42,7 @@ class Restaurant {
     this.review = ReviewStatus.approved,
     this.phone = '',
     this.mapsUrl = '',
+    this.createdAt,
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
@@ -100,6 +101,9 @@ class Restaurant {
   /// sign-up so an admin can check the shop is real.
   final String phone;
   final String mapsUrl;
+
+  /// When the shop signed up; orders the admin's review queue.
+  final DateTime? createdAt;
 
   static const maxPriceLevel = 3;
   static const maxPhoneLength = 20;
@@ -257,6 +261,7 @@ class Restaurant {
     ReviewStatus? review,
     String? phone,
     String? mapsUrl,
+    DateTime? createdAt,
   }) {
     final nextSeats = seats ?? this.seats;
     return Restaurant(
@@ -281,6 +286,7 @@ class Restaurant {
       review: review ?? this.review,
       phone: phone ?? this.phone,
       mapsUrl: mapsUrl ?? this.mapsUrl,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 
@@ -306,6 +312,7 @@ class Restaurant {
     'review': review.name,
     'phone': phone,
     'mapsUrl': mapsUrl,
+    'createdAt': createdAt?.millisecondsSinceEpoch,
   };
 
   /// Reads saved data defensively: anything missing or out of range falls back
@@ -365,6 +372,9 @@ class Restaurant {
           : ReviewStatus.approved,
       phone: readString('phone', maxPhoneLength),
       mapsUrl: readString('mapsUrl', maxMapsUrlLength),
+      createdAt: json['createdAt'] is int
+          ? DateTime.fromMillisecondsSinceEpoch(json['createdAt']! as int)
+          : null,
       busyHours: List.unmodifiable(
         readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
@@ -420,3 +430,13 @@ bool containsLink(String text) => RegExp(
   r'(https?:|www\.|://|\.(com|net|org|jp|xyz|io|app|ly)\b)',
   caseSensitive: false,
 ).hasMatch(text);
+
+/// True when an edit changes what the admin checked (name, place, contact),
+/// so an approved shop must be reviewed again.
+bool changesCheckedDetails(Restaurant before, Restaurant after) =>
+    before.name != after.name ||
+    before.area != after.area ||
+    before.latitude != after.latitude ||
+    before.longitude != after.longitude ||
+    before.phone != after.phone ||
+    before.mapsUrl != after.mapsUrl;

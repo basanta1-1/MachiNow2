@@ -264,5 +264,6 @@
   "settingsAccount": "アカウント",
   "notSignedIn": "ログインしていません",
   "logOut": "ログアウト",
-  "providerEmail": "メール"
+  "providerEmail": "メール",
+  "adminSeats": "{count}席"
 }

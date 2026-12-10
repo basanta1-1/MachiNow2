@@ -164,4 +164,39 @@ void main() {
     expect(containsLink('see https://x.y'), isTrue);
     expect(containsLink('www.example'), isTrue);
   });
+
+  test('editing name, place or contact of an approved shop sends it back for review', () async {
+    final state = await makeState();
+    const shop = Restaurant(
+      id: 'mine',
+      name: 'Curry Ya',
+      area: 'Ebisu',
+      latitude: 35.65,
+      longitude: 139.71,
+      phone: '03-1111-2222',
+    );
+    await state.saveMyRestaurant(shop);
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.createdAt, isNotNull);
+    await state.approveShop('mine');
+    await Future<void>.delayed(Duration.zero);
+
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(seats: 30));
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.isApproved, isTrue, reason: 'seats are not checked');
+
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(name: 'Totally Different'));
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.pending);
+    expect(state.myRestaurant!.isVerified, isFalse);
+    state.dispose();
+  });
+
+  test('delete my data also forgets reports', () async {
+    final state = await makeState();
+    await state.reportRestaurant('r1', ReportReason.fake);
+    await state.deleteCustomerData();
+    expect(state.hasReported('r1'), isFalse);
+    state.dispose();
+  });
 }

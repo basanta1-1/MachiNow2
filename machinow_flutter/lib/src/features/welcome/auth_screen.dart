@@ -87,7 +87,7 @@ class _AuthScreenState extends State<AuthScreen> {
             color: const Color(0xFF06C755),
             text: Colors.white,
           ),
-          provider(l10n.providerEmail, Icons.mail_outline_rounded, l10n.continueWithEmail),
+          provider('email', Icons.mail_outline_rounded, l10n.continueWithEmail),
           const SizedBox(height: Insets.sm),
           TextButton(
             onPressed: () => setState(() => _signUp = !_signUp),

@@ -16,7 +16,7 @@ class LocalRestaurantRepository implements RestaurantRepository {
   LocalRestaurantRepository(this._prefs, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
-  static const _storageKey = 'restaurants_v2';
+  static const _storageKey = 'restaurants_v1';
 
   final SharedPreferences _prefs;
   final DateTime Function() _clock;

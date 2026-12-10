@@ -53,6 +53,8 @@ void main() {
       state.seatAlerts.listen((r) => alerts.add(r.name));
       await state.saveMyRestaurant(shop());
       await pumpEventQueue();
+      await state.approveShop('mine');
+      await pumpEventQueue();
 
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
       await pumpEventQueue();
@@ -63,6 +65,18 @@ void main() {
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
       await pumpEventQueue();
       expect(alerts, ['My Momo']);
+    });
+
+    test('no alerts for shops that are not approved', () async {
+      final alerts = <String>[];
+      state.seatAlerts.listen((r) => alerts.add(r.name));
+      await state.saveMyRestaurant(shop());
+      await state.setFollowing('mine', follow: true);
+      await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.full));
+      await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
+      await pumpEventQueue();
+      expect(state.myRestaurant!.isApproved, isFalse);
+      expect(alerts, isEmpty);
     });
 
     test('Following filter shows only followed restaurants', () async {

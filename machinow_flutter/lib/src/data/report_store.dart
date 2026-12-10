@@ -12,13 +12,15 @@ class ReportStore {
   ReportStore(this._prefs);
 
   static const _key = 'reported_restaurants';
-  static const maxReports = 100;
+  static const maxReports = 1000;
 
   final SharedPreferences _prefs;
 
   Set<String> get reportedIds => {
     for (final entry in _prefs.getStringList(_key) ?? const <String>[]) entry.split(':').first,
   };
+
+  Future<void> clear() => _prefs.remove(_key);
 
   /// Returns false if this phone already reported the shop.
   Future<bool> report(String restaurantId, ReportReason reason) async {

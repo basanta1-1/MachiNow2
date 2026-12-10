@@ -175,6 +175,7 @@ class AppState extends ChangeNotifier {
       await _push.unfollow(id);
     }
     await _session.clearCustomerData();
+    await _reports.clear();
     _refreshAppearance();
     notifyListeners();
   }
@@ -266,6 +267,9 @@ class AppState extends ChangeNotifier {
 
   Set<String> get followedIds => _session.followedIds;
 
+  /// Saved shops customers can actually see (for the tab badge).
+  int get savedCount => savedRestaurants().length;
+
   Future<void> setFollowing(String restaurantId, {required bool follow}) async {
     await _session.setFollowed(restaurantId, follow: follow);
     await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
@@ -278,6 +282,7 @@ class AppState extends ChangeNotifier {
     final previous = {for (final r in before) r.id: r};
     final at = now;
     for (final r in after) {
+      if (!r.isApproved) continue;
       if (followed.contains(r.id) && becameSeatsFree(previous[r.id], r, at)) {
         _seatAlerts.add(r);
       }
@@ -295,13 +300,18 @@ class AppState extends ChangeNotifier {
   /// Editing setup (name, seats, hours) is not a status update, so it keeps
   /// the old update time: an outdated status stays marked as outdated.
   Future<void> saveMyRestaurant(Restaurant restaurant) async {
-    final isNew = restaurantById(restaurant.id) == null;
-    // New shops, and rejected ones saved again, wait for an admin check.
-    final needsReview = isNew || restaurant.review == ReviewStatus.rejected;
+    final before = restaurantById(restaurant.id);
+    final isNew = before == null;
+    // New shops, rejected ones saved again, and approved ones whose name,
+    // place or contact changed all wait for an admin check.
+    final needsReview =
+        isNew ||
+        restaurant.review == ReviewStatus.rejected ||
+        changesCheckedDetails(before, restaurant);
     final toSave = needsReview
         ? restaurant.copyWith(review: ReviewStatus.pending, isVerified: false)
         : restaurant;
-    await _repository.upsert(isNew ? toSave.touched(now) : toSave);
+    await _repository.upsert(isNew ? toSave.copyWith(createdAt: now).touched(now) : toSave);
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
@@ -334,7 +344,8 @@ class AppState extends ChangeNotifier {
   List<Restaurant> get pendingShops {
     final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    pending.sort((a, b) => (a.updatedAt ?? epoch).compareTo(b.updatedAt ?? epoch));
+    DateTime signedUp(Restaurant r) => r.createdAt ?? r.updatedAt ?? epoch;
+    pending.sort((a, b) => signedUp(a).compareTo(signedUp(b)));
     return pending;
   }
 

@@ -43,6 +43,9 @@ Future<void> openOwnerSide(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Switch to restaurant owner'));
   await tester.pumpAndSettle();
+  // Guests sign in before they can run a shop.
+  await tester.tap(find.text('Continue with Google'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> finish(WidgetTester tester, AppState state) async {

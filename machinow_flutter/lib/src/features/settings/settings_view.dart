@@ -30,8 +30,18 @@ class SettingsView extends StatelessWidget {
             if (state.accountProvider case final provider?)
               ListTile(
                 leading: const Icon(Icons.verified_user_rounded, color: Color(0xFF1E7A4F)),
-                title: Text(l10n.signedInPreview(provider), style: _titleStyle),
-                trailing: TextButton(onPressed: state.logOut, child: Text(l10n.logOut)),
+                title: Text(
+                  l10n.signedInPreview(provider == 'email' ? l10n.providerEmail : provider),
+                  style: _titleStyle,
+                ),
+                trailing: TextButton(
+                  onPressed: () {
+                    // Owners land on the welcome screen: close this page first.
+                    Navigator.of(context).popUntil((route) => route.isFirst);
+                    state.logOut();
+                  },
+                  child: Text(l10n.logOut),
+                ),
               )
             else
               ListTile(
@@ -208,6 +218,15 @@ class SettingsView extends StatelessWidget {
 
   Future<void> _switchRole(BuildContext context) async {
     final next = state.role == UserRole.owner ? UserRole.customer : UserRole.owner;
+    // Owners need an account: guests sign in first.
+    if (next == UserRole.owner && !state.isSignedIn) {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AuthScreen(state: state, role: UserRole.owner, startWithSignUp: true),
+        ),
+      );
+      return;
+    }
     // Settings may be a pushed page (owner side): go back to the new home.
     Navigator.of(context).popUntil((route) => route.isFirst);
     await state.setRole(next);
@@ -231,7 +250,8 @@ class SettingsView extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !context.mounted) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
     await state.deleteCustomerData();
     messenger.showSnackBar(SnackBar(content: Text(l10n.dataDeleted)));
   }

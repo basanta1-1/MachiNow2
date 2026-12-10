@@ -112,7 +112,7 @@ class _PendingShop extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(r.name, style: Theme.of(context).textTheme.titleLarge),
-                if (r.updatedAt case final at?)
+                if (r.createdAt ?? r.updatedAt case final at?)
                   Text(
                     l10n.adminSubmitted(formatAgo(l10n, at, state.now)),
                     style: TextStyle(color: palette.inkFaint, fontSize: 13),
@@ -124,7 +124,7 @@ class _PendingShop extends StatelessWidget {
                   [
                     for (final c in r.cuisines) cuisineName(context, c),
                     if (r.priceLevel > 0) priceLabel(r.priceLevel),
-                    if (r.seats > 0) '${r.seats} seats',
+                    if (r.seats > 0) l10n.adminSeats(r.seats),
                   ].join(' · '),
                 ),
                 detail(Icons.call_outlined, hasPhone ? r.phone : '—'),

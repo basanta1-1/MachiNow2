@@ -24,7 +24,8 @@ class RestaurantDetailScreen extends StatelessWidget {
       listenable: state,
       builder: (context, _) {
         final r = state.restaurantById(restaurantId);
-        if (r == null) {
+        // Shops waiting for review (or rejected) are never shown to customers.
+        if (r == null || !r.isApproved) {
           return Scaffold(
             appBar: AppBar(),
             body: Center(child: Text(context.l10n.noLongerListed)),

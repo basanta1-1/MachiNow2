@@ -109,6 +109,13 @@ the admin approval screen, and the Firebase rules draft.
   would be shown to customers and copied into shared messages. Names and
   areas containing links are now refused.
 - *Unknown review value counted as approved.* Now treated as pending.
+- *Bait and switch after approval.* Changing an approved shop's name, area,
+  pin, phone or Maps link now sends it back to pending review.
+- *Unapproved shops leaking to customers.* Alerts, the restaurant page and
+  the Saved badge now skip shops that are pending or rejected.
+- *Guest becoming an owner without an account.* Switching to owner now
+  requires signing in first.
+- *Delete my data* now also clears this phone's report history.
 
 **Preview-only, must change at launch** (cannot be fixed without a server)
 - The "MachiNow team" section (Review new shops) is hidden in normal builds;
