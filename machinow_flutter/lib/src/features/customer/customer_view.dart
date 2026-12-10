@@ -58,8 +58,7 @@ class _CustomerViewState extends State<CustomerView> {
     super.dispose();
   }
 
-  void _openDetail(Restaurant restaurant) =>
-      openRestaurant(context, state, restaurant.id);
+  void _openDetail(Restaurant restaurant) => openRestaurant(context, state, restaurant.id);
 
   @override
   Widget build(BuildContext context) {
@@ -80,12 +79,7 @@ class _CustomerViewState extends State<CustomerView> {
           sliver: SliverToBoxAdapter(child: _filterChips()),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            Insets.lg,
-            Insets.lg,
-            Insets.lg,
-            Insets.sm,
-          ),
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
           sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
         ),
         if (results.isEmpty)
@@ -105,8 +99,7 @@ class _CustomerViewState extends State<CustomerView> {
                   now: state.now,
                   photo: state.photoOf(r.id),
                   saved: state.isFollowing(r.id),
-                  onToggleSave: () =>
-                      RestaurantActions.toggleSave(context, state, r),
+                  onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => _openDetail(r),
                 );
               },
@@ -125,12 +118,7 @@ class _CustomerViewState extends State<CustomerView> {
         gradient: AppColors.sunset,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
       ),
-      padding: const EdgeInsets.fromLTRB(
-        Insets.lg,
-        Insets.lg,
-        Insets.lg,
-        Insets.xl,
-      ),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -150,10 +138,7 @@ class _CustomerViewState extends State<CustomerView> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: const BoxDecoration(
                   color: Color(0x2EFFFFFF),
                   borderRadius: BorderRadius.all(Corners.pill),
@@ -173,11 +158,7 @@ class _CustomerViewState extends State<CustomerView> {
           const SizedBox(height: Insets.lg),
           Text(
             l10n.heroHiAnon,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-            ),
+            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
           ),
           const SizedBox(height: 4),
           Text(
@@ -203,12 +184,8 @@ class _CustomerViewState extends State<CustomerView> {
                     : () => setState(() => _filter = const _SeatsFreeFilter()),
               ),
               _HeroChip(
-                icon: state.usingRealLocation
-                    ? Icons.my_location_rounded
-                    : Icons.place_rounded,
-                label: state.usingRealLocation
-                    ? l10n.distancesFromYou
-                    : l10n.distancesFromShibuya,
+                icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
+                label: state.usingRealLocation ? l10n.distancesFromYou : l10n.distancesFromShibuya,
                 onTap: state.usingRealLocation ? null : state.locateCustomer,
                 trailing: state.usingRealLocation ? null : l10n.useMyLocation,
               ),
@@ -220,10 +197,7 @@ class _CustomerViewState extends State<CustomerView> {
             onChanged: (value) => setState(() => _query = value),
             textInputAction: TextInputAction.search,
             decoration: InputDecoration(
-              prefixIcon: Icon(
-                Icons.search_rounded,
-                color: context.palette.inkMuted,
-              ),
+              prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
               hintText: l10n.searchHint,
               border: const OutlineInputBorder(
                 borderRadius: BorderRadius.all(Corners.pill),
@@ -268,15 +242,12 @@ class _CustomerViewState extends State<CustomerView> {
           avatar: avatar,
           selected: selected,
           showCheckmark: false,
-          onSelected: (_) => setState(
-            () => _filter = selected && value != null ? null : value,
-          ),
+          onSelected: (_) => setState(() => _filter = selected && value != null ? null : value),
         ),
       );
     }
 
-    Widget emoji(String e) =>
-        Text(e, style: const TextStyle(fontSize: 16, height: 1));
+    Widget emoji(String e) => Text(e, style: const TextStyle(fontSize: 16, height: 1));
 
     final filter = _filter;
     return SingleChildScrollView(
@@ -284,11 +255,7 @@ class _CustomerViewState extends State<CustomerView> {
       padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
       child: Row(
         children: [
-          chip(
-            label: context.l10n.filterAll,
-            selected: filter == null,
-            value: null,
-          ),
+          chip(label: context.l10n.filterAll, selected: filter == null, value: null),
           chip(
             label: context.l10n.filterSeatsFree,
             selected: filter is _SeatsFreeFilter,
@@ -307,11 +274,7 @@ class _CustomerViewState extends State<CustomerView> {
               label: context.l10n.navSaved,
               selected: filter is _FollowingFilter,
               value: const _FollowingFilter(),
-              avatar: const Icon(
-                Icons.favorite_rounded,
-                size: 16,
-                color: AppColors.hotPink,
-              ),
+              avatar: const Icon(Icons.favorite_rounded, size: 16, color: AppColors.hotPink),
             ),
           for (final cuisine in featuredCuisineFilters)
             chip(
@@ -332,17 +295,10 @@ class _CustomerViewState extends State<CustomerView> {
         Expanded(
           child: Text(
             context.l10n.resultsCount(count),
-            style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: 16,
-              color: palette.ink,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
           ),
         ),
-        _SortToggle(
-          value: _sort,
-          onChanged: (value) => setState(() => _sort = value),
-        ),
+        _SortToggle(value: _sort, onChanged: (value) => setState(() => _sort = value)),
       ],
     );
   }
@@ -386,11 +342,7 @@ class _SortToggle extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  icon,
-                  size: 15,
-                  color: selected ? palette.canvas : palette.inkMuted,
-                ),
+                Icon(icon, size: 15, color: selected ? palette.canvas : palette.inkMuted),
                 const SizedBox(width: 5),
                 Text(
                   label,
@@ -417,16 +369,8 @@ class _SortToggle extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          segment(
-            SortOrder.nearest,
-            Icons.near_me_rounded,
-            context.l10n.sortNearestShort,
-          ),
-          segment(
-            SortOrder.seatsFreeFirst,
-            Icons.bolt_rounded,
-            context.l10n.sortSeatsFreeShort,
-          ),
+          segment(SortOrder.nearest, Icons.near_me_rounded, context.l10n.sortNearestShort),
+          segment(SortOrder.seatsFreeFirst, Icons.bolt_rounded, context.l10n.sortSeatsFreeShort),
         ],
       ),
     );
@@ -435,12 +379,7 @@ class _SortToggle extends StatelessWidget {
 
 /// A see-through pill on the hero header.
 class _HeroChip extends StatelessWidget {
-  const _HeroChip({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.trailing,
-  });
+  const _HeroChip({required this.icon, required this.label, this.onTap, this.trailing});
 
   final IconData icon;
   final String label;
@@ -449,11 +388,7 @@ class _HeroChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
-      color: Colors.white,
-      fontWeight: FontWeight.w700,
-      fontSize: 13,
-    );
+    const style = TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13);
     return Material(
       color: const Color(0x2EFFFFFF),
       shape: const StadiumBorder(),
@@ -468,18 +403,11 @@ class _HeroChip extends StatelessWidget {
               Icon(icon, size: 16, color: Colors.white),
               const SizedBox(width: 6),
               Flexible(
-                child: Text(
-                  label,
-                  style: style,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                child: Text(label, style: style, overflow: TextOverflow.ellipsis),
               ),
               if (trailing case final action?) ...[
                 const Text('  ·  ', style: style),
-                Text(
-                  action,
-                  style: style.copyWith(decoration: TextDecoration.underline),
-                ),
+                Text(action, style: style.copyWith(decoration: TextDecoration.underline)),
               ],
             ],
           ),
@@ -496,10 +424,7 @@ class _EmptyResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Insets.xl,
-        vertical: Insets.xxl,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xxl),
       child: Column(
         children: [
           Icon(Icons.search_off_rounded, size: 40, color: palette.inkFaint),
@@ -526,12 +451,7 @@ class _Footer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Insets.lg,
-        Insets.xl,
-        Insets.lg,
-        Insets.xxl,
-      ),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xxl),
       child: Text(
         context.l10n.previewNote,
         textAlign: TextAlign.center,

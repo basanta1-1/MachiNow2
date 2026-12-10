@@ -17,8 +17,7 @@ class ReportStore {
   final SharedPreferences _prefs;
 
   Set<String> get reportedIds => {
-    for (final entry in _prefs.getStringList(_key) ?? const <String>[])
-      entry.split(':').first,
+    for (final entry in _prefs.getStringList(_key) ?? const <String>[]) entry.split(':').first,
   };
 
   Future<void> clear() => _prefs.remove(_key);
@@ -26,10 +25,7 @@ class ReportStore {
   /// Returns false if this phone already reported the shop.
   Future<bool> report(String restaurantId, ReportReason reason) async {
     if (reportedIds.contains(restaurantId)) return false;
-    final entries = [
-      ...?_prefs.getStringList(_key),
-      '$restaurantId:${reason.name}',
-    ];
+    final entries = [...?_prefs.getStringList(_key), '$restaurantId:${reason.name}'];
     final limited = entries.length > maxReports
         ? entries.sublist(entries.length - maxReports)
         : entries;

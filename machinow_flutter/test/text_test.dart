@@ -35,27 +35,14 @@ void main() {
 
   test('formatAgo', () {
     expect(formatAgo(en, now, now), 'just now');
-    expect(
-      formatAgo(en, now.subtract(const Duration(minutes: 5)), now),
-      '5m ago',
-    );
-    expect(
-      formatAgo(en, now.subtract(const Duration(hours: 3)), now),
-      '3h ago',
-    );
+    expect(formatAgo(en, now.subtract(const Duration(minutes: 5)), now), '5m ago');
+    expect(formatAgo(en, now.subtract(const Duration(hours: 3)), now), '3h ago');
     expect(formatAgo(en, null, now), 'never');
     expect(formatAgo(ja, now.subtract(const Duration(minutes: 5)), now), '5分前');
   });
 
   group('customer wording', () {
-    const base = Restaurant(
-      id: 'r',
-      name: 'n',
-      area: 'a',
-      latitude: 0,
-      longitude: 0,
-      seats: 10,
-    );
+    const base = Restaurant(id: 'r', name: 'n', area: 'a', latitude: 0, longitude: 0, seats: 10);
 
     test('no wait line when people can sit right away', () {
       expect(waitText(en, base), isNull);
@@ -74,14 +61,8 @@ void main() {
     test('counted seats sentence, with plurals', () {
       final r = base.copyWith(countsSeats: true, seatsTaken: 9);
       expect(seatsSentence(en, r), '1 seat open of 10');
-      expect(
-        seatsSentence(en, r.withSeatsTakenChangedBy(-1)),
-        '2 seats open of 10',
-      );
-      expect(
-        seatsSentence(en, r.withSeatsTakenChangedBy(1)),
-        'All 10 seats taken',
-      );
+      expect(seatsSentence(en, r.withSeatsTakenChangedBy(-1)), '2 seats open of 10');
+      expect(seatsSentence(en, r.withSeatsTakenChangedBy(1)), 'All 10 seats taken');
       expect(seatsSentence(ja, r), '10席中 1席空き');
     });
   });

@@ -20,22 +20,14 @@ class SavedView extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(
-            Insets.lg,
-            Insets.xl,
-            Insets.lg,
-            Insets.lg,
-          ),
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.lg),
           sliver: SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(context.l10n.savedTitle, style: textTheme.headlineSmall),
                 const SizedBox(height: 4),
-                Text(
-                  context.l10n.savedSubtitle,
-                  style: TextStyle(color: context.palette.inkMuted),
-                ),
+                Text(context.l10n.savedSubtitle, style: TextStyle(color: context.palette.inkMuted)),
               ],
             ),
           ),
@@ -47,12 +39,7 @@ class SavedView extends StatelessWidget {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              Insets.lg,
-              0,
-              Insets.lg,
-              Insets.xxl,
-            ),
+            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xxl),
             sliver: SliverList.separated(
               itemCount: saved.length,
               separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
@@ -65,8 +52,7 @@ class SavedView extends StatelessWidget {
                   now: state.now,
                   photo: state.photoOf(r.id),
                   saved: true,
-                  onToggleSave: () =>
-                      RestaurantActions.toggleSave(context, state, r),
+                  onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => openRestaurant(context, state, r.id),
                 );
               },
@@ -93,15 +79,8 @@ class _Empty extends StatelessWidget {
           Container(
             width: 88,
             height: 88,
-            decoration: BoxDecoration(
-              color: palette.brandSoft,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.favorite_rounded,
-              size: 44,
-              color: AppColors.hotPink,
-            ),
+            decoration: BoxDecoration(color: palette.brandSoft, shape: BoxShape.circle),
+            child: const Icon(Icons.favorite_rounded, size: 44, color: AppColors.hotPink),
           ),
           const SizedBox(height: Insets.lg),
           Text(

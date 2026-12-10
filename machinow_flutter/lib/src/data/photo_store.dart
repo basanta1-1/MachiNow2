@@ -18,16 +18,15 @@ class PhotoStore {
   final SharedPreferences _prefs;
   final Map<String, Uint8List?> _cache = {};
 
-  Uint8List? photoOf(String restaurantId) =>
-      _cache.putIfAbsent(restaurantId, () {
-        final encoded = _prefs.getString('$_prefix$restaurantId');
-        if (encoded == null) return null;
-        try {
-          return base64Decode(encoded);
-        } on FormatException {
-          return null;
-        }
-      });
+  Uint8List? photoOf(String restaurantId) => _cache.putIfAbsent(restaurantId, () {
+    final encoded = _prefs.getString('$_prefix$restaurantId');
+    if (encoded == null) return null;
+    try {
+      return base64Decode(encoded);
+    } on FormatException {
+      return null;
+    }
+  });
 
   /// Saves [bytes] as the restaurant's photo. Returns false when too big.
   Future<bool> setPhoto(String restaurantId, Uint8List bytes) async {

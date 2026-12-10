@@ -34,47 +34,26 @@ Restaurant make({
 void main() {
   group('status', () {
     test('quick mode follows the button staff tapped', () {
-      expect(
-        make(level: QuickLevel.seatsFree).statusAt(now),
-        LiveStatus.seatsFree,
-      );
-      expect(
-        make(level: QuickLevel.gettingBusy).statusAt(now),
-        LiveStatus.busy,
-      );
+      expect(make(level: QuickLevel.seatsFree).statusAt(now), LiveStatus.seatsFree);
+      expect(make(level: QuickLevel.gettingBusy).statusAt(now), LiveStatus.busy);
       expect(make(level: QuickLevel.full).statusAt(now), LiveStatus.full);
     });
 
     test('count mode uses seat thresholds and people waiting', () {
-      expect(
-        make(countsSeats: true, taken: 3).statusAt(now),
-        LiveStatus.seatsFree,
-      );
-      expect(
-        make(countsSeats: true, taken: 4).statusAt(now),
-        LiveStatus.normal,
-      );
+      expect(make(countsSeats: true, taken: 3).statusAt(now), LiveStatus.seatsFree);
+      expect(make(countsSeats: true, taken: 4).statusAt(now), LiveStatus.normal);
       expect(make(countsSeats: true, taken: 8).statusAt(now), LiveStatus.busy);
-      expect(
-        make(countsSeats: true, taken: 2, waiting: 1).statusAt(now),
-        LiveStatus.busy,
-      );
+      expect(make(countsSeats: true, taken: 2, waiting: 1).statusAt(now), LiveStatus.busy);
       expect(make(countsSeats: true, taken: 10).statusAt(now), LiveStatus.full);
     });
 
     test('closed and not-joined win over everything', () {
-      expect(
-        make(level: QuickLevel.full, isOpen: false).statusAt(now),
-        LiveStatus.closed,
-      );
+      expect(make(level: QuickLevel.full, isOpen: false).statusAt(now), LiveStatus.closed);
       expect(make(hasJoined: false).statusAt(now), LiveStatus.noLiveData);
     });
 
     test('an old update is shown as outdated instead of a stale "Full"', () {
-      final old = make(
-        level: QuickLevel.full,
-        updatedAt: now.subtract(const Duration(hours: 4)),
-      );
+      final old = make(level: QuickLevel.full, updatedAt: now.subtract(const Duration(hours: 4)));
       expect(old.statusAt(now), LiveStatus.outdated);
       final recent = make(
         level: QuickLevel.full,
@@ -84,23 +63,14 @@ void main() {
     });
 
     test('a restaurant that never posted is outdated', () {
-      const never = Restaurant(
-        id: 'x',
-        name: 'n',
-        area: 'a',
-        latitude: 0,
-        longitude: 0,
-      );
+      const never = Restaurant(id: 'x', name: 'n', area: 'a', latitude: 0, longitude: 0);
       expect(never.statusAt(now), LiveStatus.outdated);
     });
   });
 
   group('staff actions', () {
     test('going back to seats free clears the wait time', () {
-      final r = make(
-        level: QuickLevel.full,
-        waitMinutes: 30,
-      ).withLevel(QuickLevel.seatsFree);
+      final r = make(level: QuickLevel.full, waitMinutes: 30).withLevel(QuickLevel.seatsFree);
       expect(r.waitMinutes, 0);
     });
 
@@ -125,16 +95,8 @@ void main() {
     });
 
     test('closing clears the day', () {
-      final r = make(
-        countsSeats: true,
-        taken: 7,
-        waiting: 3,
-        waitMinutes: 20,
-      ).closed();
-      expect(
-        [r.isOpen, r.seatsTaken, r.peopleWaiting, r.waitMinutes],
-        [false, 0, 0, 0],
-      );
+      final r = make(countsSeats: true, taken: 7, waiting: 3, waitMinutes: 20).closed();
+      expect([r.isOpen, r.seatsTaken, r.peopleWaiting, r.waitMinutes], [false, 0, 0, 0]);
     });
   });
 
@@ -144,20 +106,14 @@ void main() {
         final before = make(level: level, taken: 0);
         final after = before.withCountMode(true);
         expect(after.countsSeats, isTrue);
-        if (level != QuickLevel.gettingBusy)
-          expect(after.canSitNow, before.canSitNow);
-        if (level == QuickLevel.full)
-          expect(after.statusAt(now), LiveStatus.full);
-        if (level == QuickLevel.gettingBusy)
-          expect(after.statusAt(now), LiveStatus.busy);
+        if (level != QuickLevel.gettingBusy) expect(after.canSitNow, before.canSitNow);
+        if (level == QuickLevel.full) expect(after.statusAt(now), LiveStatus.full);
+        if (level == QuickLevel.gettingBusy) expect(after.statusAt(now), LiveStatus.busy);
       });
     }
 
     test('getting busy never jumps to Full in a small restaurant', () {
-      final r = make(
-        seats: 4,
-        level: QuickLevel.gettingBusy,
-      ).withCountMode(true);
+      final r = make(seats: 4, level: QuickLevel.gettingBusy).withCountMode(true);
       expect(r.statusAt(now), isNot(LiveStatus.full));
     });
 

@@ -25,9 +25,8 @@ Future<AppState> pumpApp(
   return state;
 }
 
-Finder setupScrollable() => find
-    .descendant(of: find.byType(SetupScreen), matching: find.byType(Scrollable))
-    .first;
+Finder setupScrollable() =>
+    find.descendant(of: find.byType(SetupScreen), matching: find.byType(Scrollable)).first;
 
 /// Scrolls the setup form until [label] is fully on screen, then taps it.
 Future<void> tapInSetup(WidgetTester tester, String label) async {
@@ -55,9 +54,7 @@ Future<void> finish(WidgetTester tester, AppState state) async {
 }
 
 void main() {
-  testWidgets('customer can filter by dish and open a read-only detail', (
-    tester,
-  ) async {
+  testWidgets('customer can filter by dish and open a read-only detail', (tester) async {
     final state = await pumpApp(tester);
 
     expect(find.textContaining('Spice Garden'), findsOneWidget);
@@ -75,10 +72,7 @@ void main() {
     await tester.tap(find.text('Notify me'));
     await tester.pumpAndSettle();
     expect(find.text('Following'), findsOneWidget);
-    expect(
-      state.isFollowing(state.nearbyRestaurants(cuisine: 'Biryani').single.id),
-      isTrue,
-    );
+    expect(state.isFollowing(state.nearbyRestaurants(cuisine: 'Biryani').single.id), isTrue);
 
     // Customers get no buttons that change the status.
     expect(find.text('Full'), findsNothing);
@@ -87,28 +81,17 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('restaurant can set up, go live and update with one tap', (
-    tester,
-  ) async {
+  testWidgets('restaurant can set up, go live and update with one tap', (tester) async {
     final state = await pumpApp(tester);
 
     await openOwnerSide(tester);
     await tester.tap(find.text('Set up your restaurant'));
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Restaurant name'),
-      'Test Momo',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Restaurant name'), 'Test Momo');
     await tester.enterText(find.widgetWithText(TextFormField, 'Area'), 'Ebisu');
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Number of seats'),
-      '12',
-    );
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Shop phone number'),
-      '03-1234-5678',
-    );
+    await tester.enterText(find.widgetWithText(TextFormField, 'Number of seats'), '12');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Shop phone number'), '03-1234-5678');
     await tapInSetup(tester, 'Momo');
     await tapInSetup(tester, 'Pin at my current location');
     await tester.pumpAndSettle();
@@ -150,18 +133,13 @@ void main() {
 
     await tapInSetup(tester, 'Save and go live');
     await tester.pumpAndSettle();
-    expect(
-      find.text('Pin your restaurant so customers can find it'),
-      findsOneWidget,
-    );
+    expect(find.text('Pin your restaurant so customers can find it'), findsOneWidget);
     expect(state.myRestaurant, isNull);
 
     await finish(tester, state);
   });
 
-  testWidgets('settings switch the app to Japanese and dark mode', (
-    tester,
-  ) async {
+  testWidgets('settings switch the app to Japanese and dark mode', (tester) async {
     final state = await pumpApp(tester);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
@@ -171,10 +149,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Dark'));
     await tester.pumpAndSettle();
     expect(state.theme, 'dark');
-    expect(
-      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
-      Brightness.dark,
-    );
+    expect(Theme.of(tester.element(find.byType(NavigationBar))).brightness, Brightness.dark);
 
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, '日本語'));
     await tester.pumpAndSettle();
@@ -186,9 +161,7 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('hearting a card saves it and it shows in the Saved tab', (
-    tester,
-  ) async {
+  testWidgets('hearting a card saves it and it shows in the Saved tab', (tester) async {
     final state = await pumpApp(tester);
     await tester.tap(find.byTooltip('Save and get seat alerts').first);
     await tester.pumpAndSettle();
@@ -205,9 +178,7 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('share on a restaurant page sends status and a map link', (
-    tester,
-  ) async {
+  testWidgets('share on a restaurant page sends status and a map link', (tester) async {
     final share = FakeShare();
     final state = await pumpApp(tester, share: share);
     await tester.ensureVisible(find.textContaining('Spice Garden'));
@@ -223,9 +194,7 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('customers can report a shop once, and there is no shop tab', (
-    tester,
-  ) async {
+  testWidgets('customers can report a shop once, and there is no shop tab', (tester) async {
     final state = await pumpApp(tester);
     expect(find.text('My shop'), findsNothing);
 
@@ -247,9 +216,7 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('first launch asks once: hungry or restaurant, then remembers', (
-    tester,
-  ) async {
+  testWidgets('first launch asks once: hungry or restaurant, then remembers', (tester) async {
     final state = await pumpApp(tester, prefs: const {});
     expect(find.text("I'm hungry"), findsOneWidget);
     expect(find.text('I run a restaurant'), findsOneWidget);
@@ -277,9 +244,7 @@ void main() {
     await finish(tester, state);
   });
 
-  testWidgets('a new shop stays hidden until the team approves it', (
-    tester,
-  ) async {
+  testWidgets('a new shop stays hidden until the team approves it', (tester) async {
     final state = await pumpApp(tester);
     expect(find.textContaining('Everest Momo Bar'), findsNothing);
 
@@ -298,10 +263,7 @@ void main() {
 
     await tester.tap(find.text('Approve'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('No shops waiting. New sign-ups show up here.'),
-      findsOneWidget,
-    );
+    expect(find.text('No shops waiting. New sign-ups show up here.'), findsOneWidget);
     final shop = state.restaurantById('sample-9')!;
     expect([shop.isApproved, shop.isVerified], [true, true]);
     expect(state.nearbyRestaurants().map((r) => r.id), contains('sample-9'));

@@ -45,10 +45,7 @@ class RestaurantCard extends StatelessWidget {
         borderRadius: const BorderRadius.all(Corners.lg),
         side: BorderSide(
           color: highlight
-              ? StatusStyle.of(
-                  context,
-                  status,
-                ).foreground.withValues(alpha: 0.45)
+              ? StatusStyle.of(context, status).foreground.withValues(alpha: 0.45)
               : palette.line,
           width: highlight ? 1.5 : 1,
         ),
@@ -56,9 +53,7 @@ class RestaurantCard extends StatelessWidget {
       // No clip layer: the cover rounds its own top corners instead.
       child: InkWell(
         onTap: onTap,
-        customBorder: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Corners.lg),
-        ),
+        customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.lg)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -71,15 +66,9 @@ class RestaurantCard extends StatelessWidget {
                     cuisines: r.cuisines,
                     photo: photo,
                     decorations: false,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(23),
-                    ),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(23)),
                   ),
-                  Positioned(
-                    left: Insets.md,
-                    top: Insets.md,
-                    child: _StatusOnCover(status),
-                  ),
+                  Positioned(left: Insets.md, top: Insets.md, child: _StatusOnCover(status)),
                   Positioned(
                     right: Insets.sm,
                     top: Insets.sm,
@@ -94,20 +83,14 @@ class RestaurantCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Insets.lg,
-                Insets.md,
-                Insets.lg,
-                Insets.lg,
-              ),
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   RestaurantName(
                     r.name,
                     isVerified: r.isVerified,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontSize: 20),
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
                   ),
                   const SizedBox(height: 2),
                   Text(
@@ -115,16 +98,11 @@ class RestaurantCard extends StatelessWidget {
                       r.area,
                       if (r.priceLevel > 0) priceLabel(r.priceLevel),
                       if (r.hasJoined)
-                        context.l10n.updatedAgo(
-                          formatAgo(context.l10n, r.updatedAt, now),
-                        ),
+                        context.l10n.updatedAgo(formatAgo(context.l10n, r.updatedAt, now)),
                     ].join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: palette.inkMuted,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(color: palette.inkMuted, fontWeight: FontWeight.w500),
                   ),
                   const SizedBox(height: Insets.md),
                   Row(
@@ -134,13 +112,11 @@ class RestaurantCard extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
-                            for (final c in r.cuisines.take(3))
-                              Tag(cuisineName(context, c)),
+                            for (final c in r.cuisines.take(3)) Tag(cuisineName(context, c)),
                           ],
                         ),
                       ),
-                      if (_trailing(context, r, status)
-                          case final trailing?) ...[
+                      if (_trailing(context, r, status) case final trailing?) ...[
                         const SizedBox(width: Insets.sm),
                         trailing,
                       ],
@@ -157,17 +133,13 @@ class RestaurantCard extends StatelessWidget {
 
   Widget? _trailing(BuildContext context, Restaurant r, LiveStatus status) {
     final isLive = switch (status) {
-      LiveStatus.seatsFree ||
-      LiveStatus.normal ||
-      LiveStatus.busy ||
-      LiveStatus.full => true,
+      LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full => true,
       _ => false,
     };
     if (!isLive) return null;
     final wait = waitText(context.l10n, r);
     if (wait != null) return Tag(wait, icon: Icons.schedule_rounded);
-    if (r.countsSeats)
-      return Tag(seatsBadge(context.l10n, r), icon: Icons.event_seat_outlined);
+    if (r.countsSeats) return Tag(seatsBadge(context.l10n, r), icon: Icons.event_seat_outlined);
     return null;
   }
 }
@@ -209,15 +181,8 @@ class _DistanceBadge extends StatelessWidget {
           const Icon(Icons.near_me_rounded, size: 14, color: Colors.white),
           const SizedBox(width: 4),
           Text(
-            context.l10n.distanceWalk(
-              formatDistance(meters),
-              walkMinutes(meters),
-            ),
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+            context.l10n.distanceWalk(formatDistance(meters), walkMinutes(meters)),
+            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ],
       ),

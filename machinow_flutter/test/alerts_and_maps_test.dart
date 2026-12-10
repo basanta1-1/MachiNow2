@@ -20,10 +20,7 @@ void main() {
     );
 
     test('fires when a restaurant turns to Seats free', () {
-      expect(
-        becameSeatsFree(full, full.withLevel(QuickLevel.seatsFree), testNow),
-        isTrue,
-      );
+      expect(becameSeatsFree(full, full.withLevel(QuickLevel.seatsFree), testNow), isTrue);
     });
 
     test('does not fire again while it stays free', () {
@@ -32,10 +29,7 @@ void main() {
     });
 
     test('does not fire for a brand new restaurant', () {
-      expect(
-        becameSeatsFree(null, full.withLevel(QuickLevel.seatsFree), testNow),
-        isFalse,
-      );
+      expect(becameSeatsFree(null, full.withLevel(QuickLevel.seatsFree), testNow), isFalse);
     });
   });
 
@@ -87,9 +81,7 @@ void main() {
 
     test('Following filter shows only followed restaurants', () async {
       await state.setFollowing('sample-2', follow: true);
-      expect(state.nearbyRestaurants(followedOnly: true).map((r) => r.id), [
-        'sample-2',
-      ]);
+      expect(state.nearbyRestaurants(followedOnly: true).map((r) => r.id), ['sample-2']);
       await state.setFollowing('sample-2', follow: false);
       expect(state.nearbyRestaurants(followedOnly: true), isEmpty);
     });
@@ -105,14 +97,8 @@ void main() {
     });
 
     test('Apple Maps on iPhone, Google Maps on Android', () {
-      expect(
-        MapsLinks.directions(1, 2, platform: TargetPlatform.iOS).host,
-        'maps.apple.com',
-      );
-      expect(
-        MapsLinks.directions(1, 2, platform: TargetPlatform.android).host,
-        'www.google.com',
-      );
+      expect(MapsLinks.directions(1, 2, platform: TargetPlatform.iOS).host, 'maps.apple.com');
+      expect(MapsLinks.directions(1, 2, platform: TargetPlatform.android).host, 'www.google.com');
     });
   });
 }

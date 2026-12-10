@@ -28,14 +28,9 @@ void main() {
   });
 
   test('filters by cuisine and by seats free', () {
-    expect(state.nearbyRestaurants(cuisine: 'Biryani').map((r) => r.name), [
-      'Biryani Palace',
-    ]);
+    expect(state.nearbyRestaurants(cuisine: 'Biryani').map((r) => r.name), ['Biryani Palace']);
     final free = state.nearbyRestaurants(seatsFreeOnly: true);
-    expect(
-      free.every((r) => r.statusAt(testNow) == LiveStatus.seatsFree),
-      isTrue,
-    );
+    expect(free.every((r) => r.statusAt(testNow) == LiveStatus.seatsFree), isTrue);
   });
 
   test('saving a restaurant makes it this phone\'s restaurant', () async {

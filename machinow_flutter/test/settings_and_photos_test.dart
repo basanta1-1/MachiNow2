@@ -17,18 +17,15 @@ void main() {
     expect(pubspec, contains('\nversion: $appVersion+'));
   });
 
-  test(
-    'theme and language are remembered and can go back to the phone default',
-    () async {
-      final state = await makeState();
-      await state.setTheme('dark');
-      await state.setLanguage('ja');
-      expect(state.appearance.value, (languageCode: 'ja', theme: 'dark'));
-      await state.setTheme(null);
-      expect(state.theme, isNull);
-      state.dispose();
-    },
-  );
+  test('theme and language are remembered and can go back to the phone default', () async {
+    final state = await makeState();
+    await state.setTheme('dark');
+    await state.setLanguage('ja');
+    expect(state.appearance.value, (languageCode: 'ja', theme: 'dark'));
+    await state.setTheme(null);
+    expect(state.theme, isNull);
+    state.dispose();
+  });
 
   test('turning off seat alerts stops them', () async {
     final state = await makeState();
@@ -47,37 +44,31 @@ void main() {
     state.dispose();
   });
 
-  test(
-    'delete my data clears saved places and settings but keeps the shop',
-    () async {
-      final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
-      await state.setFollowing('r1', follow: true);
-      await state.setTheme('dark');
-      await state.deleteCustomerData();
-      expect(state.followedIds, isEmpty);
-      expect(state.theme, isNull);
-      expect(state.seatAlertsOn, isTrue);
-      state.dispose();
-    },
-  );
+  test('delete my data clears saved places and settings but keeps the shop', () async {
+    final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
+    await state.setFollowing('r1', follow: true);
+    await state.setTheme('dark');
+    await state.deleteCustomerData();
+    expect(state.followedIds, isEmpty);
+    expect(state.theme, isNull);
+    expect(state.seatAlertsOn, isTrue);
+    state.dispose();
+  });
 
-  test(
-    'owner photo is stored, too-big photos are refused, and it can be removed',
-    () async {
-      final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
-      final photo = Uint8List.fromList(List.filled(1000, 7));
-      expect(await state.setMyPhoto(photo), PhotoResult.saved);
-      expect(state.photoOf('shop1'), photo);
+  test('owner photo is stored, too-big photos are refused, and it can be removed', () async {
+    final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
+    final photo = Uint8List.fromList(List.filled(1000, 7));
+    expect(await state.setMyPhoto(photo), PhotoResult.saved);
+    expect(state.photoOf('shop1'), photo);
 
-      final huge = Uint8List(PhotoStore.maxBytes + 1);
-      expect(await state.setMyPhoto(huge), PhotoResult.tooBig);
-      expect(state.photoOf('shop1'), photo);
+    final huge = Uint8List(PhotoStore.maxBytes + 1);
+    expect(await state.setMyPhoto(huge), PhotoResult.tooBig);
+    expect(state.photoOf('shop1'), photo);
 
-      await state.removeMyPhoto();
-      expect(state.photoOf('shop1'), isNull);
-      state.dispose();
-    },
-  );
+    await state.removeMyPhoto();
+    expect(state.photoOf('shop1'), isNull);
+    state.dispose();
+  });
 
   test('photo without a restaurant on this phone fails safely', () async {
     final state = await makeState();
@@ -108,10 +99,7 @@ void main() {
     expect(isValidPhone('12345'), isFalse);
     expect(isValidPhone('call me maybe'), isFalse);
     expect(isGoogleMapsLink('https://maps.app.goo.gl/AbCd123'), isTrue);
-    expect(
-      isGoogleMapsLink('https://www.google.com/maps/place/Spice+Garden'),
-      isTrue,
-    );
+    expect(isGoogleMapsLink('https://www.google.com/maps/place/Spice+Garden'), isTrue);
     expect(isGoogleMapsLink('https://goo.gl/maps/xyz'), isTrue);
     expect(isGoogleMapsLink('http://maps.app.goo.gl/AbCd123'), isFalse);
     expect(isGoogleMapsLink('https://evil.example/maps'), isFalse);
@@ -119,43 +107,35 @@ void main() {
     expect(isGoogleMapsLink('javascript:alert(1)'), isFalse);
   });
 
-  test(
-    'new shops start pending, hidden from customers, until approved',
-    () async {
-      final state = await makeState();
-      const shop = Restaurant(
-        id: 'mine',
-        name: 'New Curry',
-        area: 'Ebisu',
-        latitude: 35.65,
-        longitude: 139.71,
-        phone: '03-1111-2222',
-      );
-      await state.saveMyRestaurant(shop);
-      await Future<void>.delayed(Duration.zero);
-      expect(state.myRestaurant!.review, ReviewStatus.pending);
-      expect(state.nearbyRestaurants(query: 'New Curry'), isEmpty);
-      expect(state.pendingShops.map((r) => r.id), contains('mine'));
+  test('new shops start pending, hidden from customers, until approved', () async {
+    final state = await makeState();
+    const shop = Restaurant(
+      id: 'mine',
+      name: 'New Curry',
+      area: 'Ebisu',
+      latitude: 35.65,
+      longitude: 139.71,
+      phone: '03-1111-2222',
+    );
+    await state.saveMyRestaurant(shop);
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.pending);
+    expect(state.nearbyRestaurants(query: 'New Curry'), isEmpty);
+    expect(state.pendingShops.map((r) => r.id), contains('mine'));
 
-      await state.rejectShop('mine');
-      await Future<void>.delayed(Duration.zero);
-      expect(state.myRestaurant!.review, ReviewStatus.rejected);
-      // Saving again after a rejection sends it back for review.
-      await state.saveMyRestaurant(
-        state.myRestaurant!.copyWith(phone: '03-3333-4444'),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect(state.myRestaurant!.review, ReviewStatus.pending);
+    await state.rejectShop('mine');
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.rejected);
+    // Saving again after a rejection sends it back for review.
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(phone: '03-3333-4444'));
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.pending);
 
-      await state.approveShop('mine');
-      await Future<void>.delayed(Duration.zero);
-      expect(
-        state.nearbyRestaurants(query: 'New Curry').single.isVerified,
-        isTrue,
-      );
-      state.dispose();
-    },
-  );
+    await state.approveShop('mine');
+    await Future<void>.delayed(Duration.zero);
+    expect(state.nearbyRestaurants(query: 'New Curry').single.isVerified, isTrue);
+    state.dispose();
+  });
 
   test('review status survives saving and old data stays visible', () {
     const r = Restaurant(
@@ -174,10 +154,7 @@ void main() {
       [ReviewStatus.pending, '03-1111-2222', 'https://maps.app.goo.gl/a'],
     );
     expect(Restaurant.fromJson({'id': 'old'}).review, ReviewStatus.approved);
-    expect(
-      Restaurant.fromJson({'id': 'odd', 'review': 'hacked'}).review,
-      ReviewStatus.pending,
-    );
+    expect(Restaurant.fromJson({'id': 'odd', 'review': 'hacked'}).review, ReviewStatus.pending);
   });
 
   test('shop names cannot carry links', () {
@@ -206,15 +183,9 @@ void main() {
 
     await state.saveMyRestaurant(state.myRestaurant!.copyWith(seats: 30));
     await Future<void>.delayed(Duration.zero);
-    expect(
-      state.myRestaurant!.isApproved,
-      isTrue,
-      reason: 'seats are not checked',
-    );
+    expect(state.myRestaurant!.isApproved, isTrue, reason: 'seats are not checked');
 
-    await state.saveMyRestaurant(
-      state.myRestaurant!.copyWith(name: 'Totally Different'),
-    );
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(name: 'Totally Different'));
     await Future<void>.delayed(Duration.zero);
     expect(state.myRestaurant!.review, ReviewStatus.pending);
     expect(state.myRestaurant!.isVerified, isFalse);

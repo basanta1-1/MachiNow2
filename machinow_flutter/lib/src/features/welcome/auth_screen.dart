@@ -39,41 +39,28 @@ class _AuthScreenState extends State<AuthScreen> {
     final l10n = context.l10n;
     final palette = context.palette;
 
-    Widget provider(
-      String name,
-      IconData icon,
-      String label, {
-      Color? color,
-      Color? text,
-    }) => Padding(
-      padding: const EdgeInsets.only(bottom: Insets.sm),
-      child: OutlinedButton.icon(
-        onPressed: () => _continue(name),
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 52),
-          backgroundColor: color,
-          foregroundColor: text,
-          side: color == null ? null : BorderSide(color: color),
-        ),
-        icon: Icon(icon),
-        label: Text(label),
-      ),
-    );
+    Widget provider(String name, IconData icon, String label, {Color? color, Color? text}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: Insets.sm),
+          child: OutlinedButton.icon(
+            onPressed: () => _continue(name),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 52),
+              backgroundColor: color,
+              foregroundColor: text,
+              side: color == null ? null : BorderSide(color: color),
+            ),
+            icon: Icon(icon),
+            label: Text(label),
+          ),
+        );
 
     return Scaffold(
       appBar: AppBar(),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          Insets.xl,
-          Insets.sm,
-          Insets.xl,
-          Insets.xxl,
-        ),
+        padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.sm, Insets.xl, Insets.xxl),
         children: [
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: BrandMark(size: 52),
-          ),
+          const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 52)),
           const SizedBox(height: Insets.lg),
           Text(
             _signUp ? l10n.signUpTitle : l10n.logInTitle,
@@ -81,17 +68,11 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           const SizedBox(height: Insets.xs),
           Text(
-            widget.role == UserRole.owner
-                ? l10n.ownerAccountWhy
-                : l10n.customerAccountWhy,
+            widget.role == UserRole.owner ? l10n.ownerAccountWhy : l10n.customerAccountWhy,
             style: TextStyle(color: palette.inkMuted, height: 1.4),
           ),
           const SizedBox(height: Insets.xl),
-          provider(
-            'Google',
-            Icons.g_mobiledata_rounded,
-            l10n.continueWithGoogle,
-          ),
+          provider('Google', Icons.g_mobiledata_rounded, l10n.continueWithGoogle),
           provider(
             'Apple',
             Icons.apple_rounded,
@@ -122,20 +103,12 @@ class _AuthScreenState extends State<AuthScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 18,
-                  color: palette.inkMuted,
-                ),
+                Icon(Icons.info_outline_rounded, size: 18, color: palette.inkMuted),
                 const SizedBox(width: Insets.sm),
                 Expanded(
                   child: Text(
                     l10n.authPreviewNote,
-                    style: TextStyle(
-                      color: palette.inkMuted,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
+                    style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.35),
                   ),
                 ),
               ],

@@ -23,11 +23,7 @@ class BrandMark extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.28),
         gradient: AppColors.sunset,
       ),
-      child: Icon(
-        Icons.ramen_dining_rounded,
-        color: Colors.white,
-        size: size * 0.58,
-      ),
+      child: Icon(Icons.ramen_dining_rounded, color: Colors.white, size: size * 0.58),
     );
   }
 }
@@ -48,10 +44,7 @@ class StatusPill extends StatelessWidget {
       label: context.l10n.statusLabel(label),
       excludeSemantics: true,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: large ? 14 : 10,
-          vertical: large ? 8 : 5,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: large ? 14 : 10, vertical: large ? 8 : 5),
         decoration: BoxDecoration(
           color: style.background,
           borderRadius: const BorderRadius.all(Corners.pill),
@@ -62,10 +55,7 @@ class StatusPill extends StatelessWidget {
             Container(
               width: dot,
               height: dot,
-              decoration: BoxDecoration(
-                color: style.foreground,
-                shape: BoxShape.circle,
-              ),
+              decoration: BoxDecoration(color: style.foreground, shape: BoxShape.circle),
             ),
             SizedBox(width: large ? 8 : 6),
             Flexible(
@@ -107,19 +97,12 @@ class Tag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: fg),
-            const SizedBox(width: 4),
-          ],
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
           Flexible(
             child: Text(
               text,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: fg,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
         ],
@@ -131,11 +114,7 @@ class Tag extends StatelessWidget {
 /// White rounded panel with a hairline border. A [Material], so list tiles
 /// and ink splashes inside it draw correctly.
 class Panel extends StatelessWidget {
-  const Panel({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(Insets.lg),
-  });
+  const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(Insets.lg)});
 
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -179,12 +158,7 @@ class SectionLabel extends StatelessWidget {
 
 /// Restaurant name, with a check badge when MachiNow verified it.
 class RestaurantName extends StatelessWidget {
-  const RestaurantName(
-    this.name, {
-    super.key,
-    required this.isVerified,
-    this.style,
-  });
+  const RestaurantName(this.name, {super.key, required this.isVerified, this.style});
 
   final String name;
   final bool isVerified;
@@ -251,17 +225,12 @@ class RestaurantCover extends StatelessWidget {
         builder: (context, constraints) {
           // Decode at the size shown, not the photo's full size.
           final ratio = MediaQuery.devicePixelRatioOf(context);
-          final width = constraints.maxWidth.isFinite
-              ? constraints.maxWidth
-              : 600.0;
+          final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 600.0;
           return DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: borderRadius,
               image: DecorationImage(
-                image: ResizeImage(
-                  MemoryImage(bytes),
-                  width: (width * ratio).round(),
-                ),
+                image: ResizeImage(MemoryImage(bytes), width: (width * ratio).round()),
                 fit: BoxFit.cover,
               ),
             ),
@@ -288,16 +257,8 @@ class RestaurantCover extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           art,
-          Positioned(
-            right: -30,
-            top: -40,
-            child: _Blob(size: emojiSize * 2.6, alpha: 0.16),
-          ),
-          Positioned(
-            left: -20,
-            bottom: -50,
-            child: _Blob(size: emojiSize * 2, alpha: 0.10),
-          ),
+          Positioned(right: -30, top: -40, child: _Blob(size: emojiSize * 2.6, alpha: 0.16)),
+          Positioned(left: -20, bottom: -50, child: _Blob(size: emojiSize * 2, alpha: 0.10)),
         ],
       ),
     );
@@ -325,12 +286,7 @@ class _Blob extends StatelessWidget {
 
 /// Heart that saves a restaurant (and turns on its seats-free alerts).
 class SaveButton extends StatelessWidget {
-  const SaveButton({
-    super.key,
-    required this.saved,
-    required this.onPressed,
-    this.size = 40,
-  });
+  const SaveButton({super.key, required this.saved, required this.onPressed, this.size = 40});
 
   final bool saved;
   final VoidCallback onPressed;
@@ -346,9 +302,7 @@ class SaveButton extends StatelessWidget {
         shape: const CircleBorder(),
         elevation: 0,
         child: IconButton(
-          tooltip: saved
-              ? context.l10n.unsaveTooltip
-              : context.l10n.saveTooltip,
+          tooltip: saved ? context.l10n.unsaveTooltip : context.l10n.saveTooltip,
           constraints: BoxConstraints.tight(Size.square(size)),
           padding: EdgeInsets.zero,
           onPressed: onPressed,

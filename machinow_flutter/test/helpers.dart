@@ -16,8 +16,7 @@ class FakeLocation extends LocationService {
   final LocationResult result;
 
   @override
-  Future<LocationResult> currentPosition({required bool precise}) async =>
-      result;
+  Future<LocationResult> currentPosition({required bool precise}) async => result;
 
   @override
   Future<void> openSettings() async {}

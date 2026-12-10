@@ -10,11 +10,7 @@ import '../text/texts.dart';
 /// Actions used from more than one screen, with their snackbars.
 abstract final class RestaurantActions {
   /// Saves or un-saves a restaurant. Saving also turns on its seat alerts.
-  static Future<void> toggleSave(
-    BuildContext context,
-    AppState state,
-    Restaurant r,
-  ) async {
+  static Future<void> toggleSave(BuildContext context, AppState state, Restaurant r) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final wasSaved = state.isFollowing(r.id);
@@ -22,11 +18,7 @@ abstract final class RestaurantActions {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
-          content: Text(
-            wasSaved ? l10n.stoppedFollowing(r.name) : l10n.willNotify(r.name),
-          ),
-        ),
+        SnackBar(content: Text(wasSaved ? l10n.stoppedFollowing(r.name) : l10n.willNotify(r.name))),
       );
   }
 
@@ -35,30 +27,14 @@ abstract final class RestaurantActions {
   static String shareText(AppLocalizations l10n, Restaurant r, DateTime now) {
     final link = MapsLinks.googleDirections(r.latitude, r.longitude).toString();
     // Generated parameters are in alphabetical order: area, link, name, status.
-    return l10n.shareRestaurantText(
-      r.area,
-      link,
-      r.name,
-      statusLabel(l10n, r.statusAt(now)),
-    );
+    return l10n.shareRestaurantText(r.area, link, r.name, statusLabel(l10n, r.statusAt(now)));
   }
 
-  static Future<void> shareRestaurant(
-    BuildContext context,
-    AppState state,
-    Restaurant r,
-  ) => shareTextAndConfirm(
-    context,
-    state,
-    shareText(context.l10n, r, state.now),
-  );
+  static Future<void> shareRestaurant(BuildContext context, AppState state, Restaurant r) =>
+      shareTextAndConfirm(context, state, shareText(context.l10n, r, state.now));
 
   /// Shares [text]; on the web, where it is copied instead, says so.
-  static Future<void> shareTextAndConfirm(
-    BuildContext context,
-    AppState state,
-    String text,
-  ) async {
+  static Future<void> shareTextAndConfirm(BuildContext context, AppState state, String text) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final outcome = await state.share(text);
@@ -70,11 +46,7 @@ abstract final class RestaurantActions {
   }
 
   /// Asks why, then files a report. One report per shop per phone.
-  static Future<void> report(
-    BuildContext context,
-    AppState state,
-    Restaurant r,
-  ) async {
+  static Future<void> report(BuildContext context, AppState state, Restaurant r) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     if (state.hasReported(r.id)) {
@@ -90,9 +62,7 @@ abstract final class RestaurantActions {
     final filed = await state.reportRestaurant(r.id, reason);
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(filed ? l10n.reportThanks : l10n.reportAlready)),
-      );
+      ..showSnackBar(SnackBar(content: Text(filed ? l10n.reportThanks : l10n.reportAlready)));
   }
 }
 
@@ -124,10 +94,7 @@ class _ReportSheetState extends State<_ReportSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              l10n.reportTitle,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text(l10n.reportTitle, style: Theme.of(context).textTheme.titleLarge),
             Text(widget.restaurantName),
             const SizedBox(height: 8),
             RadioGroup<ReportReason>(
@@ -146,9 +113,7 @@ class _ReportSheetState extends State<_ReportSheet> {
             ),
             const SizedBox(height: 8),
             FilledButton(
-              onPressed: _reason == null
-                  ? null
-                  : () => Navigator.pop(context, _reason),
+              onPressed: _reason == null ? null : () => Navigator.pop(context, _reason),
               child: Text(l10n.reportSend),
             ),
           ],
