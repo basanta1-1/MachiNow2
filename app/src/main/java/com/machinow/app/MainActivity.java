@@ -21,7 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Customer home: nearby restaurants, nearest first, with a search box (like a food delivery app). */
+// customer home: nearby restaurants, nearest first, with a search box (like a food delivery app)
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQUEST_LOCATION = 1;
@@ -87,8 +87,7 @@ public class MainActivity extends AppCompatActivity {
         textFrom.setText(usingRealLocation ? R.string.from_my_location : R.string.from_default);
     }
 
-    // ---- Location: Android's own free LocationManager, no Google Maps account needed ----
-
+    // location: Android's own free LocationManager, no Google Maps account needed
     private void askForLocation() {
         if (LocationHelper.hasPermission(this)) {
             loadLastLocation();

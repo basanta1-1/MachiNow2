@@ -13,11 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
-/**
- * Restaurant side, step 1: set up the restaurant once.
- * Name, cuisine, area, number of seats, and which hours are usually busy.
- * The restaurant is pinned where this phone is (set it up inside the restaurant).
- */
+// restaurant side, step 1: set up the restaurant once
 public class SetupActivity extends AppCompatActivity {
 
     private static final int FIRST_HOUR = 10;

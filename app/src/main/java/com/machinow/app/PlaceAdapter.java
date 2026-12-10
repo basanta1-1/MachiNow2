@@ -13,7 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** One card per restaurant in the customer list. */
+// one card per restaurant in the customer list
 public class PlaceAdapter extends RecyclerView.Adapter<PlaceAdapter.Holder> {
 
     public interface OnPlaceClick {

@@ -9,10 +9,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
-/**
- * What a customer sees after tapping a restaurant. Read-only: only the restaurant's
- * own staff can change how busy it is.
- */
+// what a customer sees after tapping a restaurant
 public class PlaceDetailActivity extends AppCompatActivity {
 
     public static final String EXTRA_PLACE_ID = "place_id";
@@ -68,7 +65,7 @@ public class PlaceDetailActivity extends AppCompatActivity {
         handler.removeCallbacks(ticker);
     }
 
-    /** Reloads the restaurant (staff may have changed it) and fills the screen. */
+    // reloads the restaurant (staff may have changed it) and fills the screen
     private void show() {
         Place p = store.get(placeId);
         if (p == null) return;

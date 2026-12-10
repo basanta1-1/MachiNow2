@@ -8,7 +8,7 @@ import android.location.LocationManager;
 
 import androidx.core.content.ContextCompat;
 
-/** Gets the phone's last known position with Android's own free LocationManager. */
+// gets the phone's last known position with Android's own free LocationManager
 public final class LocationHelper {
 
     // Fallback "you are here": Shibuya Station.
@@ -22,7 +22,7 @@ public final class LocationHelper {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    /** Newest known position, or null if there is none or no permission. */
+    // newest known position, or null if there is none or no permission
     public static Location lastKnown(Context c) {
         if (!hasPermission(c)) return null;
         LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);
