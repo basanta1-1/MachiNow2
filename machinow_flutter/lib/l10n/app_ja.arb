@@ -114,8 +114,6 @@
   "statusOutdated": "最近の更新なし",
   "statusNoLiveData": "情報なし",
   "statusLabel": "状況：{status}",
-  "verifiedTooltip": "MachiNow 確認済み",
-  "verified": "確認済み",
   "badgeSeatsTakenOf": "{taken}/{seats}席 使用中",
   "badgeSeatsAvailable": "空席あり",
   "badgeGettingBusy": "混雑中",

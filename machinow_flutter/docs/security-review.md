@@ -72,7 +72,7 @@ they see it. Before launch, a fake shop must never reach other customers:
    shops are invisible to everyone but their owner.
 3. **Manual approval.** An admin screen lists pending shops. Each is checked
    once: call the shop's public phone number, or match its Google Maps listing
-   (name, address, phone). Approved shops get the blue Verified badge.
+   (name, address, phone). Only approved shops are shown to customers, so the app shows no separate badge.
 4. **One shop per account** at first (more on request), and the pin must be
    within ~100 m of the Google Maps listing.
 5. **Reports.** Customers tap ⋯ → *Report this shop* (built in v0.8). Reports go

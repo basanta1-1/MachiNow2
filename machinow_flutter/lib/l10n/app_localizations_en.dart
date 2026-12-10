@@ -410,12 +410,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get verifiedTooltip => 'Verified by MachiNow';
-
-  @override
-  String get verified => 'Verified';
-
-  @override
   String badgeSeatsTakenOf(int seats, int taken) {
     return '$taken/$seats seats taken';
   }

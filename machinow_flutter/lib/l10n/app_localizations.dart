@@ -779,18 +779,6 @@ abstract class AppLocalizations {
   /// **'Status: {status}'**
   String statusLabel(String status);
 
-  /// No description provided for @verifiedTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified by MachiNow'**
-  String get verifiedTooltip;
-
-  /// No description provided for @verified.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get verified;
-
   /// No description provided for @badgeSeatsTakenOf.
   ///
   /// In en, this message translates to:

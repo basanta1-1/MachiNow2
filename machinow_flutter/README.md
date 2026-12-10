@@ -90,7 +90,7 @@ See also [docs/security-review.md](docs/security-review.md) (draft Firestore rul
 2. **Phone notifications**: implement `PushNotifications` with Firebase Cloud
    Messaging (topic per restaurant) plus a Cloud Function that sends when a
    status turns to Seats free. Today the alert shows inside the app only.
-3. **Shop verification**: approve restaurants by hand at first, show a Verified badge.
+3. **Shop verification**: approve restaurants by hand at first; only approved shops are shown, so no extra badge is needed.
 4. **Japanese** text (Flutter `gen-l10n`), privacy policy, store listings.
 5. **Release signing**: Android upload key (Play Console), Apple Developer account
    ($99/year) and a Mac or a cloud build service for iOS.

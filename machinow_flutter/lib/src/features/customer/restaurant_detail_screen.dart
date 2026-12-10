@@ -133,7 +133,7 @@ class _DetailBody extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
           sliver: SliverList.list(
             children: [
-              RestaurantName(r.name, isVerified: r.isVerified, style: textTheme.headlineSmall),
+              Text(r.name, style: textTheme.headlineSmall),
               const SizedBox(height: Insets.sm),
               Wrap(
                 spacing: 6,

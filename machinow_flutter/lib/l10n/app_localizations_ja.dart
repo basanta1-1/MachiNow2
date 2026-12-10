@@ -384,12 +384,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get verifiedTooltip => 'MachiNow 確認済み';
-
-  @override
-  String get verified => '確認済み';
-
-  @override
   String badgeSeatsTakenOf(int seats, int taken) {
     return '$taken/$seats席 使用中';
   }

@@ -156,44 +156,6 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// Restaurant name, with a check badge when MachiNow verified it.
-class RestaurantName extends StatelessWidget {
-  const RestaurantName(this.name, {super.key, required this.isVerified, this.style});
-
-  final String name;
-  final bool isVerified;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = (style?.fontSize ?? 20) * 0.9;
-    return Text.rich(
-      TextSpan(
-        text: name,
-        children: [
-          if (isVerified)
-            WidgetSpan(
-              alignment: PlaceholderAlignment.middle,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: Tooltip(
-                  message: context.l10n.verifiedTooltip,
-                  child: Icon(
-                    Icons.verified_rounded,
-                    size: size,
-                    color: AppColors.verified,
-                    semanticLabel: context.l10n.verified,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-      style: style,
-    );
-  }
-}
-
 /// A restaurant's cover: the owner's photo, or colorful art for its cuisine.
 ///
 /// Drawn without clip layers (rounded corners come from the decoration) and

@@ -222,8 +222,6 @@
       }
     }
   },
-  "verifiedTooltip": "Verified by MachiNow",
-  "verified": "Verified",
   "badgeSeatsTakenOf": "{taken}/{seats} seats taken",
   "@badgeSeatsTakenOf": {
     "placeholders": {

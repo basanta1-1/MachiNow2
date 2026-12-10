@@ -87,9 +87,8 @@ class RestaurantCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  RestaurantName(
+                  Text(
                     r.name,
-                    isVerified: r.isVerified,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
                   ),
                   const SizedBox(height: 2),

@@ -7,7 +7,6 @@ abstract final class AppColors {
   static const brand = Color(0xFFD9542A); // terracotta, a touch brighter for the new look
   static const saffron = Color(0xFFFFA43A);
   static const hotPink = Color(0xFFFF4D7E);
-  static const verified = Color(0xFF2F80ED);
 
   /// The "sunset" gradient used on the hero header and the main buttons.
   static const sunset = LinearGradient(
