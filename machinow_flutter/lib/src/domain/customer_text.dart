@@ -33,3 +33,22 @@ String? waitText(Restaurant r) {
   if (r.waitNotPosted) return 'Ask at the door';
   return '${formatWait(r.waitMinutes)} wait';
 }
+
+/// A short tip about when to go, from the restaurant's usual busy hours.
+/// - Busy now: "Usually quieter from 14:00".
+/// - Busy within the next hour: "Gets busy at 18:00, go now".
+/// - Otherwise null (nothing useful to say).
+String? bestTimeHint(List<int> busyHours, DateTime now) {
+  if (busyHours.isEmpty) return null;
+  final busy = busyHours.toSet();
+  final hour = now.hour;
+  if (busy.contains(hour)) {
+    var next = hour + 1;
+    while (busy.contains(next) && next < 24) {
+      next++;
+    }
+    return next >= 24 ? null : 'Usually quieter from $next:00';
+  }
+  if (busy.contains(hour + 1)) return 'Gets busy at ${hour + 1}:00, go now';
+  return null;
+}

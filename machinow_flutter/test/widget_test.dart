@@ -37,15 +37,15 @@ void main() {
   testWidgets('customer can filter by dish and open a read-only detail', (tester) async {
     final state = await pumpApp(tester);
 
-    expect(find.text('Spice Garden'), findsOneWidget);
+    expect(find.textContaining('Spice Garden'), findsOneWidget);
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Biryani'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, 'Biryani'));
     await tester.pumpAndSettle();
-    expect(find.text('Spice Garden'), findsNothing);
-    expect(find.text('Biryani Palace'), findsOneWidget);
+    expect(find.textContaining('Spice Garden'), findsNothing);
+    expect(find.textContaining('Biryani Palace'), findsOneWidget);
 
-    await tester.tap(find.text('Biryani Palace'));
+    await tester.tap(find.textContaining('Biryani Palace'));
     await tester.pumpAndSettle();
     expect(find.text('Right now'.toUpperCase()), findsOneWidget);
     expect(find.text('Directions'), findsOneWidget);
@@ -78,7 +78,7 @@ void main() {
     await tapInSetup(tester, 'Save and go live');
     await tester.pumpAndSettle();
 
-    expect(find.text('Test Momo'), findsOneWidget);
+    expect(find.textContaining('Test Momo'), findsOneWidget);
     // Let the "You're live" message slide away.
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

@@ -32,6 +32,7 @@ class _SetupScreenState extends State<SetupScreen> {
   bool _pinIsSample = false;
   bool _locating = false;
   bool _saving = false;
+  int _priceLevel = 0;
   late final String _id;
   LocationProblem? _locationProblem;
   bool _showCuisineError = false;
@@ -48,6 +49,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _seats = TextEditingController(text: r == null ? '' : '${r.seats}');
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
+    _priceLevel = r?.priceLevel ?? 0;
     _id = r?.id ?? AppState.newRestaurantId();
     if (r != null) _pin = (latitude: r.latitude, longitude: r.longitude);
   }
@@ -103,6 +105,7 @@ class _SetupScreenState extends State<SetupScreen> {
       cuisines: cuisineTags.where(_cuisines.contains).toList(),
       seats: int.parse(_seats.text.trim()),
       busyHours: _busyHours.toList()..sort(),
+      priceLevel: _priceLevel,
       latitude: pin.latitude,
       longitude: pin.longitude,
     );
@@ -167,6 +170,22 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const SectionLabel('Price per person'),
+                  Wrap(
+                    spacing: Insets.sm,
+                    runSpacing: Insets.sm,
+                    children: [
+                      for (final MapEntry(key: level, value: description)
+                          in priceDescriptions.entries)
+                        ChoiceChip(
+                          label: Text('${priceLabel(level)}  $description'),
+                          selected: _priceLevel == level,
+                          showCheckmark: false,
+                          onSelected: (on) => setState(() => _priceLevel = on ? level : 0),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: Insets.lg),
                   const SectionLabel('What you serve'),
                   Wrap(
                     spacing: Insets.sm,

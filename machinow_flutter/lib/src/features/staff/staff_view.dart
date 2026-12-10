@@ -189,6 +189,23 @@ class _OverviewPanel extends StatelessWidget {
             'Last update ${formatAgo(r.updatedAt, state.now)}',
             style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
           ),
+          if (!r.isVerified) ...[
+            const SizedBox(height: Insets.md),
+            const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.verified_outlined, size: 18, color: AppColors.inkMuted),
+                SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    'Not verified yet. When MachiNow launches we check each restaurant once, '
+                    'and verified ones get a blue badge customers trust.',
+                    style: TextStyle(color: AppColors.inkMuted, fontSize: 13, height: 1.35),
+                  ),
+                ),
+              ],
+            ),
+          ],
           if (outdated) ...[
             const SizedBox(height: Insets.md),
             Container(

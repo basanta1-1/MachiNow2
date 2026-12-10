@@ -32,6 +32,8 @@ class Restaurant {
     this.peopleWaiting = 0,
     this.waitMinutes = 0,
     this.busyHours = const [],
+    this.priceLevel = 0,
+    this.isVerified = false,
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
@@ -73,6 +75,16 @@ class Restaurant {
 
   /// Hours of the day (0-23) that are usually busy. 12 means 12:00-13:00.
   final List<int> busyHours;
+
+  /// 1 = ¥ (under ¥1,000), 2 = ¥¥ (¥1,000–2,000), 3 = ¥¥¥ (over ¥2,000).
+  /// 0 = not given.
+  final int priceLevel;
+
+  /// Set by MachiNow after checking the restaurant is real and the person
+  /// posting works there. Never set by the restaurant itself.
+  final bool isVerified;
+
+  static const maxPriceLevel = 3;
 
   int get seatsOpen => math.max(0, seats - seatsTaken);
 
@@ -218,6 +230,8 @@ class Restaurant {
     int? peopleWaiting,
     int? waitMinutes,
     List<int>? busyHours,
+    int? priceLevel,
+    bool? isVerified,
   }) {
     final nextSeats = seats ?? this.seats;
     return Restaurant(
@@ -237,6 +251,8 @@ class Restaurant {
       peopleWaiting: peopleWaiting ?? this.peopleWaiting,
       waitMinutes: waitMinutes ?? this.waitMinutes,
       busyHours: List.unmodifiable(busyHours ?? this.busyHours),
+      priceLevel: (priceLevel ?? this.priceLevel).clamp(0, maxPriceLevel),
+      isVerified: isVerified ?? this.isVerified,
     );
   }
 
@@ -257,6 +273,8 @@ class Restaurant {
     'peopleWaiting': peopleWaiting,
     'waitMinutes': waitMinutes,
     'busyHours': busyHours,
+    'priceLevel': priceLevel,
+    'isVerified': isVerified,
   };
 
   /// Reads saved data defensively: anything missing or out of range falls back
@@ -307,6 +325,8 @@ class Restaurant {
       seatsTaken: readInt('seatsTaken', max: seats),
       peopleWaiting: readInt('peopleWaiting', max: 9999),
       waitMinutes: readInt('waitMinutes', max: 24 * 60),
+      priceLevel: readInt('priceLevel', max: maxPriceLevel),
+      isVerified: json['isVerified'] == true,
       busyHours: List.unmodifiable(
         readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
@@ -322,3 +342,14 @@ bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
   return before.statusAt(now) != LiveStatus.seatsFree &&
       after.statusAt(now) == LiveStatus.seatsFree;
 }
+
+/// Sort order for status: places you can sit at right away first.
+int seatsFreeFirstRank(LiveStatus status) => switch (status) {
+  LiveStatus.seatsFree => 0,
+  LiveStatus.normal => 1,
+  LiveStatus.busy => 2,
+  LiveStatus.full => 3,
+  LiveStatus.outdated => 4,
+  LiveStatus.closed => 5,
+  LiveStatus.noLiveData => 6,
+};

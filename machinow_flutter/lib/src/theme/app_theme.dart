@@ -8,6 +8,7 @@ abstract final class AppColors {
   static const brandDark = Color(0xFF9A3D1C);
   static const brandSoft = Color(0xFFFBE9E1);
   static const saffron = Color(0xFFE9A23B);
+  static const verified = Color(0xFF1D6FD1);
 
   static const ink = Color(0xFF1F1A17);
   static const inkMuted = Color(0xFF6B625C);

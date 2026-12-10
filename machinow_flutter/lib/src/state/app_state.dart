@@ -9,6 +9,9 @@ import '../domain/restaurant.dart';
 import '../services/location_service.dart';
 import '../services/push_notifications.dart';
 
+/// How the customer list is ordered.
+enum SortOrder { nearest, seatsFreeFirst }
+
 /// Which side of the app is showing.
 enum AppMode { customer, staff }
 
@@ -82,6 +85,7 @@ class AppState extends ChangeNotifier {
     bool seatsFreeOnly = false,
     bool followedOnly = false,
     String? cuisine,
+    SortOrder sort = SortOrder.nearest,
   }) {
     final followed = followedOnly ? _session.followedIds : const <String>{};
     final at = now;
@@ -94,7 +98,16 @@ class AppState extends ChangeNotifier {
     }).toList();
     double distance(Restaurant r) =>
         r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
-    matches.sort((a, b) => distance(a).compareTo(distance(b)));
+    int byDistance(Restaurant a, Restaurant b) => distance(a).compareTo(distance(b));
+    int byStatus(Restaurant a, Restaurant b) =>
+        seatsFreeFirstRank(a.statusAt(at)).compareTo(seatsFreeFirstRank(b.statusAt(at)));
+    matches.sort(switch (sort) {
+      SortOrder.nearest => byDistance,
+      SortOrder.seatsFreeFirst => (a, b) {
+        final status = byStatus(a, b);
+        return status != 0 ? status : byDistance(a, b);
+      },
+    });
     return matches;
   }
 

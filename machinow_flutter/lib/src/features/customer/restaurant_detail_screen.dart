@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
+import '../../domain/cuisines.dart';
 import '../../domain/customer_text.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
@@ -50,7 +51,7 @@ class _DetailBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xxl),
       children: [
-        Text(r.name, style: textTheme.headlineSmall),
+        RestaurantName(r.name, isVerified: r.isVerified, style: textTheme.headlineSmall),
         const SizedBox(height: Insets.sm),
         Wrap(spacing: 6, runSpacing: 6, children: [for (final c in r.cuisines) Tag(c)]),
         const SizedBox(height: Insets.md),
@@ -60,7 +61,12 @@ class _DetailBody extends StatelessWidget {
             const SizedBox(width: Insets.xs),
             Expanded(
               child: Text(
-                '${r.area} · ${formatDistance(meters)} · about ${walkMinutes(meters)} min walk',
+                [
+                  r.area,
+                  if (r.priceLevel > 0) priceLabel(r.priceLevel),
+                  formatDistance(meters),
+                  'about ${walkMinutes(meters)} min walk',
+                ].join(' · '),
                 style: const TextStyle(color: AppColors.inkMuted),
               ),
             ),
@@ -75,7 +81,7 @@ class _DetailBody extends StatelessWidget {
         if (r.busyHours.isNotEmpty) ...[
           const SizedBox(height: Insets.lg),
           Panel(
-            child: _BusyHours(hours: r.busyHours, currentHour: now.hour),
+            child: _BusyHours(hours: r.busyHours, now: now),
           ),
         ],
         const SizedBox(height: Insets.lg),
@@ -235,13 +241,15 @@ class _Metric extends StatelessWidget {
 
 /// A strip of hours 10:00–23:00, with busy hours filled in.
 class _BusyHours extends StatelessWidget {
-  const _BusyHours({required this.hours, required this.currentHour});
+  const _BusyHours({required this.hours, required this.now});
 
   static const _firstHour = 10;
   static const _lastHour = 23;
 
   final List<int> hours;
-  final int currentHour;
+  final DateTime now;
+
+  int get currentHour => now.hour;
 
   @override
   Widget build(BuildContext context) {
@@ -249,6 +257,28 @@ class _BusyHours extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionLabel('Usually busy'),
+        if (bestTimeHint(hours, now) case final hint?) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+            margin: const EdgeInsets.only(bottom: Insets.md),
+            decoration: const BoxDecoration(
+              color: Color(0xFFFFF3D3),
+              borderRadius: BorderRadius.all(Corners.sm),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.tips_and_updates_outlined, size: 18, color: Color(0xFF8A6400)),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    hint,
+                    style: const TextStyle(color: Color(0xFF6B4E00), fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         Text(formatHours(hours), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         const SizedBox(height: Insets.md),
         Row(

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/cuisines.dart';
 import '../../domain/customer_text.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
@@ -61,7 +62,7 @@ class RestaurantCard extends StatelessWidget {
                     background: AppColors.brandSoft,
                   ),
                   Text(
-                    r.area,
+                    r.priceLevel > 0 ? '${r.area} · ${priceLabel(r.priceLevel)}' : r.area,
                     style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w500),
                   ),
                   if (r.hasJoined)
@@ -72,7 +73,11 @@ class RestaurantCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Insets.md),
-              Text(r.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
+              RestaurantName(
+                r.name,
+                isVerified: r.isVerified,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
+              ),
               const SizedBox(height: Insets.sm),
               Wrap(spacing: 6, runSpacing: 6, children: [for (final c in r.cuisines) Tag(c)]),
               const Padding(

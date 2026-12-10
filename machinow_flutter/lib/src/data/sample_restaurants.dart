@@ -11,6 +11,8 @@ List<Restaurant> sampleRestaurants(DateTime now) {
   return [
     Restaurant(
       id: 'sample-1',
+      priceLevel: 2,
+      isVerified: true,
       name: 'Spice Garden',
       area: 'Shibuya',
       cuisines: const ['Indian', 'Curry', 'Naan'],
@@ -22,6 +24,8 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-2',
+      priceLevel: 1,
+      isVerified: true,
       name: 'Himalaya Momo House',
       area: 'Shibuya',
       cuisines: const ['Nepali', 'Momo', 'Thali'],
@@ -35,6 +39,7 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-3',
+      priceLevel: 2,
       name: 'Taj Curry House',
       area: 'Dogenzaka',
       cuisines: const ['Indian', 'Curry', 'Tandoori'],
@@ -50,6 +55,8 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-4',
+      priceLevel: 2,
+      isVerified: true,
       name: 'Everest Kitchen',
       area: 'Ebisu',
       cuisines: const ['Nepali', 'Indian', 'Curry', 'Momo'],
@@ -61,6 +68,7 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-5',
+      priceLevel: 1,
       name: 'Namaste Ebisu',
       area: 'Ebisu',
       cuisines: const ['Indian', 'Nepali', 'Curry', 'Vegetarian'],
@@ -74,9 +82,11 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-6',
+      priceLevel: 1,
+      isVerified: true,
       name: 'Kathmandu Dining',
       area: 'Shin-Okubo',
-      cuisines: const ['Nepali', 'Dal bhat', 'Momo'],
+      cuisines: const ['Nepali', 'Dal bhat', 'Momo', 'Halal'],
       latitude: 35.7013,
       longitude: 139.7000,
       seats: 22,
@@ -87,9 +97,10 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     Restaurant(
       id: 'sample-7',
+      priceLevel: 3,
       name: 'Biryani Palace',
       area: 'Shinjuku',
-      cuisines: const ['Indian', 'Biryani'],
+      cuisines: const ['Indian', 'Biryani', 'Halal'],
       latitude: 35.6910,
       longitude: 139.7010,
       seats: 26,
@@ -99,6 +110,7 @@ List<Restaurant> sampleRestaurants(DateTime now) {
     ),
     const Restaurant(
       id: 'sample-8',
+      priceLevel: 2,
       name: 'Delhi Darbar',
       area: 'Shinjuku',
       cuisines: ['Indian', 'Curry'],

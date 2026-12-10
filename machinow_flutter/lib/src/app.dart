@@ -15,6 +15,13 @@ class MachiNowApp extends StatelessWidget {
       title: 'MachiNow',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
+      // On tablets and desktop browsers keep a phone-width column, centred.
+      builder: (context, child) => ColoredBox(
+        color: AppColors.canvas,
+        child: Center(
+          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
+        ),
+      ),
       home: HomeShell(state: state),
     );
   }

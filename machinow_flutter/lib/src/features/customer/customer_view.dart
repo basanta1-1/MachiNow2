@@ -40,6 +40,7 @@ class _CustomerViewState extends State<CustomerView> {
   final _searchController = TextEditingController();
   String _query = '';
   _Filter? _filter;
+  SortOrder _sort = SortOrder.nearest;
 
   AppState get state => widget.state;
 
@@ -70,6 +71,7 @@ class _CustomerViewState extends State<CustomerView> {
       query: _query,
       seatsFreeOnly: filter is _SeatsFreeFilter,
       followedOnly: filter is _FollowingFilter,
+      sort: _sort,
       cuisine: filter is _CuisineFilter ? filter.cuisine : null,
     );
 
@@ -200,13 +202,31 @@ class _CustomerViewState extends State<CustomerView> {
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.inkMuted),
           ),
         ),
-        const Icon(Icons.circle, size: 8, color: Color(0xFF1E7A4F)),
-        const SizedBox(width: 6),
-        const Flexible(
-          child: Text(
-            'Live from staff',
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: Color(0xFF1E7A4F), fontWeight: FontWeight.w600, fontSize: 13),
+        PopupMenuButton<SortOrder>(
+          tooltip: 'Sort',
+          initialValue: _sort,
+          onSelected: (value) => setState(() => _sort = value),
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: SortOrder.nearest, child: Text('Nearest first')),
+            PopupMenuItem(value: SortOrder.seatsFreeFirst, child: Text('Seats free first')),
+          ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.brand),
+                const SizedBox(width: 4),
+                Text(
+                  _sort == SortOrder.nearest ? 'Nearest first' : 'Seats free first',
+                  style: const TextStyle(
+                    color: AppColors.brand,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -300,8 +320,8 @@ class _WhoAndWhereState extends State<_WhoAndWhere> {
                 Expanded(
                   child: Text(
                     state.usingRealLocation
-                        ? 'Nearest first · from your location'
-                        : 'Nearest first · from Shibuya Station',
+                        ? 'Distances from your location'
+                        : 'Distances from Shibuya Station',
                     style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w500),
                   ),
                 ),
