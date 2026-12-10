@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app_info.dart';
 import 'package:machinow/src/data/photo_store.dart';
+import 'package:machinow/src/data/report_store.dart';
 import 'package:machinow/src/domain/cuisines.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/state/app_state.dart';
@@ -83,5 +84,14 @@ void main() {
     }
     expect(restaurantLook(['Indian', 'Momo']).emoji, '🥟');
     expect(restaurantLook([]).emoji, '🍽');
+  });
+
+  test('a phone can report a shop only once', () async {
+    final state = await makeState();
+    expect(await state.reportRestaurant('r1', ReportReason.fake), isTrue);
+    expect(await state.reportRestaurant('r1', ReportReason.other), isFalse);
+    expect(state.hasReported('r1'), isTrue);
+    expect(state.hasReported('r2'), isFalse);
+    state.dispose();
   });
 }

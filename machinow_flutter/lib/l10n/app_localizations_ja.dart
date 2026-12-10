@@ -212,11 +212,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notVerifiedNote =>
-      'まだ確認されていません。MachiNow の公開時にお店を一度確認し、確認済みのお店には青いバッジが付きます。';
+      'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。確認済みのお店には青いバッジが付きます。この試用版ではすぐに表示されます。';
 
   @override
-  String get outdatedWarning =>
-      '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
+  String get outdatedWarning => '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
   @override
   String get levelSeatsFree => '空席あり';
@@ -495,9 +494,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navSaved => '保存';
 
   @override
-  String get navShop => 'お店';
-
-  @override
   String get navSettings => '設定';
 
   @override
@@ -550,12 +546,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCopied => 'コピーしました！LINEやメッセンジャーに貼り付けてください。';
 
   @override
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  ) {
+  String shareRestaurantText(String area, String link, String name, String status) {
     return 'MachiNowで$nameをチェック：いま「$status」（$area）\n地図: $link';
   }
 
@@ -692,4 +683,43 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settingsSamples => 'サンプルのお店';
+
+  @override
+  String get forOwners => '飲食店オーナーの方へ';
+
+  @override
+  String get forOwnersBody => 'お店の空席情報を発信できます。';
+
+  @override
+  String get pendingReview => '審査中';
+
+  @override
+  String get reportShop => 'このお店を報告';
+
+  @override
+  String get reportTitle => 'どんな問題ですか？';
+
+  @override
+  String get reportFake => '偽物・存在しないお店';
+
+  @override
+  String get reportWrongPlace => '場所や情報が違う';
+
+  @override
+  String get reportWrongStatus => '空席情報がよく間違っている';
+
+  @override
+  String get reportOther => 'その他';
+
+  @override
+  String get reportSend => '報告する';
+
+  @override
+  String get reportThanks => 'ありがとうございます。このお店を確認します。';
+
+  @override
+  String get reportAlready => 'このお店はすでに報告済みです。';
+
+  @override
+  String get moreOptions => 'その他の操作';
 }

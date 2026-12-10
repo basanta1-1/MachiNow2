@@ -275,6 +275,13 @@ class _OverviewPanel extends StatelessWidget {
           ),
           if (!r.isVerified) ...[
             const SizedBox(height: Insets.md),
+            Tag(
+              context.l10n.pendingReview,
+              icon: Icons.hourglass_top_rounded,
+              color: const Color(0xFF8A6400),
+              background: const Color(0xFFFFF1CC),
+            ),
+            const SizedBox(height: Insets.sm),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

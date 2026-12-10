@@ -1,5 +1,6 @@
 import 'package:machinow/src/data/local_restaurant_repository.dart';
 import 'package:machinow/src/data/photo_store.dart';
+import 'package:machinow/src/data/report_store.dart';
 import 'package:machinow/src/data/session_store.dart';
 import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/services/share_service.dart';
@@ -32,6 +33,7 @@ Future<AppState> makeState({
     repository: LocalRestaurantRepository(sharedPrefs, clock: () => testNow),
     session: SessionStore(sharedPrefs),
     photos: PhotoStore(sharedPrefs),
+    reports: ReportStore(sharedPrefs),
     location: location,
     share: share,
     clock: () => testNow,

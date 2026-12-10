@@ -92,10 +92,31 @@ class _DetailBody extends StatelessWidget {
               onPressed: () => RestaurantActions.shareRestaurant(context, state, r),
             ),
             Padding(
-              padding: const EdgeInsets.only(left: 4, right: Insets.sm),
+              padding: const EdgeInsets.only(left: 4),
               child: SaveButton(
                 saved: state.isFollowing(r.id),
                 onPressed: () => RestaurantActions.toggleSave(context, state, r),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4, right: Insets.sm),
+              child: PopupMenuButton<void>(
+                tooltip: context.l10n.moreOptions,
+                style: IconButton.styleFrom(
+                  backgroundColor: palette.surface,
+                  foregroundColor: palette.ink,
+                ),
+                icon: const Icon(Icons.more_horiz_rounded),
+                itemBuilder: (_) => [
+                  PopupMenuItem(
+                    onTap: () => RestaurantActions.report(context, state, r),
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.flag_outlined),
+                      title: Text(context.l10n.reportShop),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

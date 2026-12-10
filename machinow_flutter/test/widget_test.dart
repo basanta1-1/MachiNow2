@@ -30,6 +30,14 @@ Future<void> tapInSetup(WidgetTester tester, String label) async {
   await tester.tap(target);
 }
 
+/// The shop side lives under Settings, not in the main tabs.
+Future<void> openOwnerSide(WidgetTester tester) async {
+  await tester.tap(find.text('Settings'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('For restaurant owners'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> finish(WidgetTester tester, AppState state) async {
   await tester.pumpWidget(const SizedBox());
   state.dispose();
@@ -66,8 +74,7 @@ void main() {
   testWidgets('restaurant can set up, go live and update with one tap', (tester) async {
     final state = await pumpApp(tester);
 
-    await tester.tap(find.text('My shop'));
-    await tester.pumpAndSettle();
+    await openOwnerSide(tester);
     await tester.tap(find.text('Set up your restaurant'));
     await tester.pumpAndSettle();
 
@@ -109,8 +116,7 @@ void main() {
 
   testWidgets('setup refuses to save without a location pin', (tester) async {
     final state = await pumpApp(tester);
-    await tester.tap(find.text('My shop'));
-    await tester.pumpAndSettle();
+    await openOwnerSide(tester);
     await tester.tap(find.text('Set up your restaurant'));
     await tester.pumpAndSettle();
 
@@ -168,6 +174,26 @@ void main() {
     expect(share.sent.single, contains('Spice Garden'));
     expect(share.sent.single, contains('Seats free'));
     expect(share.sent.single, contains('https://www.google.com/maps/dir/'));
+    await finish(tester, state);
+  });
+
+  testWidgets('customers can report a shop once, and there is no shop tab', (tester) async {
+    final state = await pumpApp(tester);
+    expect(find.text('My shop'), findsNothing);
+
+    await tester.tap(find.textContaining('Spice Garden'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Report this shop'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("It's fake or doesn't exist"));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send report'));
+    await tester.pumpAndSettle();
+    expect(find.text("Thanks. We'll check this shop."), findsOneWidget);
+    final id = state.nearbyRestaurants(query: 'Spice Garden').single.id;
+    expect(state.hasReported(id), isTrue);
     await finish(tester, state);
   });
 }

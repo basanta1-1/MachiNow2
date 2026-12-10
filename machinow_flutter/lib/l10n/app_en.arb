@@ -127,7 +127,7 @@
       }
     }
   },
-  "notVerifiedNote": "Not verified yet. When MachiNow launches we check each restaurant once, and verified ones get a blue badge customers trust.",
+  "notVerifiedNote": "Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. Verified shops get a blue badge. In this preview it shows right away.",
   "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
   "levelSeatsFree": "Seats free",
   "levelGettingBusy": "Getting busy",
@@ -344,7 +344,6 @@
   },
   "navExplore": "Explore",
   "navSaved": "Saved",
-  "navShop": "My shop",
   "navSettings": "Settings",
   "heroHi": "Hey {name} 👋",
   "@heroHi": {
@@ -452,5 +451,18 @@
   "settingsLicenses": "Open-source licenses",
   "settingsTellFriend": "Tell a friend about MachiNow",
   "tellFriendText": "I use MachiNow to see which restaurants nearby have seats free right now. Try it!",
-  "settingsSamples": "Sample restaurants"
+  "settingsSamples": "Sample restaurants",
+  "forOwners": "For restaurant owners",
+  "forOwnersBody": "Run a restaurant? Post your live seats.",
+  "pendingReview": "Pending review",
+  "reportShop": "Report this shop",
+  "reportTitle": "What's wrong?",
+  "reportFake": "It's fake or doesn't exist",
+  "reportWrongPlace": "Wrong location or details",
+  "reportWrongStatus": "Seat status is often wrong",
+  "reportOther": "Something else",
+  "reportSend": "Send report",
+  "reportThanks": "Thanks. We'll check this shop.",
+  "reportAlready": "You already reported this shop.",
+  "moreOptions": "More"
 }

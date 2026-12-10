@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import '../data/photo_store.dart';
+import '../data/report_store.dart';
 import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../domain/restaurant.dart';
@@ -16,7 +17,7 @@ import '../services/share_service.dart';
 enum SortOrder { nearest, seatsFreeFirst }
 
 /// The tabs in the bottom bar.
-enum AppTab { explore, saved, shop, settings }
+enum AppTab { explore, saved, settings }
 
 /// Language and theme. Kept apart from the rest of the state so that only
 /// these two settings rebuild the whole app; everything else rebuilds just
@@ -33,6 +34,7 @@ class AppState extends ChangeNotifier {
     required this._repository,
     required this._session,
     required this._photos,
+    required this._reports,
     this._location = const LocationService(),
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
@@ -55,6 +57,7 @@ class AppState extends ChangeNotifier {
   final LocationService _location;
   final PushNotifications _push;
   final PhotoStore _photos;
+  final ReportStore _reports;
   final ShareService _share;
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
@@ -136,6 +139,12 @@ class AppState extends ChangeNotifier {
   }
 
   Future<ShareOutcome> share(String text) => _share.share(text);
+
+  /// Customer reports a shop. False if this phone already reported it.
+  Future<bool> reportRestaurant(String restaurantId, ReportReason reason) =>
+      _reports.report(restaurantId, reason);
+
+  bool hasReported(String restaurantId) => _reports.reportedIds.contains(restaurantId);
 
   // ---------------------------------------------------------------- customer side
 

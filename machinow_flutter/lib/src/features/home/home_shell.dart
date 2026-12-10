@@ -9,7 +9,6 @@ import '../../theme/app_theme.dart';
 import '../customer/customer_view.dart';
 import '../customer/saved_view.dart';
 import '../settings/settings_view.dart';
-import '../staff/staff_view.dart';
 
 /// The app's frame: the current tab and the bottom bar. Also shows
 /// "seats free now" alerts for saved restaurants.
@@ -72,12 +71,6 @@ class _HomeShellState extends State<HomeShell> {
           child: switch (state.tab) {
             AppTab.explore => CustomerView(state: state),
             AppTab.saved => SavedView(state: state),
-            AppTab.shop => Column(
-              children: [
-                _TabTitle(l10n.navShop),
-                Expanded(child: StaffView(state: state)),
-              ],
-            ),
             AppTab.settings => SettingsView(state: state),
           },
         ),
@@ -101,34 +94,12 @@ class _HomeShellState extends State<HomeShell> {
               label: l10n.navSaved,
             ),
             NavigationDestination(
-              icon: const Icon(Icons.storefront_outlined),
-              selectedIcon: const Icon(Icons.storefront_rounded),
-              label: l10n.navShop,
-            ),
-            NavigationDestination(
               icon: const Icon(Icons.settings_outlined),
               selectedIcon: const Icon(Icons.settings_rounded),
               label: l10n.navSettings,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _TabTitle extends StatelessWidget {
-  const _TabTitle(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, 0),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(text, style: Theme.of(context).textTheme.headlineSmall),
       ),
     );
   }

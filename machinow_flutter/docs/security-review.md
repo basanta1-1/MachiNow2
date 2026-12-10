@@ -58,3 +58,45 @@ become blocking the day Firebase is added.
 - **Sharing** sends only the restaurant's name, area, public status and a Google Maps link. No customer data is in a shared message.
 - **Delete my data** (Settings) removes the customer's name, saved restaurants and settings from the phone. It keeps the shop the phone manages, because that is the shop's data.
 - **Bundled fonts** (Noto Sans JP and Noto Color Emoji subsets) mean the app makes no font requests at runtime.
+
+## Stopping fake shops (launch plan)
+
+The preview runs on one phone, so anyone can set up a "shop" there and only
+they see it. Before launch, a fake shop must never reach other customers:
+
+1. **Owner accounts.** "For restaurant owners" requires signing in (Firebase
+   Auth: Google, Apple, email). Customers never need an account.
+2. **New shops start as `pending`.** Firestore rules let an owner create a shop
+   only with `status: 'pending'` and `verified: false`; only an admin can change
+   either. The customer list queries `status == 'approved'` only, so pending
+   shops are invisible to everyone but their owner.
+3. **Manual approval.** An admin screen lists pending shops. Each is checked
+   once: call the shop's public phone number, or match its Google Maps listing
+   (name, address, phone). Approved shops get the blue Verified badge.
+4. **One shop per account** at first (more on request), and the pin must be
+   within ~100 m of the Google Maps listing.
+5. **Reports.** Customers tap ⋯ → *Report this shop* (built in v0.8). Reports go
+   to an admin-only `reports` collection; 3+ reports from different accounts
+   hide the shop until an admin looks.
+6. **Rate limits.** App Check on every request; status updates capped (e.g.
+   1 per 10 s per shop); shop creation capped per account per day (Cloud
+   Function).
+7. **Audit trail.** Each status change stores the owner's uid and time, so a
+   shop posting false "Seats free" can be warned or removed.
+
+Draft rule for step 2:
+
+```
+match /restaurants/{id} {
+  allow read: if resource.data.status == 'approved'
+              || request.auth.uid == resource.data.ownerUid;
+  allow create: if request.auth != null
+                && request.resource.data.ownerUid == request.auth.uid
+                && request.resource.data.status == 'pending'
+                && request.resource.data.verified == false;
+  allow update: if request.auth.uid == resource.data.ownerUid
+                && request.resource.data.status == resource.data.status
+                && request.resource.data.verified == resource.data.verified
+                && request.resource.data.ownerUid == resource.data.ownerUid;
+}
+```

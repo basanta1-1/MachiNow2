@@ -6,6 +6,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
+import '../staff/owner_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
 class SettingsView extends StatelessWidget {
@@ -22,6 +23,19 @@ class SettingsView extends StatelessWidget {
         Text(l10n.navSettings, style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: Insets.lg),
         _ProfileCard(state: state),
+        const SizedBox(height: Insets.md),
+        Panel(
+          padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+          child: ListTile(
+            leading: const Icon(Icons.storefront_rounded, color: AppColors.brand),
+            title: Text(l10n.forOwners, style: _titleStyle),
+            subtitle: Text(l10n.forOwnersBody),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => OwnerScreen(state: state))),
+          ),
+        ),
         _Group(
           title: l10n.settingsAppearance,
           children: [
