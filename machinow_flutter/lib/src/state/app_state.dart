@@ -71,6 +71,14 @@ class AppState extends ChangeNotifier {
     return id == null ? null : restaurantById(id);
   }
 
+  /// The language the user picked in the app, or null to follow the phone.
+  String? get languageCode => _session.languageCode;
+
+  Future<void> setLanguage(String code) async {
+    await _session.setLanguageCode(code);
+    notifyListeners();
+  }
+
   void switchMode(AppMode next) {
     if (mode == next) return;
     mode = next;

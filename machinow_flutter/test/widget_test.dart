@@ -112,4 +112,17 @@ void main() {
 
     await finish(tester, state);
   });
+
+  testWidgets('language toggle switches the app to Japanese and remembers it', (tester) async {
+    final state = await pumpApp(tester);
+    expect(find.text('すべて'), findsNothing);
+
+    await tester.tap(find.text('日本語'));
+    await tester.pumpAndSettle();
+
+    expect(state.languageCode, 'ja');
+    expect(find.text('すべて'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    await finish(tester, state);
+  });
 }

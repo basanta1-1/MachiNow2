@@ -29,4 +29,19 @@ const featuredCuisineFilters = [
 /// "¥", "¥¥", "¥¥¥" for price levels 1-3; empty when not given.
 String priceLabel(int level) => level <= 0 ? '' : '¥' * level;
 
-const priceDescriptions = {1: 'Under ¥1,000', 2: '¥1,000–2,000', 3: 'Over ¥2,000'};
+const priceLevels = [1, 2, 3];
+
+/// Japanese names, used on screen and in search (so "カレー" finds curry).
+const cuisineNamesJa = {
+  'Nepali': 'ネパール料理',
+  'Indian': 'インド料理',
+  'Curry': 'カレー',
+  'Momo': 'モモ',
+  'Biryani': 'ビリヤニ',
+  'Dal bhat': 'ダルバート',
+  'Thali': 'ターリー',
+  'Naan': 'ナン',
+  'Tandoori': 'タンドリー',
+  'Vegetarian': 'ベジタリアン',
+  'Halal': 'ハラール',
+};

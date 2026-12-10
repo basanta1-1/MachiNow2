@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'cuisines.dart';
+
 /// What staff pick with one tap in quick mode.
 enum QuickLevel { seatsFree, gettingBusy, full }
 
@@ -190,7 +192,8 @@ class Restaurant {
 
   /// Every word of the search must appear in the name, cuisines or area.
   bool matchesSearch(String query) {
-    final haystack = '$name ${cuisines.join(' ')} $area'.toLowerCase();
+    final japanese = cuisines.map((c) => cuisineNamesJa[c] ?? '');
+    final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area'.toLowerCase();
     return query
         .toLowerCase()
         .split(RegExp(r'\s+'))

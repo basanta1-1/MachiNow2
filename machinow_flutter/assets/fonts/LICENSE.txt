@@ -1,2 +1,5 @@
 Plus Jakarta Sans by Tokotype, SIL Open Font License 1.1.
 https://fonts.google.com/specimen/Plus+Jakarta+Sans
+
+Noto Sans JP by Google (subset: kana, JIS level 1 kanji and the app's own text), SIL Open Font License 1.1.
+https://fonts.google.com/noto/specimen/Noto+Sans+JP

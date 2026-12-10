@@ -7,6 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'restaurant_card.dart';
 import 'restaurant_detail_screen.dart';
+import '../../text/texts.dart';
 
 /// Customer home: who you are, search, filters and nearby restaurants.
 class CustomerView extends StatefulWidget {
@@ -89,11 +90,11 @@ class _CustomerViewState extends State<CustomerView> {
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.search_rounded, color: AppColors.inkMuted),
-                  hintText: 'Search curry, momo, biryani, a name…',
+                  hintText: context.l10n.searchHint,
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
-                          tooltip: 'Clear search',
+                          tooltip: context.l10n.clearSearch,
                           icon: const Icon(Icons.close_rounded),
                           onPressed: () => setState(() {
                             _searchController.clear();
@@ -157,9 +158,9 @@ class _CustomerViewState extends State<CustomerView> {
       padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
       child: Row(
         children: [
-          chip(label: 'All', selected: filter == null, value: null),
+          chip(label: context.l10n.filterAll, selected: filter == null, value: null),
           chip(
-            label: 'Seats free',
+            label: context.l10n.filterSeatsFree,
             selected: filter is _SeatsFreeFilter,
             value: const _SeatsFreeFilter(),
             avatar: Container(
@@ -173,7 +174,7 @@ class _CustomerViewState extends State<CustomerView> {
           ),
           if (state.followedIds.isNotEmpty)
             chip(
-              label: 'Following',
+              label: context.l10n.filterFollowing,
               selected: filter is _FollowingFilter,
               value: const _FollowingFilter(),
               avatar: Icon(
@@ -184,7 +185,7 @@ class _CustomerViewState extends State<CustomerView> {
             ),
           for (final cuisine in featuredCuisineFilters)
             chip(
-              label: cuisine,
+              label: cuisineName(context, cuisine),
               selected: filter is _CuisineFilter && filter.cuisine == cuisine,
               value: _CuisineFilter(cuisine),
             ),
@@ -198,17 +199,17 @@ class _CustomerViewState extends State<CustomerView> {
       children: [
         Expanded(
           child: Text(
-            count == 1 ? '1 restaurant nearby' : '$count restaurants nearby',
+            context.l10n.resultsCount(count),
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.inkMuted),
           ),
         ),
         PopupMenuButton<SortOrder>(
-          tooltip: 'Sort',
+          tooltip: context.l10n.sortTooltip,
           initialValue: _sort,
           onSelected: (value) => setState(() => _sort = value),
-          itemBuilder: (_) => const [
-            PopupMenuItem(value: SortOrder.nearest, child: Text('Nearest first')),
-            PopupMenuItem(value: SortOrder.seatsFreeFirst, child: Text('Seats free first')),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: SortOrder.nearest, child: Text(context.l10n.sortNearest)),
+            PopupMenuItem(value: SortOrder.seatsFreeFirst, child: Text(context.l10n.sortSeatsFree)),
           ],
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: Insets.xs),
@@ -218,7 +219,9 @@ class _CustomerViewState extends State<CustomerView> {
                 const Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.brand),
                 const SizedBox(width: 4),
                 Text(
-                  _sort == SortOrder.nearest ? 'Nearest first' : 'Seats free first',
+                  _sort == SortOrder.nearest
+                      ? context.l10n.sortNearest
+                      : context.l10n.sortSeatsFree,
                   style: const TextStyle(
                     color: AppColors.brand,
                     fontWeight: FontWeight.w700,
@@ -277,11 +280,11 @@ class _WhoAndWhereState extends State<_WhoAndWhere> {
                     maxLength: 40,
                     textCapitalization: TextCapitalization.words,
                     onSubmitted: (_) => _signIn(),
-                    decoration: const InputDecoration(hintText: 'Your name', counterText: ''),
+                    decoration: InputDecoration(hintText: context.l10n.yourName, counterText: ''),
                   ),
                 ),
                 const SizedBox(width: Insets.sm),
-                FilledButton(onPressed: _signIn, child: const Text('Sign in')),
+                FilledButton(onPressed: _signIn, child: Text(context.l10n.signIn)),
               ],
             )
           else
@@ -298,12 +301,12 @@ class _WhoAndWhereState extends State<_WhoAndWhere> {
                 const SizedBox(width: Insets.md),
                 Expanded(
                   child: Text(
-                    'Hi, $name',
+                    context.l10n.hiName(name),
                     style: Theme.of(context).textTheme.titleMedium,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(onPressed: state.signOut, child: const Text('Sign out')),
+                TextButton(onPressed: state.signOut, child: Text(context.l10n.signOut)),
               ],
             ),
           const SizedBox(height: Insets.md),
@@ -320,8 +323,8 @@ class _WhoAndWhereState extends State<_WhoAndWhere> {
                 Expanded(
                   child: Text(
                     state.usingRealLocation
-                        ? 'Distances from your location'
-                        : 'Distances from Shibuya Station',
+                        ? context.l10n.distancesFromYou
+                        : context.l10n.distancesFromShibuya,
                     style: const TextStyle(color: AppColors.inkMuted, fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -329,10 +332,10 @@ class _WhoAndWhereState extends State<_WhoAndWhere> {
                   Flexible(
                     child: GestureDetector(
                       onTap: state.locateCustomer,
-                      child: const Text(
-                        'Use my location',
+                      child: Text(
+                        context.l10n.useMyLocation,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700),
+                        style: const TextStyle(color: AppColors.brand, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -350,18 +353,18 @@ class _EmptyResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xxl),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xxl),
       child: Column(
         children: [
-          Icon(Icons.search_off_rounded, size: 40, color: AppColors.inkFaint),
-          SizedBox(height: Insets.md),
-          Text('No restaurants match', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          SizedBox(height: Insets.xs),
+          const Icon(Icons.search_off_rounded, size: 40, color: AppColors.inkFaint),
+          const SizedBox(height: Insets.md),
           Text(
-            'Try another dish or clear the filter.',
-            style: TextStyle(color: AppColors.inkMuted),
+            context.l10n.noResultsTitle,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
+          const SizedBox(height: Insets.xs),
+          Text(context.l10n.noResultsBody, style: const TextStyle(color: AppColors.inkMuted)),
         ],
       ),
     );
@@ -377,14 +380,17 @@ class _Footer extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Restore sample restaurants?'),
-        content: const Text(
-          'The made-up sample restaurants go back to how they started. '
-          'Your own restaurant, if you set one up on this phone, is kept.',
-        ),
+        title: Text(context.l10n.restoreTitle),
+        content: Text(context.l10n.restoreBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Restore')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.restore),
+          ),
         ],
       ),
     );
@@ -397,14 +403,14 @@ class _Footer extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, Insets.xxl),
       child: Column(
         children: [
-          const Text(
-            'Preview version: restaurants and numbers are samples.',
+          Text(
+            context.l10n.previewNote,
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.inkFaint, fontSize: 13),
+            style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
           ),
           TextButton(
             onPressed: () => _confirmRestore(context),
-            child: const Text('Restore sample restaurants'),
+            child: Text(context.l10n.restoreSamples),
           ),
         ],
       ),

@@ -37,26 +37,22 @@ abstract final class Corners {
   static const pill = Radius.circular(999);
 }
 
-/// Label and colors for each live status, shared by every screen.
+/// Colors for each live status, shared by every screen. The words are in
+/// `text/texts.dart` (`statusLabel`).
 class StatusStyle {
-  const StatusStyle(this.label, this.foreground, this.background);
+  const StatusStyle(this.foreground, this.background);
 
-  final String label;
   final Color foreground;
   final Color background;
 
   static StatusStyle of(LiveStatus status) => switch (status) {
-    LiveStatus.seatsFree => const StatusStyle('Seats free', Color(0xFF1E7A4F), Color(0xFFE2F4EA)),
-    LiveStatus.normal => const StatusStyle('Normal', Color(0xFF8A6400), Color(0xFFFFF3D3)),
-    LiveStatus.busy => const StatusStyle('Busy', Color(0xFFB4530F), Color(0xFFFDEBDC)),
-    LiveStatus.full => const StatusStyle('Full', Color(0xFFB42318), Color(0xFFFCE4E1)),
-    LiveStatus.closed => const StatusStyle('Closed', AppColors.inkMuted, AppColors.fill),
-    LiveStatus.outdated => const StatusStyle(
-      'Not updated lately',
-      AppColors.inkMuted,
-      AppColors.fill,
-    ),
-    LiveStatus.noLiveData => const StatusStyle('No live data', AppColors.inkFaint, AppColors.fill),
+    LiveStatus.seatsFree => const StatusStyle(Color(0xFF1E7A4F), Color(0xFFE2F4EA)),
+    LiveStatus.normal => const StatusStyle(Color(0xFF8A6400), Color(0xFFFFF3D3)),
+    LiveStatus.busy => const StatusStyle(Color(0xFFB4530F), Color(0xFFFDEBDC)),
+    LiveStatus.full => const StatusStyle(Color(0xFFB42318), Color(0xFFFCE4E1)),
+    LiveStatus.closed => const StatusStyle(AppColors.inkMuted, AppColors.fill),
+    LiveStatus.outdated => const StatusStyle(AppColors.inkMuted, AppColors.fill),
+    LiveStatus.noLiveData => const StatusStyle(AppColors.inkFaint, AppColors.fill),
   };
 }
 
@@ -68,7 +64,13 @@ ThemeData buildAppTheme() {
     surface: AppColors.surface,
     onSurface: AppColors.ink,
   );
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true, fontFamily: 'PlusJakartaSans');
+  final base = ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: 'PlusJakartaSans',
+    // Japanese text (kana + common kanji) falls back to a bundled subset of Noto Sans JP.
+    fontFamilyFallback: const ['NotoSansJP'],
+  );
   final text = base.textTheme.apply(bodyColor: AppColors.ink, displayColor: AppColors.ink);
 
   OutlineInputBorder border(Color color, [double width = 1]) => OutlineInputBorder(
@@ -124,6 +126,8 @@ ThemeData buildAppTheme() {
       side: const BorderSide(color: AppColors.line),
       shape: const StadiumBorder(),
       labelStyle: TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontFamilyFallback: const ['NotoSansJP'],
         fontWeight: FontWeight.w600,
         color: WidgetStateColor.resolveWith(
           (states) => states.contains(WidgetState.selected) ? Colors.white : AppColors.ink,

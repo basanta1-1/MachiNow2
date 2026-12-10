@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'setup_screen.dart';
+import '../../text/texts.dart';
 
 /// Restaurant side: the live screen staff keep open. One tap updates customers.
 class StaffView extends StatelessWidget {
@@ -46,11 +46,11 @@ class StaffView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.xs),
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Count seats exactly',
-                style: TextStyle(fontWeight: FontWeight.w700),
+              title: Text(
+                context.l10n.countSeatsTitle,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
-              subtitle: const Text('Optional. Use − / + instead of the three buttons.'),
+              subtitle: Text(context.l10n.countSeatsSubtitle),
               value: r.countsSeats,
               onChanged: (on) => state.updateMyRestaurant((current) => current.withCountMode(on)),
             ),
@@ -63,7 +63,7 @@ class StaffView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: state.canUndo ? state.undo : null,
                 icon: const Icon(Icons.undo_rounded),
-                label: const Text('Undo last tap'),
+                label: Text(context.l10n.undo),
               ),
             ),
             const SizedBox(width: Insets.md),
@@ -71,7 +71,7 @@ class StaffView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _openSetup(context),
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit setup'),
+                label: Text(context.l10n.editSetup),
               ),
             ),
           ],
@@ -99,18 +99,17 @@ class _Welcome extends StatelessWidget {
             children: [
               const BrandMark(size: 56),
               const SizedBox(height: Insets.lg),
-              Text('Show customers you have seats', style: textTheme.headlineSmall),
+              Text(context.l10n.welcomeTitle, style: textTheme.headlineSmall),
               const SizedBox(height: Insets.sm),
-              const Text(
-                'Set up once, then a single tap tells nearby customers if you have seats free, '
-                'are getting busy or are full.',
-                style: TextStyle(color: AppColors.inkMuted, fontSize: 16, height: 1.4),
+              Text(
+                context.l10n.welcomeBody,
+                style: const TextStyle(color: AppColors.inkMuted, fontSize: 16, height: 1.4),
               ),
               const SizedBox(height: Insets.xl),
-              for (final (icon, text) in const [
-                (Icons.touch_app_outlined, 'One tap to update, from any phone at the counter'),
-                (Icons.lock_outline_rounded, 'Only your staff can change your status'),
-                (Icons.schedule_rounded, 'Post a wait time so people know before they walk over'),
+              for (final (icon, text) in [
+                (Icons.touch_app_outlined, context.l10n.welcomePoint1),
+                (Icons.lock_outline_rounded, context.l10n.welcomePoint2),
+                (Icons.schedule_rounded, context.l10n.welcomePoint3),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: Insets.md),
@@ -127,10 +126,7 @@ class _Welcome extends StatelessWidget {
               const SizedBox(height: Insets.md),
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  onPressed: onStart,
-                  child: const Text('Set up your restaurant'),
-                ),
+                child: FilledButton(onPressed: onStart, child: Text(context.l10n.setUpRestaurant)),
               ),
             ],
           ),
@@ -165,7 +161,7 @@ class _OverviewPanel extends StatelessWidget {
                 ),
               ),
               Text(
-                r.isOpen ? 'Open' : 'Closed',
+                r.isOpen ? context.l10n.open : context.l10n.closed,
                 style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.inkMuted),
               ),
               const SizedBox(width: Insets.sm),
@@ -180,27 +176,26 @@ class _OverviewPanel extends StatelessWidget {
           const SizedBox(height: Insets.sm),
           Row(
             children: [
-              const Text('Customers see ', style: TextStyle(color: AppColors.inkMuted)),
+              Text(context.l10n.customersSee, style: const TextStyle(color: AppColors.inkMuted)),
               Flexible(child: StatusPill(status)),
             ],
           ),
           const SizedBox(height: Insets.sm),
           Text(
-            'Last update ${formatAgo(r.updatedAt, state.now)}',
+            context.l10n.lastUpdate(formatAgo(context.l10n, r.updatedAt, state.now)),
             style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
           ),
           if (!r.isVerified) ...[
             const SizedBox(height: Insets.md),
-            const Row(
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.verified_outlined, size: 18, color: AppColors.inkMuted),
-                SizedBox(width: Insets.sm),
+                const Icon(Icons.verified_outlined, size: 18, color: AppColors.inkMuted),
+                const SizedBox(width: Insets.sm),
                 Expanded(
                   child: Text(
-                    'Not verified yet. When MachiNow launches we check each restaurant once, '
-                    'and verified ones get a blue badge customers trust.',
-                    style: TextStyle(color: AppColors.inkMuted, fontSize: 13, height: 1.35),
+                    context.l10n.notVerifiedNote,
+                    style: const TextStyle(color: AppColors.inkMuted, fontSize: 13, height: 1.35),
                   ),
                 ),
               ],
@@ -214,10 +209,9 @@ class _OverviewPanel extends StatelessWidget {
                 color: Color(0xFFFFF3D3),
                 borderRadius: BorderRadius.all(Corners.sm),
               ),
-              child: const Text(
-                'No update for over 3 hours, so customers see "Not updated lately". '
-                'Tap a button below to go live again.',
-                style: TextStyle(color: Color(0xFF6B4E00), height: 1.35),
+              child: Text(
+                context.l10n.outdatedWarning,
+                style: const TextStyle(color: Color(0xFF6B4E00), height: 1.35),
               ),
             ),
           ],
@@ -259,9 +253,9 @@ class _QuickPanel extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         switch (level) {
-                          QuickLevel.seatsFree => 'Seats free',
-                          QuickLevel.gettingBusy => 'Getting busy',
-                          QuickLevel.full => 'Full',
+                          QuickLevel.seatsFree => context.l10n.levelSeatsFree,
+                          QuickLevel.gettingBusy => context.l10n.levelGettingBusy,
+                          QuickLevel.full => context.l10n.levelFull,
                         },
                         style: TextStyle(
                           color: selected ? Colors.white : style.foreground,
@@ -283,9 +277,9 @@ class _QuickPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(Insets.xs, Insets.xs, 0, Insets.xs),
-            child: SectionLabel('How is it right now?'),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.xs, Insets.xs, 0, Insets.xs),
+            child: SectionLabel(context.l10n.howIsItNow),
           ),
           Row(
             children: [
@@ -313,11 +307,13 @@ class _CountsPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('Exact counts'),
+          SectionLabel(context.l10n.exactCounts),
           _Counter(
-            label: 'Seats taken',
+            label: context.l10n.seatsTaken,
             value: '${r.seatsTaken} / ${r.seats}',
-            hint: r.seatsOpen == 0 ? 'All seats taken' : '${plural(r.seatsOpen, 'seat')} open',
+            hint: r.seatsOpen == 0
+                ? context.l10n.allSeatsTaken
+                : context.l10n.seatsOpenCount(r.seatsOpen),
             onMinus: r.seatsTaken > 0
                 ? () => state.updateMyRestaurant((c) => c.withSeatsTakenChangedBy(-1))
                 : null,
@@ -327,9 +323,9 @@ class _CountsPanel extends StatelessWidget {
           ),
           const Divider(height: Insets.xl),
           _Counter(
-            label: 'People waiting',
+            label: context.l10n.peopleWaiting,
             value: '${r.peopleWaiting}',
-            hint: 'Count people, not groups',
+            hint: context.l10n.countPeopleNotGroups,
             onMinus: r.peopleWaiting > 0
                 ? () => state.updateMyRestaurant((c) => c.withPeopleWaitingChangedBy(-1))
                 : null,
@@ -379,9 +375,9 @@ class _Counter extends StatelessWidget {
             ],
           ),
         ),
-        roundButton(Icons.remove_rounded, onMinus, '$label minus one'),
+        roundButton(Icons.remove_rounded, onMinus, context.l10n.minusOne(label)),
         const SizedBox(width: Insets.md),
-        roundButton(Icons.add_rounded, onPlus, '$label plus one'),
+        roundButton(Icons.add_rounded, onPlus, context.l10n.plusOne(label)),
       ],
     );
   }
@@ -401,14 +397,16 @@ class _WaitPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SectionLabel('Wait time (optional)'),
+          SectionLabel(context.l10n.waitTimeOptional),
           Wrap(
             spacing: Insets.sm,
             runSpacing: Insets.sm,
             children: [
               for (final minutes in _choices)
                 ChoiceChip(
-                  label: Text(minutes == 0 ? 'Not sure' : formatWait(minutes)),
+                  label: Text(
+                    minutes == 0 ? context.l10n.notSure : formatWait(context.l10n, minutes),
+                  ),
                   selected: restaurant.waitMinutes == minutes,
                   showCheckmark: false,
                   onSelected: (_) => state.updateMyRestaurant((c) => c.withWaitMinutes(minutes)),

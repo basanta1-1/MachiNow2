@@ -1,0 +1,358 @@
+{
+  "@@locale": "en",
+  "appTagPreview": "TOKYO · PREVIEW",
+  "modeCustomer": "Find a table",
+  "modeStaff": "Restaurant staff",
+  "languageToggle": "日本語",
+  "languageToggleTooltip": "Change language",
+  "seatAlert": "{name} has seats free now",
+  "@seatAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatAlertView": "View",
+  "searchHint": "Search curry, momo, biryani, a name…",
+  "clearSearch": "Clear search",
+  "filterAll": "All",
+  "filterSeatsFree": "Seats free",
+  "filterFollowing": "Following",
+  "resultsCount": "{count, plural, =1{1 restaurant nearby} other{{count} restaurants nearby}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortTooltip": "Sort",
+  "sortNearest": "Nearest first",
+  "sortSeatsFree": "Seats free first",
+  "yourName": "Your name",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "hiName": "Hi, {name}",
+  "@hiName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "distancesFromYou": "Distances from your location",
+  "distancesFromShibuya": "Distances from Shibuya Station",
+  "useMyLocation": "Use my location",
+  "noResultsTitle": "No restaurants match",
+  "noResultsBody": "Try another dish or clear the filter.",
+  "restoreTitle": "Restore sample restaurants?",
+  "restoreBody": "The made-up sample restaurants go back to how they started. Your own restaurant, if you set one up on this phone, is kept.",
+  "cancel": "Cancel",
+  "restore": "Restore",
+  "previewNote": "Preview version: restaurants and numbers are samples.",
+  "restoreSamples": "Restore sample restaurants",
+  "distanceWalk": "{distance} · {minutes} min",
+  "@distanceWalk": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutWalk": "about {minutes} min walk",
+  "@aboutWalk": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedAgo": "Updated {ago}",
+  "@updatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "notJoinedShort": "Hasn't joined yet",
+  "noLongerListed": "This restaurant is no longer listed.",
+  "directions": "Directions",
+  "notifyMe": "Notify me",
+  "following": "Following",
+  "stoppedFollowing": "Stopped following {name}",
+  "@stoppedFollowing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "willNotify": "We'll tell you when {name} has seats free",
+  "@willNotify": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notJoinedLong": "This restaurant hasn't joined MachiNow yet, so there are no live updates.",
+  "closedNow": "Closed right now.",
+  "outdatedLong": "Staff have not posted an update for a while, so we are not showing an old status.",
+  "rightNow": "Right now",
+  "metricSeatsOpen": "Seats open",
+  "metricWaiting": "Waiting",
+  "metricWait": "Wait",
+  "metricNone": "None",
+  "metricAsk": "Ask",
+  "usuallyBusy": "Usually busy",
+  "trustJoined": "Only this restaurant's own staff can post its status. Last update {ago}.",
+  "@trustJoined": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "trustNotJoined": "Only a restaurant's own staff can post updates, so nobody can post fake ones.",
+  "countSeatsTitle": "Count seats exactly",
+  "countSeatsSubtitle": "Optional. Use − / + instead of the three buttons.",
+  "undo": "Undo last tap",
+  "editSetup": "Edit setup",
+  "welcomeTitle": "Show customers you have seats",
+  "welcomeBody": "Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.",
+  "welcomePoint1": "One tap to update, from any phone at the counter",
+  "welcomePoint2": "Only your staff can change your status",
+  "welcomePoint3": "Post a wait time so people know before they walk over",
+  "setUpRestaurant": "Set up your restaurant",
+  "open": "Open",
+  "closed": "Closed",
+  "customersSee": "Customers see ",
+  "lastUpdate": "Last update {ago}",
+  "@lastUpdate": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "notVerifiedNote": "Not verified yet. When MachiNow launches we check each restaurant once, and verified ones get a blue badge customers trust.",
+  "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
+  "levelSeatsFree": "Seats free",
+  "levelGettingBusy": "Getting busy",
+  "levelFull": "Full",
+  "howIsItNow": "How is it right now?",
+  "exactCounts": "Exact counts",
+  "seatsTaken": "Seats taken",
+  "allSeatsTaken": "All seats taken",
+  "seatsOpenCount": "{count, plural, =1{1 seat open} other{{count} seats open}}",
+  "@seatsOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaiting": "People waiting",
+  "countPeopleNotGroups": "Count people, not groups",
+  "minusOne": "{label} minus one",
+  "@minusOne": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "plusOne": "{label} plus one",
+  "@plusOne": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "waitTimeOptional": "Wait time (optional)",
+  "notSure": "Not sure",
+  "liveNow": "You're live on MachiNow",
+  "setupSaved": "Setup saved",
+  "editSetupTitle": "Edit setup",
+  "restaurantName": "Restaurant name",
+  "enterName": "Enter your restaurant's name",
+  "area": "Area",
+  "areaHint": "e.g. Shibuya",
+  "enterArea": "Enter the area",
+  "numberOfSeats": "Number of seats",
+  "seatsRange": "Enter a number from 1 to {max}",
+  "@seatsRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerPerson": "Price per person",
+  "priceUnder1000": "Under ¥1,000",
+  "price1000to2000": "¥1,000–2,000",
+  "priceOver2000": "Over ¥2,000",
+  "whatYouServe": "What you serve",
+  "pickAtLeastOne": "Pick at least one",
+  "usuallyBusyAt": "Usually busy at",
+  "saveAndGoLive": "Save and go live",
+  "saveChanges": "Save changes",
+  "location": "Location",
+  "notPinned": "Not pinned yet. Stand inside your restaurant and tap the button.",
+  "pinnedSample": "Pinned at Shibuya Station (test spot). Customers will see the wrong distance.",
+  "pinnedAt": "Pinned at {coords}",
+  "@pinnedAt": {
+    "placeholders": {
+      "coords": {
+        "type": "String"
+      }
+    }
+  },
+  "pinMissing": "Pin your restaurant so customers can find it",
+  "pinHere": "Pin at my current location",
+  "pinAgain": "Pin again here",
+  "openSettings": "Open settings to allow location",
+  "useSampleSpot": "Testing? Use Shibuya Station instead",
+  "locServiceOff": "Location is turned off on this phone. Turn it on and try again.",
+  "locDenied": "MachiNow needs location permission to pin your restaurant.",
+  "locDeniedForever": "Location permission is blocked for MachiNow.",
+  "locUnavailable": "Couldn't get a location. Try again near a window.",
+  "statusSeatsFree": "Seats free",
+  "statusNormal": "Normal",
+  "statusBusy": "Busy",
+  "statusFull": "Full",
+  "statusClosed": "Closed",
+  "statusOutdated": "Not updated lately",
+  "statusNoLiveData": "No live data",
+  "statusLabel": "Status: {status}",
+  "@statusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "verifiedTooltip": "Verified by MachiNow",
+  "verified": "Verified",
+  "badgeSeatsTakenOf": "{taken}/{seats} seats taken",
+  "@badgeSeatsTakenOf": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      },
+      "taken": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeSeatsAvailable": "Seats available",
+  "badgeGettingBusy": "Getting busy",
+  "badgeAllTaken": "All seats taken",
+  "sentenceSeatsFree": "Seats available now",
+  "sentenceGettingBusy": "Getting busy, you may wait a little",
+  "sentenceFull": "All seats taken right now",
+  "sentenceAllSeatsTaken": "All {seats} seats taken",
+  "@sentenceAllSeatsTaken": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "sentenceSeatsOpenOf": "{count, plural, =1{1 seat open of {seats}} other{{count} seats open of {seats}}}",
+  "@sentenceSeatsOpenOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "askAtDoor": "Ask at the door",
+  "waitSuffix": "{wait} wait",
+  "@waitSuffix": {
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "noWait": "No wait",
+  "waitMinutes": "~{minutes} min",
+  "@waitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "waitHours": "~{hours} h",
+  "@waitHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "waitHoursMinutes": "~{hours} h {minutes} min",
+  "@waitHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoNever": "never",
+  "agoJustNow": "just now",
+  "agoMinutes": "{minutes}m ago",
+  "@agoMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{hours}h ago",
+  "@agoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{days}d ago",
+  "@agoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hintQuieterFrom": "Usually quieter from {hour}:00",
+  "@hintQuieterFrom": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "hintGoNow": "Gets busy at {hour}:00, go now",
+  "@hintGoNow": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  }
+}

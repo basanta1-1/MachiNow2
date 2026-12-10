@@ -9,11 +9,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   geolocator: ^14.2.0
+  intl: any
   material_ui: ^1.1.0
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
 
+  cupertino_ui: ^1.1.8
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -21,6 +25,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
 
 flutter:
+  generate: true
   uses-material-design: true
   fonts:
     - family: PlusJakartaSans
@@ -34,6 +39,9 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-800.ttf
           weight: 800
+    - family: NotoSansJP
+      fonts:
+        - asset: assets/fonts/NotoSansJP-400.ttf
 
 flutter_launcher_icons:
   android: true

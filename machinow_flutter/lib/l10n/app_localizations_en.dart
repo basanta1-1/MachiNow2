@@ -1,0 +1,542 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTagPreview => 'TOKYO · PREVIEW';
+
+  @override
+  String get modeCustomer => 'Find a table';
+
+  @override
+  String get modeStaff => 'Restaurant staff';
+
+  @override
+  String get languageToggle => '日本語';
+
+  @override
+  String get languageToggleTooltip => 'Change language';
+
+  @override
+  String seatAlert(String name) {
+    return '$name has seats free now';
+  }
+
+  @override
+  String get seatAlertView => 'View';
+
+  @override
+  String get searchHint => 'Search curry, momo, biryani, a name…';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterSeatsFree => 'Seats free';
+
+  @override
+  String get filterFollowing => 'Following';
+
+  @override
+  String resultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restaurants nearby',
+      one: '1 restaurant nearby',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sortTooltip => 'Sort';
+
+  @override
+  String get sortNearest => 'Nearest first';
+
+  @override
+  String get sortSeatsFree => 'Seats free first';
+
+  @override
+  String get yourName => 'Your name';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String hiName(String name) {
+    return 'Hi, $name';
+  }
+
+  @override
+  String get distancesFromYou => 'Distances from your location';
+
+  @override
+  String get distancesFromShibuya => 'Distances from Shibuya Station';
+
+  @override
+  String get useMyLocation => 'Use my location';
+
+  @override
+  String get noResultsTitle => 'No restaurants match';
+
+  @override
+  String get noResultsBody => 'Try another dish or clear the filter.';
+
+  @override
+  String get restoreTitle => 'Restore sample restaurants?';
+
+  @override
+  String get restoreBody =>
+      'The made-up sample restaurants go back to how they started. Your own restaurant, if you set one up on this phone, is kept.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get previewNote =>
+      'Preview version: restaurants and numbers are samples.';
+
+  @override
+  String get restoreSamples => 'Restore sample restaurants';
+
+  @override
+  String distanceWalk(String distance, int minutes) {
+    return '$distance · $minutes min';
+  }
+
+  @override
+  String aboutWalk(int minutes) {
+    return 'about $minutes min walk';
+  }
+
+  @override
+  String updatedAgo(String ago) {
+    return 'Updated $ago';
+  }
+
+  @override
+  String get notJoinedShort => 'Hasn\'t joined yet';
+
+  @override
+  String get noLongerListed => 'This restaurant is no longer listed.';
+
+  @override
+  String get directions => 'Directions';
+
+  @override
+  String get notifyMe => 'Notify me';
+
+  @override
+  String get following => 'Following';
+
+  @override
+  String stoppedFollowing(String name) {
+    return 'Stopped following $name';
+  }
+
+  @override
+  String willNotify(String name) {
+    return 'We\'ll tell you when $name has seats free';
+  }
+
+  @override
+  String get notJoinedLong =>
+      'This restaurant hasn\'t joined MachiNow yet, so there are no live updates.';
+
+  @override
+  String get closedNow => 'Closed right now.';
+
+  @override
+  String get outdatedLong =>
+      'Staff have not posted an update for a while, so we are not showing an old status.';
+
+  @override
+  String get rightNow => 'Right now';
+
+  @override
+  String get metricSeatsOpen => 'Seats open';
+
+  @override
+  String get metricWaiting => 'Waiting';
+
+  @override
+  String get metricWait => 'Wait';
+
+  @override
+  String get metricNone => 'None';
+
+  @override
+  String get metricAsk => 'Ask';
+
+  @override
+  String get usuallyBusy => 'Usually busy';
+
+  @override
+  String trustJoined(String ago) {
+    return 'Only this restaurant\'s own staff can post its status. Last update $ago.';
+  }
+
+  @override
+  String get trustNotJoined =>
+      'Only a restaurant\'s own staff can post updates, so nobody can post fake ones.';
+
+  @override
+  String get countSeatsTitle => 'Count seats exactly';
+
+  @override
+  String get countSeatsSubtitle =>
+      'Optional. Use − / + instead of the three buttons.';
+
+  @override
+  String get undo => 'Undo last tap';
+
+  @override
+  String get editSetup => 'Edit setup';
+
+  @override
+  String get welcomeTitle => 'Show customers you have seats';
+
+  @override
+  String get welcomeBody =>
+      'Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.';
+
+  @override
+  String get welcomePoint1 =>
+      'One tap to update, from any phone at the counter';
+
+  @override
+  String get welcomePoint2 => 'Only your staff can change your status';
+
+  @override
+  String get welcomePoint3 =>
+      'Post a wait time so people know before they walk over';
+
+  @override
+  String get setUpRestaurant => 'Set up your restaurant';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get closed => 'Closed';
+
+  @override
+  String get customersSee => 'Customers see ';
+
+  @override
+  String lastUpdate(String ago) {
+    return 'Last update $ago';
+  }
+
+  @override
+  String get notVerifiedNote =>
+      'Not verified yet. When MachiNow launches we check each restaurant once, and verified ones get a blue badge customers trust.';
+
+  @override
+  String get outdatedWarning =>
+      'No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.';
+
+  @override
+  String get levelSeatsFree => 'Seats free';
+
+  @override
+  String get levelGettingBusy => 'Getting busy';
+
+  @override
+  String get levelFull => 'Full';
+
+  @override
+  String get howIsItNow => 'How is it right now?';
+
+  @override
+  String get exactCounts => 'Exact counts';
+
+  @override
+  String get seatsTaken => 'Seats taken';
+
+  @override
+  String get allSeatsTaken => 'All seats taken';
+
+  @override
+  String seatsOpenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats open',
+      one: '1 seat open',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get peopleWaiting => 'People waiting';
+
+  @override
+  String get countPeopleNotGroups => 'Count people, not groups';
+
+  @override
+  String minusOne(String label) {
+    return '$label minus one';
+  }
+
+  @override
+  String plusOne(String label) {
+    return '$label plus one';
+  }
+
+  @override
+  String get waitTimeOptional => 'Wait time (optional)';
+
+  @override
+  String get notSure => 'Not sure';
+
+  @override
+  String get liveNow => 'You\'re live on MachiNow';
+
+  @override
+  String get setupSaved => 'Setup saved';
+
+  @override
+  String get editSetupTitle => 'Edit setup';
+
+  @override
+  String get restaurantName => 'Restaurant name';
+
+  @override
+  String get enterName => 'Enter your restaurant\'s name';
+
+  @override
+  String get area => 'Area';
+
+  @override
+  String get areaHint => 'e.g. Shibuya';
+
+  @override
+  String get enterArea => 'Enter the area';
+
+  @override
+  String get numberOfSeats => 'Number of seats';
+
+  @override
+  String seatsRange(int max) {
+    return 'Enter a number from 1 to $max';
+  }
+
+  @override
+  String get pricePerPerson => 'Price per person';
+
+  @override
+  String get priceUnder1000 => 'Under ¥1,000';
+
+  @override
+  String get price1000to2000 => '¥1,000–2,000';
+
+  @override
+  String get priceOver2000 => 'Over ¥2,000';
+
+  @override
+  String get whatYouServe => 'What you serve';
+
+  @override
+  String get pickAtLeastOne => 'Pick at least one';
+
+  @override
+  String get usuallyBusyAt => 'Usually busy at';
+
+  @override
+  String get saveAndGoLive => 'Save and go live';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String get notPinned =>
+      'Not pinned yet. Stand inside your restaurant and tap the button.';
+
+  @override
+  String get pinnedSample =>
+      'Pinned at Shibuya Station (test spot). Customers will see the wrong distance.';
+
+  @override
+  String pinnedAt(String coords) {
+    return 'Pinned at $coords';
+  }
+
+  @override
+  String get pinMissing => 'Pin your restaurant so customers can find it';
+
+  @override
+  String get pinHere => 'Pin at my current location';
+
+  @override
+  String get pinAgain => 'Pin again here';
+
+  @override
+  String get openSettings => 'Open settings to allow location';
+
+  @override
+  String get useSampleSpot => 'Testing? Use Shibuya Station instead';
+
+  @override
+  String get locServiceOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
+
+  @override
+  String get locDenied =>
+      'MachiNow needs location permission to pin your restaurant.';
+
+  @override
+  String get locDeniedForever => 'Location permission is blocked for MachiNow.';
+
+  @override
+  String get locUnavailable =>
+      'Couldn\'t get a location. Try again near a window.';
+
+  @override
+  String get statusSeatsFree => 'Seats free';
+
+  @override
+  String get statusNormal => 'Normal';
+
+  @override
+  String get statusBusy => 'Busy';
+
+  @override
+  String get statusFull => 'Full';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
+  String get statusOutdated => 'Not updated lately';
+
+  @override
+  String get statusNoLiveData => 'No live data';
+
+  @override
+  String statusLabel(String status) {
+    return 'Status: $status';
+  }
+
+  @override
+  String get verifiedTooltip => 'Verified by MachiNow';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String badgeSeatsTakenOf(int seats, int taken) {
+    return '$taken/$seats seats taken';
+  }
+
+  @override
+  String get badgeSeatsAvailable => 'Seats available';
+
+  @override
+  String get badgeGettingBusy => 'Getting busy';
+
+  @override
+  String get badgeAllTaken => 'All seats taken';
+
+  @override
+  String get sentenceSeatsFree => 'Seats available now';
+
+  @override
+  String get sentenceGettingBusy => 'Getting busy, you may wait a little';
+
+  @override
+  String get sentenceFull => 'All seats taken right now';
+
+  @override
+  String sentenceAllSeatsTaken(int seats) {
+    return 'All $seats seats taken';
+  }
+
+  @override
+  String sentenceSeatsOpenOf(int count, int seats) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats open of $seats',
+      one: '1 seat open of $seats',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get askAtDoor => 'Ask at the door';
+
+  @override
+  String waitSuffix(String wait) {
+    return '$wait wait';
+  }
+
+  @override
+  String get noWait => 'No wait';
+
+  @override
+  String waitMinutes(int minutes) {
+    return '~$minutes min';
+  }
+
+  @override
+  String waitHours(int hours) {
+    return '~$hours h';
+  }
+
+  @override
+  String waitHoursMinutes(int hours, int minutes) {
+    return '~$hours h $minutes min';
+  }
+
+  @override
+  String get agoNever => 'never';
+
+  @override
+  String get agoJustNow => 'just now';
+
+  @override
+  String agoMinutes(int minutes) {
+    return '${minutes}m ago';
+  }
+
+  @override
+  String agoHours(int hours) {
+    return '${hours}h ago';
+  }
+
+  @override
+  String agoDays(int days) {
+    return '${days}d ago';
+  }
+
+  @override
+  String hintQuieterFrom(int hour) {
+    return 'Usually quieter from $hour:00';
+  }
+
+  @override
+  String hintGoNow(int hour) {
+    return 'Gets busy at $hour:00, go now';
+  }
+}

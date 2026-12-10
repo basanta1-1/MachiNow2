@@ -63,7 +63,7 @@ void main() {
     });
 
     test('a restaurant that never posted is outdated', () {
-      final never = Restaurant(id: 'x', name: 'n', area: 'a', latitude: 0, longitude: 0);
+      const never = Restaurant(id: 'x', name: 'n', area: 'a', latitude: 0, longitude: 0);
       expect(never.statusAt(now), LiveStatus.outdated);
     });
   });

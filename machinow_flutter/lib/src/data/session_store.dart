@@ -10,6 +10,7 @@ class SessionStore {
 
   static const _customerNameKey = 'customer_name';
   static const _myRestaurantKey = 'my_restaurant_id';
+  static const _languageKey = 'language_code';
   static const _followedKey = 'followed_restaurant_ids';
   static const maxCustomerNameLength = 40;
   static const maxFollowed = 50;
@@ -39,6 +40,11 @@ class SessionStore {
     final limited = ids.length > maxFollowed ? ids.skip(ids.length - maxFollowed) : ids;
     return _prefs.setStringList(_followedKey, limited.toList());
   }
+
+  /// 'en' or 'ja' when the user picked a language; null = follow the phone.
+  String? get languageCode => _prefs.getString(_languageKey);
+
+  Future<void> setLanguageCode(String code) => _prefs.setString(_languageKey, code);
 
   String? get myRestaurantId => _prefs.getString(_myRestaurantKey);
 

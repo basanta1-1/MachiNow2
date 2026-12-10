@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
 import '../../domain/cuisines.dart';
-import '../../domain/customer_text.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../text/texts.dart';
 
 /// What a customer sees after tapping a restaurant. Read-only by design.
 class RestaurantDetailScreen extends StatelessWidget {
@@ -26,7 +26,7 @@ class RestaurantDetailScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(),
           body: r == null
-              ? const Center(child: Text('This restaurant is no longer listed.'))
+              ? Center(child: Text(context.l10n.noLongerListed))
               : _DetailBody(restaurant: r, state: state),
         );
       },
@@ -53,7 +53,11 @@ class _DetailBody extends StatelessWidget {
       children: [
         RestaurantName(r.name, isVerified: r.isVerified, style: textTheme.headlineSmall),
         const SizedBox(height: Insets.sm),
-        Wrap(spacing: 6, runSpacing: 6, children: [for (final c in r.cuisines) Tag(c)]),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [for (final c in r.cuisines) Tag(cuisineName(context, c))],
+        ),
         const SizedBox(height: Insets.md),
         Row(
           children: [
@@ -65,7 +69,7 @@ class _DetailBody extends StatelessWidget {
                   r.area,
                   if (r.priceLevel > 0) priceLabel(r.priceLevel),
                   formatDistance(meters),
-                  'about ${walkMinutes(meters)} min walk',
+                  context.l10n.aboutWalk(walkMinutes(meters)),
                 ].join(' · '),
                 style: const TextStyle(color: AppColors.inkMuted),
               ),
@@ -113,7 +117,7 @@ class _Actions extends StatelessWidget {
             builder: (context, followLink) => FilledButton.icon(
               onPressed: followLink,
               icon: const Icon(Icons.directions_walk_rounded),
-              label: const Text('Directions'),
+              label: Text(context.l10n.directions),
             ),
           ),
         ),
@@ -133,7 +137,7 @@ class _Actions extends StatelessWidget {
               icon: Icon(
                 following ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
               ),
-              label: Text(following ? 'Following' : 'Notify me'),
+              label: Text(following ? context.l10n.filterFollowing : context.l10n.notifyMe),
             ),
           ),
         ],
@@ -143,15 +147,14 @@ class _Actions extends StatelessWidget {
 
   Future<void> _toggleFollow(BuildContext context, bool following) async {
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
     await state.setFollowing(restaurant.id, follow: !following);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(
-            following
-                ? 'Stopped following ${restaurant.name}'
-                : 'We\'ll tell you when ${restaurant.name} has seats free',
+            following ? l10n.stoppedFollowing(restaurant.name) : l10n.willNotify(restaurant.name),
           ),
         ),
       );
@@ -168,14 +171,12 @@ class _LiveSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final r = restaurant;
     final headline = switch (status) {
-      LiveStatus.noLiveData =>
-        "This restaurant hasn't joined MachiNow yet, so there are no live updates.",
-      LiveStatus.closed => 'Closed right now.',
-      LiveStatus.outdated =>
-        'Staff have not posted an update for a while, so we are not showing an old status.',
-      _ => seatsSentence(r),
+      LiveStatus.noLiveData => context.l10n.notJoinedLong,
+      LiveStatus.closed => context.l10n.closedNow,
+      LiveStatus.outdated => context.l10n.outdatedLong,
+      _ => seatsSentence(context.l10n, r),
     };
-    final wait = waitText(r);
+    final wait = waitText(context.l10n, r);
     final isLive =
         status == LiveStatus.seatsFree ||
         status == LiveStatus.normal ||
@@ -185,7 +186,7 @@ class _LiveSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('Right now'),
+        SectionLabel(context.l10n.rightNow),
         StatusPill(status, large: true),
         const SizedBox(height: Insets.md),
         Text(headline, style: const TextStyle(fontSize: 16, height: 1.35)),
@@ -196,20 +197,23 @@ class _LiveSection extends StatelessWidget {
             children: [
               if (r.countsSeats) ...[
                 Expanded(
-                  child: _Metric(label: 'Seats open', value: '${r.seatsOpen}/${r.seats}'),
+                  child: _Metric(
+                    label: context.l10n.metricSeatsOpen,
+                    value: '${r.seatsOpen}/${r.seats}',
+                  ),
                 ),
                 Expanded(
-                  child: _Metric(label: 'Waiting', value: '${r.peopleWaiting}'),
+                  child: _Metric(label: context.l10n.metricWaiting, value: '${r.peopleWaiting}'),
                 ),
               ],
               Expanded(
                 child: _Metric(
-                  label: 'Wait',
+                  label: context.l10n.metricWait,
                   value: wait == null
-                      ? 'None'
+                      ? context.l10n.metricNone
                       : r.waitNotPosted
-                      ? 'Ask'
-                      : formatWait(r.waitMinutes),
+                      ? context.l10n.metricAsk
+                      : formatWait(context.l10n, r.waitMinutes),
                 ),
               ),
             ],
@@ -256,8 +260,8 @@ class _BusyHours extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('Usually busy'),
-        if (bestTimeHint(hours, now) case final hint?) ...[
+        SectionLabel(context.l10n.usuallyBusy),
+        if (bestTimeText(context.l10n, hours, now) case final hint?) ...[
           Container(
             padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
             margin: const EdgeInsets.only(bottom: Insets.md),
@@ -325,9 +329,8 @@ class _TrustNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = restaurant.hasJoined
-        ? 'Only this restaurant\'s own staff can post its status. '
-              'Last update ${formatAgo(restaurant.updatedAt, now)}.'
-        : 'Only a restaurant\'s own staff can post updates, so nobody can post fake ones.';
+        ? context.l10n.trustJoined(formatAgo(context.l10n, restaurant.updatedAt, now))
+        : context.l10n.trustNotJoined;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

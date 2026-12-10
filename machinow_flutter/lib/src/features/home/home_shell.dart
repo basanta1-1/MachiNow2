@@ -9,6 +9,7 @@ import '../../widgets/common.dart';
 import '../customer/customer_view.dart';
 import '../customer/restaurant_detail_screen.dart';
 import '../staff/staff_view.dart';
+import '../../text/texts.dart';
 
 /// Top of the app: brand header and the Customer / Restaurant staff switch.
 /// Also shows "seats free now" alerts for restaurants the customer follows.
@@ -49,11 +50,11 @@ class _HomeShellState extends State<HomeShell> {
             children: [
               const Icon(Icons.notifications_active_rounded, color: Colors.white),
               const SizedBox(width: Insets.md),
-              Expanded(child: Text('${restaurant.name} has seats free now')),
+              Expanded(child: Text(context.l10n.seatAlert(restaurant.name))),
             ],
           ),
           action: SnackBarAction(
-            label: 'View',
+            label: context.l10n.seatAlertView,
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => RestaurantDetailScreen(state: state, restaurantId: restaurant.id),
@@ -115,10 +116,23 @@ class _Header extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Insets.sm),
-              const Tag(
-                'TOKYO · PREVIEW',
+              Tag(
+                context.l10n.appTagPreview,
                 color: AppColors.brandDark,
                 background: AppColors.brandSoft,
+              ),
+              const SizedBox(width: Insets.xs),
+              Tooltip(
+                message: context.l10n.languageToggleTooltip,
+                child: TextButton(
+                  onPressed: () => state.setLanguage(context.isJapanese ? 'en' : 'ja'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.ink,
+                    minimumSize: const Size(44, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+                  ),
+                  child: Text(context.l10n.languageToggle),
+                ),
               ),
             ],
           ),
@@ -147,8 +161,8 @@ class _ModeSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _segment(AppMode.customer, Icons.explore_outlined, 'Find a table'),
-          _segment(AppMode.staff, Icons.storefront_outlined, 'Restaurant staff'),
+          _segment(AppMode.customer, Icons.explore_outlined, context.l10n.modeCustomer),
+          _segment(AppMode.staff, Icons.storefront_outlined, context.l10n.modeStaff),
         ],
       ),
     );
@@ -170,7 +184,7 @@ class _ModeSwitch extends StatelessWidget {
               color: selected ? AppColors.surface : Colors.transparent,
               borderRadius: const BorderRadius.all(Corners.sm),
               boxShadow: selected
-                  ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))]
+                  ? [const BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))]
                   : null,
             ),
             child: Row(

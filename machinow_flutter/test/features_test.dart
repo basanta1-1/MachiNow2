@@ -1,31 +1,37 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:machinow/src/domain/customer_text.dart';
+import 'package:machinow/src/domain/best_time.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/state/app_state.dart';
 
 import 'helpers.dart';
 
 void main() {
-  group('bestTimeHint', () {
+  group('bestTime', () {
     DateTime at(int hour) => DateTime(2026, 12, 10, hour, 15);
     const lunchAndDinner = [12, 13, 18, 19, 20];
 
     test('busy now: says when it gets quieter', () {
-      expect(bestTimeHint(lunchAndDinner, at(12)), 'Usually quieter from 14:00');
-      expect(bestTimeHint(lunchAndDinner, at(19)), 'Usually quieter from 21:00');
+      expect(
+        bestTime(lunchAndDinner, at(12)),
+        isA<QuieterFrom>().having((b) => b.hour, 'hour', 14),
+      );
+      expect(
+        bestTime(lunchAndDinner, at(19)),
+        isA<QuieterFrom>().having((b) => b.hour, 'hour', 21),
+      );
     });
 
     test('rush coming up: says go now', () {
-      expect(bestTimeHint(lunchAndDinner, at(17)), 'Gets busy at 18:00, go now');
+      expect(bestTime(lunchAndDinner, at(17)), isA<GoBefore>().having((b) => b.hour, 'hour', 18));
     });
 
     test('quiet and no rush coming: nothing to say', () {
-      expect(bestTimeHint(lunchAndDinner, at(15)), isNull);
-      expect(bestTimeHint(const [], at(12)), isNull);
+      expect(bestTime(lunchAndDinner, at(15)), isNull);
+      expect(bestTime(const [], at(12)), isNull);
     });
 
     test('busy until closing: nothing to promise', () {
-      expect(bestTimeHint(const [22, 23], at(22)), isNull);
+      expect(bestTime(const [22, 23], at(22)), isNull);
     });
   });
 
@@ -51,6 +57,12 @@ void main() {
     final ranks = list.map((r) => seatsFreeFirstRank(r.statusAt(testNow))).toList();
     expect(ranks, [...ranks]..sort());
     expect(list.first.statusAt(testNow), LiveStatus.seatsFree);
+    state.dispose();
+  });
+
+  test('search understands Japanese dish names', () async {
+    final state = await makeState();
+    expect(state.nearbyRestaurants(query: 'ビリヤニ').map((r) => r.name), ['Biryani Palace']);
     state.dispose();
   });
 

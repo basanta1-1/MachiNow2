@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/cuisines.dart';
-import '../../domain/customer_text.dart';
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../text/texts.dart';
 
 /// One restaurant in the customer list.
 class RestaurantCard extends StatelessWidget {
@@ -56,7 +56,10 @@ class RestaurantCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Tag(
-                    '${formatDistance(distanceMeters)} · ${walkMinutes(distanceMeters)} min',
+                    context.l10n.distanceWalk(
+                      formatDistance(distanceMeters),
+                      walkMinutes(distanceMeters),
+                    ),
                     icon: Icons.near_me_outlined,
                     color: AppColors.brandDark,
                     background: AppColors.brandSoft,
@@ -67,7 +70,7 @@ class RestaurantCard extends StatelessWidget {
                   ),
                   if (r.hasJoined)
                     Text(
-                      '· Updated ${formatAgo(r.updatedAt, now)}',
+                      '· ${context.l10n.updatedAgo(formatAgo(context.l10n, r.updatedAt, now))}',
                       style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
                     ),
                 ],
@@ -79,7 +82,11 @@ class RestaurantCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20),
               ),
               const SizedBox(height: Insets.sm),
-              Wrap(spacing: 6, runSpacing: 6, children: [for (final c in r.cuisines) Tag(c)]),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [for (final c in r.cuisines) Tag(cuisineName(context, c))],
+              ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: Insets.md),
                 child: Divider(),
@@ -88,7 +95,7 @@ class RestaurantCard extends StatelessWidget {
                 children: [
                   StatusPill(status),
                   const Spacer(),
-                  Flexible(child: _trailing(r, status, isLive)),
+                  Flexible(child: _trailing(context, r, status, isLive)),
                 ],
               ),
             ],
@@ -98,17 +105,17 @@ class RestaurantCard extends StatelessWidget {
     );
   }
 
-  Widget _trailing(Restaurant r, LiveStatus status, bool isLive) {
+  Widget _trailing(BuildContext context, Restaurant r, LiveStatus status, bool isLive) {
     if (status == LiveStatus.noLiveData) {
-      return const Text(
-        "Hasn't joined yet",
-        style: TextStyle(color: AppColors.inkFaint, fontSize: 13),
+      return Text(
+        context.l10n.notJoinedShort,
+        style: const TextStyle(color: AppColors.inkFaint, fontSize: 13),
       );
     }
     if (!isLive) return const SizedBox.shrink();
-    final wait = waitText(r);
+    final wait = waitText(context.l10n, r);
     if (wait != null) return Tag(wait, icon: Icons.schedule_rounded);
-    if (r.countsSeats) return Tag(seatsBadge(r), icon: Icons.event_seat_outlined);
+    if (r.countsSeats) return Tag(seatsBadge(context.l10n, r), icon: Icons.event_seat_outlined);
     return const SizedBox.shrink();
   }
 }

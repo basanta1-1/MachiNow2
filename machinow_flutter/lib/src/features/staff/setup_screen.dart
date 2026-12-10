@@ -6,6 +6,7 @@ import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../text/texts.dart';
 
 /// Restaurant setup: done once, editable later.
 class SetupScreen extends StatefulWidget {
@@ -116,14 +117,14 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     navigator.pop();
     messenger.showSnackBar(
-      SnackBar(content: Text(_isNew ? 'You\'re live on MachiNow' : 'Setup saved')),
+      SnackBar(content: Text(_isNew ? context.l10n.liveNow : context.l10n.setupSaved)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isNew ? 'Set up your restaurant' : 'Edit setup')),
+      appBar: AppBar(title: Text(_isNew ? context.l10n.setUpRestaurant : context.l10n.editSetup)),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -136,30 +137,29 @@ class _SetupScreenState extends State<SetupScreen> {
                     controller: _name,
                     maxLength: Restaurant.maxNameLength,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Restaurant name',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.restaurantName,
                       counterText: '',
                     ),
-                    validator: (v) =>
-                        (v ?? '').trim().isEmpty ? 'Enter your restaurant\'s name' : null,
+                    validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.enterName : null,
                   ),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
                     controller: _area,
                     maxLength: Restaurant.maxAreaLength,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Area',
-                      hintText: 'e.g. Shibuya',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.area,
+                      hintText: context.l10n.areaHint,
                       counterText: '',
                     ),
-                    validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the area' : null,
+                    validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.enterArea : null,
                   ),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
                     controller: _seats,
                     keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Number of seats'),
+                    decoration: InputDecoration(labelText: context.l10n.numberOfSeats),
                     validator: _validateSeats,
                   ),
                 ],
@@ -170,15 +170,16 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionLabel('Price per person'),
+                  SectionLabel(context.l10n.pricePerPerson),
                   Wrap(
                     spacing: Insets.sm,
                     runSpacing: Insets.sm,
                     children: [
-                      for (final MapEntry(key: level, value: description)
-                          in priceDescriptions.entries)
+                      for (final level in priceLevels)
                         ChoiceChip(
-                          label: Text('${priceLabel(level)}  $description'),
+                          label: Text(
+                            '${priceLabel(level)}  ${priceDescription(context.l10n, level)}',
+                          ),
                           selected: _priceLevel == level,
                           showCheckmark: false,
                           onSelected: (on) => setState(() => _priceLevel = on ? level : 0),
@@ -186,14 +187,14 @@ class _SetupScreenState extends State<SetupScreen> {
                     ],
                   ),
                   const SizedBox(height: Insets.lg),
-                  const SectionLabel('What you serve'),
+                  SectionLabel(context.l10n.whatYouServe),
                   Wrap(
                     spacing: Insets.sm,
                     runSpacing: Insets.sm,
                     children: [
                       for (final tag in cuisineTags)
                         FilterChip(
-                          label: Text(tag),
+                          label: Text(cuisineName(context, tag)),
                           selected: _cuisines.contains(tag),
                           showCheckmark: false,
                           onSelected: (on) => setState(() {
@@ -203,7 +204,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         ),
                     ],
                   ),
-                  if (_showCuisineError) const _ErrorText('Pick at least one'),
+                  if (_showCuisineError) _ErrorText(context.l10n.pickAtLeastOne),
                 ],
               ),
             ),
@@ -212,7 +213,7 @@ class _SetupScreenState extends State<SetupScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SectionLabel('Usually busy at'),
+                  SectionLabel(context.l10n.usuallyBusyAt),
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
@@ -235,7 +236,7 @@ class _SetupScreenState extends State<SetupScreen> {
             const SizedBox(height: Insets.xl),
             FilledButton(
               onPressed: _locating || _saving ? null : _save,
-              child: Text(_isNew ? 'Save and go live' : 'Save changes'),
+              child: Text(_isNew ? context.l10n.saveAndGoLive : context.l10n.saveChanges),
             ),
           ],
         ),
@@ -246,7 +247,7 @@ class _SetupScreenState extends State<SetupScreen> {
   String? _validateSeats(String? value) {
     final seats = int.tryParse((value ?? '').trim());
     if (seats == null || seats < 1 || seats > Restaurant.maxSeats) {
-      return 'Enter a number from 1 to ${Restaurant.maxSeats}';
+      return context.l10n.seatsRange(Restaurant.maxSeats);
     }
     return null;
   }
@@ -255,17 +256,19 @@ class _SetupScreenState extends State<SetupScreen> {
     final pin = _pin;
     final String status;
     if (pin == null) {
-      status = 'Not pinned yet. Stand inside your restaurant and tap the button.';
+      status = context.l10n.notPinned;
     } else if (_pinIsSample) {
-      status = 'Pinned at Shibuya Station (test spot). Customers will see the wrong distance.';
+      status = context.l10n.pinnedSample;
     } else {
-      status = 'Pinned at ${pin.latitude.toStringAsFixed(5)}, ${pin.longitude.toStringAsFixed(5)}';
+      status = context.l10n.pinnedAt(
+        '${pin.latitude.toStringAsFixed(5)}, ${pin.longitude.toStringAsFixed(5)}',
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionLabel('Location'),
+        SectionLabel(context.l10n.location),
         Row(
           children: [
             Icon(
@@ -276,8 +279,8 @@ class _SetupScreenState extends State<SetupScreen> {
             Expanded(child: Text(status, style: const TextStyle(height: 1.35))),
           ],
         ),
-        if (_locationProblem != null) _ErrorText(_problemText(_locationProblem!)),
-        if (_showPinError) const _ErrorText('Pin your restaurant so customers can find it'),
+        if (_locationProblem != null) _ErrorText(_problemText(context.l10n, _locationProblem!)),
+        if (_showPinError) _ErrorText(context.l10n.pinMissing),
         const SizedBox(height: Insets.md),
         OutlinedButton.icon(
           onPressed: _locating ? null : _pinHere,
@@ -287,29 +290,24 @@ class _SetupScreenState extends State<SetupScreen> {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Icons.my_location_rounded),
-          label: Text(
-            pin == null || _pinIsSample ? 'Pin at my current location' : 'Pin again here',
-          ),
+          label: Text(pin == null || _pinIsSample ? context.l10n.pinHere : context.l10n.pinAgain),
         ),
         if (_locationProblem == LocationProblem.deniedForever)
           TextButton(
             onPressed: widget.state.openLocationSettings,
-            child: const Text('Open settings to allow location'),
+            child: Text(context.l10n.openSettings),
           ),
         if (pin == null)
-          TextButton(
-            onPressed: _useSampleSpot,
-            child: const Text('Testing? Use Shibuya Station instead'),
-          ),
+          TextButton(onPressed: _useSampleSpot, child: Text(context.l10n.useSampleSpot)),
       ],
     );
   }
 
-  static String _problemText(LocationProblem problem) => switch (problem) {
-    LocationProblem.serviceOff => 'Location is turned off on this phone. Turn it on and try again.',
-    LocationProblem.denied => 'MachiNow needs location permission to pin your restaurant.',
-    LocationProblem.deniedForever => 'Location permission is blocked for MachiNow.',
-    LocationProblem.unavailable => 'Couldn\'t get a location. Try again near a window.',
+  static String _problemText(AppLocalizations l, LocationProblem problem) => switch (problem) {
+    LocationProblem.serviceOff => l.locServiceOff,
+    LocationProblem.denied => l.locDenied,
+    LocationProblem.deniedForever => l.locDeniedForever,
+    LocationProblem.unavailable => l.locUnavailable,
   };
 }
 

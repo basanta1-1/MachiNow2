@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/restaurant.dart';
 import '../theme/app_theme.dart';
+import '../text/texts.dart';
 
 /// The app's mark: a warm square with a steaming bowl.
 class BrandMark extends StatelessWidget {
@@ -37,9 +38,10 @@ class StatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = StatusStyle.of(status);
+    final label = statusLabel(context.l10n, status);
     final dot = large ? 10.0 : 8.0;
     return Semantics(
-      label: 'Status: ${style.label}',
+      label: context.l10n.statusLabel(label),
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: large ? 14 : 10, vertical: large ? 8 : 5),
@@ -58,7 +60,7 @@ class StatusPill extends StatelessWidget {
             SizedBox(width: large ? 8 : 6),
             Flexible(
               child: Text(
-                style.label,
+                label,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: style.foreground,
@@ -175,12 +177,12 @@ class RestaurantName extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.only(left: 6),
                 child: Tooltip(
-                  message: 'Verified by MachiNow',
+                  message: context.l10n.verifiedTooltip,
                   child: Icon(
                     Icons.verified_rounded,
                     size: size,
                     color: AppColors.verified,
-                    semanticLabel: 'Verified',
+                    semanticLabel: context.l10n.verified,
                   ),
                 ),
               ),
