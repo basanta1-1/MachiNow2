@@ -273,28 +273,9 @@ class _OverviewPanel extends StatelessWidget {
             context.l10n.lastUpdate(formatAgo(context.l10n, r.updatedAt, state.now)),
             style: TextStyle(color: context.palette.inkFaint, fontSize: 13),
           ),
-          if (!r.isVerified) ...[
+          if (!r.isApproved) ...[
             const SizedBox(height: Insets.md),
-            Tag(
-              context.l10n.pendingReview,
-              icon: Icons.hourglass_top_rounded,
-              color: const Color(0xFF8A6400),
-              background: const Color(0xFFFFF1CC),
-            ),
-            const SizedBox(height: Insets.sm),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.verified_outlined, size: 18, color: context.palette.inkMuted),
-                const SizedBox(width: Insets.sm),
-                Expanded(
-                  child: Text(
-                    context.l10n.notVerifiedNote,
-                    style: TextStyle(color: context.palette.inkMuted, fontSize: 13, height: 1.35),
-                  ),
-                ),
-              ],
-            ),
+            _ReviewNote(rejected: r.review == ReviewStatus.rejected),
           ],
           if (outdated) ...[
             const SizedBox(height: Insets.md),
@@ -510,6 +491,35 @@ class _WaitPanel extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Shown while MachiNow hasn't approved the shop: customers can't see it yet.
+class _ReviewNote extends StatelessWidget {
+  const _ReviewNote({required this.rejected});
+
+  final bool rejected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Tag(
+          rejected ? l10n.notApproved : l10n.pendingReview,
+          icon: rejected ? Icons.block_rounded : Icons.hourglass_top_rounded,
+          color: rejected ? const Color(0xFFB42318) : const Color(0xFF8A6400),
+          background: rejected ? const Color(0xFFFCE2DF) : const Color(0xFFFFF1CC),
+        ),
+        const SizedBox(height: Insets.sm),
+        Text(
+          rejected ? l10n.rejectedBody : l10n.pendingBody,
+          style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.35),
+        ),
+      ],
     );
   }
 }

@@ -798,4 +798,108 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ownerHomeTitle => 'MachiNow for restaurants';
+
+  @override
+  String get verifyPanelTitle => 'So we can check you\'re real';
+
+  @override
+  String get verifyPanelBody =>
+      'Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.';
+
+  @override
+  String get shopPhone => 'Shop phone number';
+
+  @override
+  String get enterPhone => 'Enter a phone number we can call';
+
+  @override
+  String get mapsLinkLabel => 'Google Maps link (optional)';
+
+  @override
+  String get mapsLinkHint => 'In Google Maps: Share → Copy link';
+
+  @override
+  String get mapsLinkInvalid => 'Paste a Google Maps link';
+
+  @override
+  String get sentForReview =>
+      'Sent for review. You\'ll go live once we check it.';
+
+  @override
+  String get pendingBody =>
+      'Customers can\'t see your shop yet. We check new shops within 1–2 days. You can get everything ready meanwhile.';
+
+  @override
+  String get notApproved => 'Not approved';
+
+  @override
+  String get rejectedBody =>
+      'We couldn\'t confirm this shop. Check the phone number and Maps link in Edit setup and save to send it again.';
+
+  @override
+  String get adminSection => 'MachiNow team';
+
+  @override
+  String get adminReview => 'Review new shops';
+
+  @override
+  String get adminReviewBody =>
+      'Preview only. At launch only your admin account sees this.';
+
+  @override
+  String get adminEmpty => 'No shops waiting. New sign-ups show up here.';
+
+  @override
+  String adminPendingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shops waiting',
+      one: '1 shop waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminCall => 'Call';
+
+  @override
+  String get adminOpenMaps => 'Their Maps link';
+
+  @override
+  String get adminPinMap => 'Their pin';
+
+  @override
+  String get adminApprove => 'Approve';
+
+  @override
+  String get adminReject => 'Reject';
+
+  @override
+  String adminApproved(String name) {
+    return '$name is live';
+  }
+
+  @override
+  String adminRejected(String name) {
+    return '$name was rejected';
+  }
+
+  @override
+  String adminSubmitted(String ago) {
+    return 'Signed up $ago';
+  }
+
+  @override
+  String get adminNoMapsLink => 'No Maps link given';
+
+  @override
+  String get adminChecklist =>
+      'Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.';
+
+  @override
+  String get sortNearestShort => 'Nearest';
+
+  @override
+  String get sortSeatsFreeShort => 'Free first';
 }

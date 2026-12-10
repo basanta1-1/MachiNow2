@@ -474,5 +474,61 @@
   "roleOwnerName": "Restaurant owner",
   "switchToOwner": "Switch to restaurant owner",
   "switchToCustomer": "Switch to customer",
-  "ownerHomeTitle": "MachiNow for restaurants"
+  "ownerHomeTitle": "MachiNow for restaurants",
+  "verifyPanelTitle": "So we can check you're real",
+  "verifyPanelBody": "Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.",
+  "shopPhone": "Shop phone number",
+  "enterPhone": "Enter a phone number we can call",
+  "mapsLinkLabel": "Google Maps link (optional)",
+  "mapsLinkHint": "In Google Maps: Share → Copy link",
+  "mapsLinkInvalid": "Paste a Google Maps link",
+  "sentForReview": "Sent for review. You'll go live once we check it.",
+  "pendingBody": "Customers can't see your shop yet. We check new shops within 1–2 days. You can get everything ready meanwhile.",
+  "notApproved": "Not approved",
+  "rejectedBody": "We couldn't confirm this shop. Check the phone number and Maps link in Edit setup and save to send it again.",
+  "adminSection": "MachiNow team",
+  "adminReview": "Review new shops",
+  "adminReviewBody": "Preview only. At launch only your admin account sees this.",
+  "adminEmpty": "No shops waiting. New sign-ups show up here.",
+  "adminPendingCount": "{count, plural, =1{1 shop waiting} other{{count} shops waiting}}",
+  "@adminPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminCall": "Call",
+  "adminOpenMaps": "Their Maps link",
+  "adminPinMap": "Their pin",
+  "adminApprove": "Approve",
+  "adminReject": "Reject",
+  "adminApproved": "{name} is live",
+  "@adminApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRejected": "{name} was rejected",
+  "@adminRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSubmitted": "Signed up {ago}",
+  "@adminSubmitted": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMapsLink": "No Maps link given",
+  "adminChecklist": "Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.",
+  "sortNearestShort": "Nearest",
+  "sortSeatsFreeShort": "Free first"
 }

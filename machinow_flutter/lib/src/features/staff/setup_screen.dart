@@ -27,6 +27,8 @@ class _SetupScreenState extends State<SetupScreen> {
   late final TextEditingController _name;
   late final TextEditingController _area;
   late final TextEditingController _seats;
+  late final TextEditingController _phone;
+  late final TextEditingController _mapsUrl;
   late final Set<String> _cuisines;
   late final Set<int> _busyHours;
   GeoPoint? _pin;
@@ -48,6 +50,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _name = TextEditingController(text: r?.name ?? '');
     _area = TextEditingController(text: r?.area ?? '');
     _seats = TextEditingController(text: r == null ? '' : '${r.seats}');
+    _phone = TextEditingController(text: r?.phone ?? '');
+    _mapsUrl = TextEditingController(text: r?.mapsUrl ?? '');
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
     _priceLevel = r?.priceLevel ?? 0;
@@ -60,6 +64,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _name.dispose();
     _area.dispose();
     _seats.dispose();
+    _phone.dispose();
+    _mapsUrl.dispose();
     super.dispose();
   }
 
@@ -109,6 +115,8 @@ class _SetupScreenState extends State<SetupScreen> {
       priceLevel: _priceLevel,
       latitude: pin.latitude,
       longitude: pin.longitude,
+      phone: _phone.text.trim(),
+      mapsUrl: _mapsUrl.text.trim(),
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -117,7 +125,7 @@ class _SetupScreenState extends State<SetupScreen> {
     if (!mounted) return;
     navigator.pop();
     messenger.showSnackBar(
-      SnackBar(content: Text(_isNew ? context.l10n.liveNow : context.l10n.setupSaved)),
+      SnackBar(content: Text(_isNew ? context.l10n.sentForReview : context.l10n.setupSaved)),
     );
   }
 
@@ -141,7 +149,9 @@ class _SetupScreenState extends State<SetupScreen> {
                       labelText: context.l10n.restaurantName,
                       counterText: '',
                     ),
-                    validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.enterName : null,
+                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
+                        ? context.l10n.enterName
+                        : null,
                   ),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
@@ -153,7 +163,9 @@ class _SetupScreenState extends State<SetupScreen> {
                       hintText: context.l10n.areaHint,
                       counterText: '',
                     ),
-                    validator: (v) => (v ?? '').trim().isEmpty ? context.l10n.enterArea : null,
+                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
+                        ? context.l10n.enterArea
+                        : null,
                   ),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
@@ -161,6 +173,47 @@ class _SetupScreenState extends State<SetupScreen> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(labelText: context.l10n.numberOfSeats),
                     validator: _validateSeats,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: Insets.lg),
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SectionLabel(context.l10n.verifyPanelTitle),
+                  Text(
+                    context.l10n.verifyPanelBody,
+                    style: TextStyle(color: context.palette.inkMuted, height: 1.35),
+                  ),
+                  const SizedBox(height: Insets.md),
+                  TextFormField(
+                    controller: _phone,
+                    keyboardType: TextInputType.phone,
+                    maxLength: Restaurant.maxPhoneLength,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.shopPhone,
+                      hintText: '03-1234-5678',
+                      counterText: '',
+                    ),
+                    validator: (v) => isValidPhone(v ?? '') ? null : context.l10n.enterPhone,
+                  ),
+                  const SizedBox(height: Insets.sm),
+                  TextFormField(
+                    controller: _mapsUrl,
+                    keyboardType: TextInputType.url,
+                    maxLength: Restaurant.maxMapsUrlLength,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.mapsLinkLabel,
+                      helperText: context.l10n.mapsLinkHint,
+                      counterText: '',
+                    ),
+                    validator: (v) {
+                      final text = (v ?? '').trim();
+                      if (text.isEmpty || isGoogleMapsLink(text)) return null;
+                      return context.l10n.mapsLinkInvalid;
+                    },
                   ),
                 ],
               ),

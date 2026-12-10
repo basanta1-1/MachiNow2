@@ -175,6 +175,7 @@ class AppState extends ChangeNotifier {
     final followed = followedOnly ? _session.followedIds : const <String>{};
     final at = now;
     final matches = _restaurants.where((r) {
+      if (!r.isApproved) return false;
       if (!r.matchesSearch(query)) return false;
       if (cuisine != null && !r.servesCuisine(cuisine)) return false;
       if (seatsFreeOnly && r.statusAt(at) != LiveStatus.seatsFree) return false;
@@ -202,7 +203,7 @@ class AppState extends ChangeNotifier {
 
   int get seatsFreeCount {
     final at = now;
-    return _restaurants.where((r) => r.statusAt(at) == LiveStatus.seatsFree).length;
+    return _restaurants.where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree).length;
   }
 
   double distanceTo(Restaurant r) =>
@@ -280,7 +281,12 @@ class AppState extends ChangeNotifier {
   /// the old update time: an outdated status stays marked as outdated.
   Future<void> saveMyRestaurant(Restaurant restaurant) async {
     final isNew = restaurantById(restaurant.id) == null;
-    await _repository.upsert(isNew ? restaurant.touched(now) : restaurant);
+    // New shops, and rejected ones saved again, wait for an admin check.
+    final needsReview = isNew || restaurant.review == ReviewStatus.rejected;
+    final toSave = needsReview
+        ? restaurant.copyWith(review: ReviewStatus.pending, isVerified: false)
+        : restaurant;
+    await _repository.upsert(isNew ? toSave.touched(now) : toSave);
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
@@ -302,6 +308,31 @@ class AppState extends ChangeNotifier {
     final previous = _undoStack.removeLast();
     // Undo is a fresh update too: customers should see it as current.
     await _repository.upsert(previous.touched(now));
+  }
+
+  // ---------------------------------------------------------------- admin review
+
+  /// Shops waiting for the MachiNow team, oldest sign-up first.
+  ///
+  /// Preview: anyone can open this from Settings. At launch it is gated by an
+  /// admin claim on the account and the data comes from Firestore.
+  List<Restaurant> get pendingShops {
+    final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    pending.sort((a, b) => (a.updatedAt ?? epoch).compareTo(b.updatedAt ?? epoch));
+    return pending;
+  }
+
+  Future<void> approveShop(String id) async {
+    final r = restaurantById(id);
+    if (r == null) return;
+    await _repository.upsert(r.copyWith(review: ReviewStatus.approved, isVerified: true));
+  }
+
+  Future<void> rejectShop(String id) async {
+    final r = restaurantById(id);
+    if (r == null) return;
+    await _repository.upsert(r.copyWith(review: ReviewStatus.rejected, isVerified: false));
   }
 
   // ---------------------------------------------------------------- photos

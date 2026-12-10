@@ -85,7 +85,8 @@ void main() {
     await tester.enterText(find.widgetWithText(TextFormField, 'Restaurant name'), 'Test Momo');
     await tester.enterText(find.widgetWithText(TextFormField, 'Area'), 'Ebisu');
     await tester.enterText(find.widgetWithText(TextFormField, 'Number of seats'), '12');
-    await tester.tap(find.widgetWithText(FilterChip, 'Momo'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Shop phone number'), '03-1234-5678');
+    await tapInSetup(tester, 'Momo');
     await tapInSetup(tester, 'Pin at my current location');
     await tester.pumpAndSettle();
     await tapInSetup(tester, 'Save and go live');
@@ -170,6 +171,8 @@ void main() {
   testWidgets('share on a restaurant page sends status and a map link', (tester) async {
     final share = FakeShare();
     final state = await pumpApp(tester, share: share);
+    await tester.ensureVisible(find.textContaining('Spice Garden'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Spice Garden'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Share'));
@@ -185,6 +188,8 @@ void main() {
     final state = await pumpApp(tester);
     expect(find.text('My shop'), findsNothing);
 
+    await tester.ensureVisible(find.textContaining('Spice Garden'));
+    await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Spice Garden'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('More'));
@@ -218,6 +223,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.role, UserRole.customer);
     expect(find.text('Where are we eating?'), findsOneWidget);
+    await finish(tester, state);
+  });
+
+  testWidgets('a new shop stays hidden until the team approves it', (tester) async {
+    final state = await pumpApp(tester);
+    expect(find.textContaining('Everest Momo Bar'), findsNothing);
+
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Review new shops'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Review new shops'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Everest Momo Bar'), findsOneWidget);
+    expect(find.text('03-0000-0199'), findsOneWidget);
+
+    await tester.tap(find.text('Approve'));
+    await tester.pumpAndSettle();
+    expect(find.text('No shops waiting. New sign-ups show up here.'), findsOneWidget);
+    final shop = state.restaurantById('sample-9')!;
+    expect([shop.isApproved, shop.isVerified], [true, true]);
+    expect(state.nearbyRestaurants().map((r) => r.id), contains('sample-9'));
     await finish(tester, state);
   });
 }

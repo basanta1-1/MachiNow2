@@ -118,5 +118,21 @@ List<Restaurant> sampleRestaurants(DateTime now) {
       longitude: 139.7005,
       hasJoined: false,
     ),
+    // A made-up sign-up waiting for review, so the admin screen has
+    // something to show in the preview. Customers don't see it.
+    Restaurant(
+      id: 'sample-9',
+      priceLevel: 1,
+      name: 'Everest Momo Bar',
+      area: 'Okubo',
+      cuisines: const ['Nepali', 'Momo'],
+      latitude: 35.7010,
+      longitude: 139.6975,
+      seats: 14,
+      updatedAt: minutesAgo(95),
+      review: ReviewStatus.pending,
+      phone: '03-0000-0199',
+      busyHours: dinner,
+    ),
   ];
 }

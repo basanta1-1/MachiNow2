@@ -299,35 +299,7 @@ class _CustomerViewState extends State<CustomerView> {
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
           ),
         ),
-        PopupMenuButton<SortOrder>(
-          tooltip: context.l10n.sortTooltip,
-          initialValue: _sort,
-          onSelected: (value) => setState(() => _sort = value),
-          itemBuilder: (_) => [
-            PopupMenuItem(value: SortOrder.nearest, child: Text(context.l10n.sortNearest)),
-            PopupMenuItem(value: SortOrder.seatsFreeFirst, child: Text(context.l10n.sortSeatsFree)),
-          ],
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: Insets.xs),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.swap_vert_rounded, size: 18, color: AppColors.brand),
-                const SizedBox(width: 4),
-                Text(
-                  _sort == SortOrder.nearest
-                      ? context.l10n.sortNearest
-                      : context.l10n.sortSeatsFree,
-                  style: const TextStyle(
-                    color: AppColors.brand,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _SortToggle(value: _sort, onChanged: (value) => setState(() => _sort = value)),
       ],
     );
   }
@@ -340,6 +312,70 @@ void openRestaurant(BuildContext context, AppState state, String id) {
       builder: (_) => RestaurantDetailScreen(state: state, restaurantId: id),
     ),
   );
+}
+
+/// Two-way pill: Nearest | Free first. Always visible, one tap, no menu.
+class _SortToggle extends StatelessWidget {
+  const _SortToggle({required this.value, required this.onChanged});
+
+  final SortOrder value;
+  final ValueChanged<SortOrder> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    Widget segment(SortOrder order, IconData icon, String label) {
+      final selected = value == order;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: context.l10n.sortTooltip,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(order),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: selected ? palette.ink : Colors.transparent,
+              borderRadius: const BorderRadius.all(Corners.pill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 15, color: selected ? palette.canvas : palette.inkMuted),
+                const SizedBox(width: 5),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? palette.canvas : palette.inkMuted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        border: Border.all(color: palette.line),
+        borderRadius: const BorderRadius.all(Corners.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          segment(SortOrder.nearest, Icons.near_me_rounded, context.l10n.sortNearestShort),
+          segment(SortOrder.seatsFreeFirst, Icons.bolt_rounded, context.l10n.sortSeatsFreeShort),
+        ],
+      ),
+    );
+  }
 }
 
 /// A see-through pill on the hero header.

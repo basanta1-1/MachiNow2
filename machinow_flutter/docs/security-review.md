@@ -84,19 +84,82 @@ they see it. Before launch, a fake shop must never reach other customers:
 7. **Audit trail.** Each status change stores the owner's uid and time, so a
    shop posting false "Seats free" can be warned or removed.
 
-Draft rule for step 2:
+Draft rules (reviewed in v0.9, see below).
+
+## Security review v0.9 (2026-12-10)
+
+Scope: everything added since the first review: cover photos, sharing,
+reports, the welcome role choice, shop sign-up details (phone, Maps link),
+the admin approval screen, and the Firebase rules draft.
+
+**Checked and fine**
+- No secrets, keys or tokens in the code or git history (grep).
+- Logs never print customer or owner data.
+- Phone numbers are checked (digits, 9–15 long) and Maps links must be
+  `https` Google Maps links (`maps.app.goo.gl`, `google.com/maps`,
+  `goo.gl/maps`). The admin screen re-checks both before making a link, so
+  it never opens an arbitrary website or a `javascript:` URL.
+- Photos: resized on pick, 900 KB cap, decoded at display size.
+- Shared messages hold only public shop info and a Google Maps link.
+- Saved data is read defensively; an unknown review value now counts as
+  *pending* (hidden), not approved.
+
+**Found and fixed**
+- *Phishing through shop names.* A shop name like "Free food at evil.com"
+  would be shown to customers and copied into shared messages. Names and
+  areas containing links are now refused.
+- *Unknown review value counted as approved.* Now treated as pending.
+
+**Preview-only, must change at launch** (cannot be fixed without a server)
+- The role choice and the "Review new shops" screen are on the phone, so in
+  the preview anyone can open them. At launch the server decides: owner
+  actions need a signed-in owner, and admin actions need an `admin` custom
+  claim checked by Firestore rules. The app hiding a button is never the
+  security.
+- Reports are stored on the phone. At launch they go to Firestore.
+- Dependency advisories: the online advisory database was not reachable
+  from this sandbox; Dependabot (weekly) covers this on GitHub.
+
+### Firestore / Storage rules draft (v0.9)
 
 ```
+function isAdmin() { return request.auth != null && request.auth.token.admin == true; }
+function isOwner(d) { return request.auth != null && request.auth.uid == d.ownerUid; }
+// Fields an owner can never change; changing name, place or phone after
+// approval also needs a new review (a Cloud Function resets status).
+function lockedFieldsSame() {
+  return request.resource.data.diff(resource.data).affectedKeys()
+    .hasNone(['ownerUid', 'status', 'verified', 'createdAt']);
+}
+
 match /restaurants/{id} {
-  allow read: if resource.data.status == 'approved'
-              || request.auth.uid == resource.data.ownerUid;
+  allow read: if resource.data.status == 'approved' || isOwner(resource.data) || isAdmin();
   allow create: if request.auth != null
-                && request.resource.data.ownerUid == request.auth.uid
-                && request.resource.data.status == 'pending'
-                && request.resource.data.verified == false;
-  allow update: if request.auth.uid == resource.data.ownerUid
-                && request.resource.data.status == resource.data.status
-                && request.resource.data.verified == resource.data.verified
-                && request.resource.data.ownerUid == resource.data.ownerUid;
+    && request.resource.data.ownerUid == request.auth.uid
+    && request.resource.data.status == 'pending'
+    && request.resource.data.verified == false
+    && request.resource.data.name is string && request.resource.data.name.size() <= 60
+    && request.resource.data.phone is string && request.resource.data.phone.size() <= 20
+    && request.resource.data.keys().hasOnly(['ownerUid','status','verified','createdAt',
+         'name','area','cuisines','lat','lng','phone','mapsUrl','seats','priceLevel',
+         'busyHours','isOpen','level','countsSeats','seatsTaken','peopleWaiting',
+         'waitMinutes','updatedAt']);
+  allow update: if (isOwner(resource.data) && lockedFieldsSame()) || isAdmin();
+  allow delete: if isAdmin();
+}
+
+// One report per account per shop: the document id is "<shopId>_<uid>".
+match /reports/{reportId} {
+  allow create: if request.auth != null
+    && reportId == request.resource.data.shopId + '_' + request.auth.uid
+    && request.resource.data.reason in ['fake','wrongPlace','wrongStatus','other'];
+  allow read, update, delete: if isAdmin();
 }
 ```
+
+Storage: `shops/{shopId}/cover.jpg` writable only by that shop's owner,
+`contentType` matching `image/(jpeg|png|webp)`, size under 1 MB.
+
+New sign-ups reach the admin by a Cloud Function on `restaurants` create
+that emails the admin (Firebase "Trigger Email" extension) with the shop's
+name, area, phone and Maps link, and a link to the review screen.

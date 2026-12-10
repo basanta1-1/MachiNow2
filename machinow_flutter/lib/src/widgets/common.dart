@@ -6,6 +6,7 @@ import '../domain/cuisines.dart';
 import '../domain/restaurant.dart';
 import '../theme/app_theme.dart';
 import '../text/texts.dart';
+import 'cached_emoji.dart';
 
 /// The app's mark: a warm square with a steaming bowl.
 class BrandMark extends StatelessWidget {
@@ -194,12 +195,27 @@ class RestaurantName extends StatelessWidget {
 }
 
 /// A restaurant's cover: the owner's photo, or colorful art for its cuisine.
+///
+/// Drawn without clip layers (rounded corners come from the decoration) and
+/// with the emoji as a cached bitmap: clipping and color-emoji drawing were
+/// the costliest parts of each scrolled frame on the web.
 class RestaurantCover extends StatelessWidget {
-  const RestaurantCover({super.key, required this.cuisines, this.photo, this.emojiSize = 56});
+  const RestaurantCover({
+    super.key,
+    required this.cuisines,
+    this.photo,
+    this.emojiSize = 56,
+    this.borderRadius = BorderRadius.zero,
+    this.decorations = true,
+  });
 
   final List<String> cuisines;
   final Uint8List? photo;
   final double emojiSize;
+  final BorderRadius borderRadius;
+
+  /// The soft circles. Off in long lists, where they'd need clipping.
+  final bool decorations;
 
   @override
   Widget build(BuildContext context) {
@@ -207,44 +223,42 @@ class RestaurantCover extends StatelessWidget {
     if (bytes != null) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          // Decode at the size shown, not the photo's full size: much less
-          // memory and faster scrolling.
+          // Decode at the size shown, not the photo's full size.
           final ratio = MediaQuery.devicePixelRatioOf(context);
           final width = constraints.maxWidth.isFinite ? constraints.maxWidth : 600.0;
-          return Image.memory(
-            bytes,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            cacheWidth: (width * ratio).round(),
-            gaplessPlayback: true,
-            errorBuilder: (context, _, _) => _art(),
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              image: DecorationImage(
+                image: ResizeImage(MemoryImage(bytes), width: (width * ratio).round()),
+                fit: BoxFit.cover,
+              ),
+            ),
           );
         },
       );
     }
-    return _art();
-  }
-
-  Widget _art() {
     final look = restaurantLook(cuisines);
-    return DecoratedBox(
+    final art = DecoratedBox(
       decoration: BoxDecoration(
+        borderRadius: borderRadius,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [Color(look.from), Color(look.to)],
         ),
       ),
+      child: Center(child: CachedEmoji(look.emoji, size: emojiSize * 1.25)),
+    );
+    if (!decorations) return art;
+    return ClipRRect(
+      borderRadius: borderRadius,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Two soft circles give the flat gradient some depth.
+          art,
           Positioned(right: -30, top: -40, child: _Blob(size: emojiSize * 2.6, alpha: 0.16)),
           Positioned(left: -20, bottom: -50, child: _Blob(size: emojiSize * 2, alpha: 0.10)),
-          Center(
-            child: Text(look.emoji, style: TextStyle(fontSize: emojiSize, height: 1)),
-          ),
         ],
       ),
     );

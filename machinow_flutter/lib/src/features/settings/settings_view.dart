@@ -6,6 +6,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
+import '../admin/admin_review_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
 class SettingsView extends StatelessWidget {
@@ -120,6 +121,23 @@ class SettingsView extends StatelessWidget {
                 style: _titleStyle.copyWith(color: const Color(0xFFD93025)),
               ),
               onTap: () => _confirmDelete(context),
+            ),
+          ],
+        ),
+        _Group(
+          title: l10n.adminSection,
+          children: [
+            ListTile(
+              leading: Badge(
+                isLabelVisible: state.pendingShops.isNotEmpty,
+                label: Text('${state.pendingShops.length}'),
+                child: const Icon(Icons.fact_check_outlined),
+              ),
+              title: Text(l10n.adminReview, style: _titleStyle),
+              subtitle: Text(l10n.adminReviewBody),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),
             ),
           ],
         ),

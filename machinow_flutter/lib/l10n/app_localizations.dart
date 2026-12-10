@@ -1443,6 +1443,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'MachiNow for restaurants'**
   String get ownerHomeTitle;
+
+  /// No description provided for @verifyPanelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'So we can check you\'re real'**
+  String get verifyPanelTitle;
+
+  /// No description provided for @verifyPanelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.'**
+  String get verifyPanelBody;
+
+  /// No description provided for @shopPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop phone number'**
+  String get shopPhone;
+
+  /// No description provided for @enterPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a phone number we can call'**
+  String get enterPhone;
+
+  /// No description provided for @mapsLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Maps link (optional)'**
+  String get mapsLinkLabel;
+
+  /// No description provided for @mapsLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In Google Maps: Share → Copy link'**
+  String get mapsLinkHint;
+
+  /// No description provided for @mapsLinkInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a Google Maps link'**
+  String get mapsLinkInvalid;
+
+  /// No description provided for @sentForReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent for review. You\'ll go live once we check it.'**
+  String get sentForReview;
+
+  /// No description provided for @pendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers can\'t see your shop yet. We check new shops within 1–2 days. You can get everything ready meanwhile.'**
+  String get pendingBody;
+
+  /// No description provided for @notApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get notApproved;
+
+  /// No description provided for @rejectedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t confirm this shop. Check the phone number and Maps link in Edit setup and save to send it again.'**
+  String get rejectedBody;
+
+  /// No description provided for @adminSection.
+  ///
+  /// In en, this message translates to:
+  /// **'MachiNow team'**
+  String get adminSection;
+
+  /// No description provided for @adminReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review new shops'**
+  String get adminReview;
+
+  /// No description provided for @adminReviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview only. At launch only your admin account sees this.'**
+  String get adminReviewBody;
+
+  /// No description provided for @adminEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shops waiting. New sign-ups show up here.'**
+  String get adminEmpty;
+
+  /// No description provided for @adminPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 shop waiting} other{{count} shops waiting}}'**
+  String adminPendingCount(int count);
+
+  /// No description provided for @adminCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get adminCall;
+
+  /// No description provided for @adminOpenMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Their Maps link'**
+  String get adminOpenMaps;
+
+  /// No description provided for @adminPinMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Their pin'**
+  String get adminPinMap;
+
+  /// No description provided for @adminApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get adminApprove;
+
+  /// No description provided for @adminReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get adminReject;
+
+  /// No description provided for @adminApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is live'**
+  String adminApproved(String name);
+
+  /// No description provided for @adminRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was rejected'**
+  String adminRejected(String name);
+
+  /// No description provided for @adminSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed up {ago}'**
+  String adminSubmitted(String ago);
+
+  /// No description provided for @adminNoMapsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'No Maps link given'**
+  String get adminNoMapsLink;
+
+  /// No description provided for @adminChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.'**
+  String get adminChecklist;
+
+  /// No description provided for @sortNearestShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest'**
+  String get sortNearestShort;
+
+  /// No description provided for @sortSeatsFreeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Free first'**
+  String get sortSeatsFreeShort;
 }
 
 class _AppLocalizationsDelegate

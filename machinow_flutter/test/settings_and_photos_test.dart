@@ -94,4 +94,76 @@ void main() {
     expect(state.hasReported('r2'), isFalse);
     state.dispose();
   });
+
+  test('phone numbers and Google Maps links are checked', () {
+    expect(isValidPhone('03-1234-5678'), isTrue);
+    expect(isValidPhone('+81 90 1234 5678'), isTrue);
+    expect(isValidPhone('12345'), isFalse);
+    expect(isValidPhone('call me maybe'), isFalse);
+    expect(isGoogleMapsLink('https://maps.app.goo.gl/AbCd123'), isTrue);
+    expect(isGoogleMapsLink('https://www.google.com/maps/place/Spice+Garden'), isTrue);
+    expect(isGoogleMapsLink('https://goo.gl/maps/xyz'), isTrue);
+    expect(isGoogleMapsLink('http://maps.app.goo.gl/AbCd123'), isFalse);
+    expect(isGoogleMapsLink('https://evil.example/maps'), isFalse);
+    expect(isGoogleMapsLink('https://www.google.com/search?q=x'), isFalse);
+    expect(isGoogleMapsLink('javascript:alert(1)'), isFalse);
+  });
+
+  test('new shops start pending, hidden from customers, until approved', () async {
+    final state = await makeState();
+    const shop = Restaurant(
+      id: 'mine',
+      name: 'New Curry',
+      area: 'Ebisu',
+      latitude: 35.65,
+      longitude: 139.71,
+      phone: '03-1111-2222',
+    );
+    await state.saveMyRestaurant(shop);
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.pending);
+    expect(state.nearbyRestaurants(query: 'New Curry'), isEmpty);
+    expect(state.pendingShops.map((r) => r.id), contains('mine'));
+
+    await state.rejectShop('mine');
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.rejected);
+    // Saving again after a rejection sends it back for review.
+    await state.saveMyRestaurant(state.myRestaurant!.copyWith(phone: '03-3333-4444'));
+    await Future<void>.delayed(Duration.zero);
+    expect(state.myRestaurant!.review, ReviewStatus.pending);
+
+    await state.approveShop('mine');
+    await Future<void>.delayed(Duration.zero);
+    expect(state.nearbyRestaurants(query: 'New Curry').single.isVerified, isTrue);
+    state.dispose();
+  });
+
+  test('review status survives saving and old data stays visible', () {
+    const r = Restaurant(
+      id: 'x',
+      name: 'A',
+      area: 'B',
+      latitude: 0,
+      longitude: 0,
+      review: ReviewStatus.pending,
+      phone: '03-1111-2222',
+      mapsUrl: 'https://maps.app.goo.gl/a',
+    );
+    final back = Restaurant.fromJson(r.toJson());
+    expect(
+      [back.review, back.phone, back.mapsUrl],
+      [ReviewStatus.pending, '03-1111-2222', 'https://maps.app.goo.gl/a'],
+    );
+    expect(Restaurant.fromJson({'id': 'old'}).review, ReviewStatus.approved);
+    expect(Restaurant.fromJson({'id': 'odd', 'review': 'hacked'}).review, ReviewStatus.pending);
+  });
+
+  test('shop names cannot carry links', () {
+    expect(containsLink('Spice Garden'), isFalse);
+    expect(containsLink('スパイスガーデン 渋谷店'), isFalse);
+    expect(containsLink('Free food at evil.com'), isTrue);
+    expect(containsLink('see https://x.y'), isTrue);
+    expect(containsLink('www.example'), isTrue);
+  });
 }

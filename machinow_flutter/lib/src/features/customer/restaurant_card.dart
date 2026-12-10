@@ -50,9 +50,10 @@ class RestaurantCard extends StatelessWidget {
           width: highlight ? 1.5 : 1,
         ),
       ),
-      clipBehavior: Clip.antiAlias,
+      // No clip layer: the cover rounds its own top corners instead.
       child: InkWell(
         onTap: onTap,
+        customBorder: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.lg)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -61,7 +62,12 @@ class RestaurantCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  RestaurantCover(cuisines: r.cuisines, photo: photo),
+                  RestaurantCover(
+                    cuisines: r.cuisines,
+                    photo: photo,
+                    decorations: false,
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(23)),
+                  ),
                   Positioned(left: Insets.md, top: Insets.md, child: _StatusOnCover(status)),
                   Positioned(
                     right: Insets.sm,

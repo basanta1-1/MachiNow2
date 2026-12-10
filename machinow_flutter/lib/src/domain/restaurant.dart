@@ -16,6 +16,9 @@ enum LiveStatus { seatsFree, normal, busy, full, closed, outdated, noLiveData }
 ///
 /// Only the restaurant's own staff change the live numbers. Customers can only
 /// look (product rule: fake numbers could hurt a shop).
+/// Where a shop is in MachiNow's check that it is real.
+enum ReviewStatus { pending, approved, rejected }
+
 class Restaurant {
   const Restaurant({
     required this.id,
@@ -36,6 +39,9 @@ class Restaurant {
     this.busyHours = const [],
     this.priceLevel = 0,
     this.isVerified = false,
+    this.review = ReviewStatus.approved,
+    this.phone = '',
+    this.mapsUrl = '',
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
@@ -86,7 +92,20 @@ class Restaurant {
   /// posting works there. Never set by the restaurant itself.
   final bool isVerified;
 
+  /// Only approved shops are shown to customers. Shops created by owners
+  /// start as pending until an admin checks them.
+  final ReviewStatus review;
+
+  /// The shop's public phone number and its Google Maps listing, given at
+  /// sign-up so an admin can check the shop is real.
+  final String phone;
+  final String mapsUrl;
+
   static const maxPriceLevel = 3;
+  static const maxPhoneLength = 20;
+  static const maxMapsUrlLength = 300;
+
+  bool get isApproved => review == ReviewStatus.approved;
 
   int get seatsOpen => math.max(0, seats - seatsTaken);
 
@@ -235,6 +254,9 @@ class Restaurant {
     List<int>? busyHours,
     int? priceLevel,
     bool? isVerified,
+    ReviewStatus? review,
+    String? phone,
+    String? mapsUrl,
   }) {
     final nextSeats = seats ?? this.seats;
     return Restaurant(
@@ -256,6 +278,9 @@ class Restaurant {
       busyHours: List.unmodifiable(busyHours ?? this.busyHours),
       priceLevel: (priceLevel ?? this.priceLevel).clamp(0, maxPriceLevel),
       isVerified: isVerified ?? this.isVerified,
+      review: review ?? this.review,
+      phone: phone ?? this.phone,
+      mapsUrl: mapsUrl ?? this.mapsUrl,
     );
   }
 
@@ -278,6 +303,9 @@ class Restaurant {
     'busyHours': busyHours,
     'priceLevel': priceLevel,
     'isVerified': isVerified,
+    'review': review.name,
+    'phone': phone,
+    'mapsUrl': mapsUrl,
   };
 
   /// Reads saved data defensively: anything missing or out of range falls back
@@ -330,6 +358,13 @@ class Restaurant {
       waitMinutes: readInt('waitMinutes', max: 24 * 60),
       priceLevel: readInt('priceLevel', max: maxPriceLevel),
       isVerified: json['isVerified'] == true,
+      // Data saved before reviews existed was all visible, so it stays so;
+      // an unreadable value is treated as not yet reviewed.
+      review: json.containsKey('review')
+          ? ReviewStatus.values.asNameMap()[json['review']] ?? ReviewStatus.pending
+          : ReviewStatus.approved,
+      phone: readString('phone', maxPhoneLength),
+      mapsUrl: readString('mapsUrl', maxMapsUrlLength),
       busyHours: List.unmodifiable(
         readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
@@ -356,3 +391,32 @@ int seatsFreeFirstRank(LiveStatus status) => switch (status) {
   LiveStatus.closed => 5,
   LiveStatus.noLiveData => 6,
 };
+
+/// A phone number someone can call: digits with optional +, spaces, dashes
+/// or brackets, 9 to 15 digits (covers Japanese numbers like 03-1234-5678).
+bool isValidPhone(String text) {
+  final trimmed = text.trim();
+  if (!RegExp(r'^\+?[0-9 ()\-]+$').hasMatch(trimmed)) return false;
+  final digits = trimmed.replaceAll(RegExp(r'[^0-9]'), '').length;
+  return digits >= 9 && digits <= 15;
+}
+
+/// Only Google Maps links are accepted, so the admin screen never opens an
+/// arbitrary website.
+bool isGoogleMapsLink(String text) {
+  final uri = Uri.tryParse(text.trim());
+  if (uri == null || uri.scheme != 'https') return false;
+  final host = uri.host.toLowerCase();
+  return host == 'maps.app.goo.gl' ||
+      host == 'goo.gl' && uri.path.startsWith('/maps') ||
+      (host == 'www.google.com' || host == 'google.com' || host == 'maps.google.com') &&
+          (host == 'maps.google.com' || uri.path.startsWith('/maps'));
+}
+
+/// True if [text] looks like it holds a web link. Shop names and areas are
+/// shown to customers and go into shared messages, so links are refused
+/// there (a fake "shop" could otherwise spread a phishing link).
+bool containsLink(String text) => RegExp(
+  r'(https?:|www\.|://|\.(com|net|org|jp|xyz|io|app|ly)\b)',
+  caseSensitive: false,
+).hasMatch(text);

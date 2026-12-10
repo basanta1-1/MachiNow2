@@ -758,4 +758,100 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get ownerHomeTitle => 'MachiNow 飲食店向け';
+
+  @override
+  String get verifyPanelTitle => 'お店の確認のために';
+
+  @override
+  String get verifyPanelBody =>
+      'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
+
+  @override
+  String get shopPhone => 'お店の電話番号';
+
+  @override
+  String get enterPhone => '連絡可能な電話番号を入力してください';
+
+  @override
+  String get mapsLinkLabel => 'GoogleマップのURL（任意）';
+
+  @override
+  String get mapsLinkHint => 'Googleマップの「共有」→「リンクをコピー」';
+
+  @override
+  String get mapsLinkInvalid => 'GoogleマップのURLを貼り付けてください';
+
+  @override
+  String get sentForReview => '審査に送信しました。確認後に公開されます。';
+
+  @override
+  String get pendingBody =>
+      'お店はまだお客様に表示されていません。新しいお店は1〜2日以内に確認します。その間に準備を進められます。';
+
+  @override
+  String get notApproved => '承認されませんでした';
+
+  @override
+  String get rejectedBody =>
+      'お店を確認できませんでした。「設定を編集」で電話番号とマップURLを確認し、保存して再送信してください。';
+
+  @override
+  String get adminSection => 'MachiNow運営';
+
+  @override
+  String get adminReview => '新しいお店を審査';
+
+  @override
+  String get adminReviewBody => '試用版のみ。正式版では管理者アカウントだけに表示されます。';
+
+  @override
+  String get adminEmpty => '審査待ちのお店はありません。新しい登録がここに表示されます。';
+
+  @override
+  String adminPendingCount(int count) {
+    return '審査待ち $count件';
+  }
+
+  @override
+  String get adminCall => '電話';
+
+  @override
+  String get adminOpenMaps => 'マップURL';
+
+  @override
+  String get adminPinMap => '登録位置';
+
+  @override
+  String get adminApprove => '承認';
+
+  @override
+  String get adminReject => '却下';
+
+  @override
+  String adminApproved(String name) {
+    return '$nameを公開しました';
+  }
+
+  @override
+  String adminRejected(String name) {
+    return '$nameを却下しました';
+  }
+
+  @override
+  String adminSubmitted(String ago) {
+    return '$agoに登録';
+  }
+
+  @override
+  String get adminNoMapsLink => 'マップURLなし';
+
+  @override
+  String get adminChecklist =>
+      '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
+
+  @override
+  String get sortNearestShort => '近い順';
+
+  @override
+  String get sortSeatsFreeShort => '空席順';
 }
