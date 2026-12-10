@@ -42,6 +42,7 @@ class AppState extends ChangeNotifier {
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
     this._picker = const PhotoPicker(),
+    this.isAdmin = const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
     DateTime Function()? clock,
     Duration tickEvery = const Duration(seconds: 30),
   }) : _clock = clock ?? DateTime.now,
@@ -64,6 +65,13 @@ class AppState extends ChangeNotifier {
   final ShareService _share;
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
+
+  /// Shows the MachiNow team tools (Review new shops). Off in normal builds,
+  /// so other people's phones never see them; the web preview is built with
+  /// `--dart-define=MACHINOW_ADMIN_PREVIEW=true` so Basanta can try them.
+  /// At launch this comes from the signed-in account's `admin` claim, and
+  /// Firestore rules enforce it on the server as well.
+  final bool isAdmin;
   final _seatAlerts = StreamController<Restaurant>.broadcast();
   final DateTime Function() _clock;
   late final StreamSubscription<List<Restaurant>> _subscription;

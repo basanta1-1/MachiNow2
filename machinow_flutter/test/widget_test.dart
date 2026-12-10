@@ -12,11 +12,14 @@ Future<AppState> pumpApp(
   WidgetTester tester, {
   ShareService share = const ShareService(),
   Map<String, Object> prefs = const {'role': 'customer'},
+  bool isAdmin = true,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final state = await tester.runAsync(() => makeState(share: share, prefs: prefs));
+  final state = await tester.runAsync(
+    () => makeState(share: share, prefs: prefs, isAdmin: isAdmin),
+  );
   await tester.pumpWidget(MachiNowApp(state: state!));
   await tester.pumpAndSettle();
   return state;
@@ -248,6 +251,20 @@ void main() {
     final shop = state.restaurantById('sample-9')!;
     expect([shop.isApproved, shop.isVerified], [true, true]);
     expect(state.nearbyRestaurants().map((r) => r.id), contains('sample-9'));
+    await finish(tester, state);
+  });
+
+  testWidgets('normal users never see the MachiNow team tools', (tester) async {
+    final state = await pumpApp(tester, isAdmin: false);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Open-source licenses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('MACHINOW TEAM'), findsNothing);
+    expect(find.text('Review new shops'), findsNothing);
     await finish(tester, state);
   });
 }

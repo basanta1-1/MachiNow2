@@ -111,8 +111,13 @@ the admin approval screen, and the Firebase rules draft.
 - *Unknown review value counted as approved.* Now treated as pending.
 
 **Preview-only, must change at launch** (cannot be fixed without a server)
-- The role choice and the "Review new shops" screen are on the phone, so in
-  the preview anyone can open them. At launch the server decides: owner
+- The "MachiNow team" section (Review new shops) is hidden in normal builds;
+  only the web preview is built with `MACHINOW_ADMIN_PREVIEW=true` so the
+  owner can try it. At launch it shows only when the signed-in account has
+  the `admin` custom claim (set with the Admin SDK, never from the app), and
+  Firestore rules check the same claim, so a modified app still can't
+  approve shops or read pending ones.
+- The role choice is on the phone. At launch the server decides: owner
   actions need a signed-in owner, and admin actions need an `admin` custom
   claim checked by Firestore rules. The app hiding a button is never the
   security.

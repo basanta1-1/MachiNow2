@@ -124,23 +124,24 @@ class SettingsView extends StatelessWidget {
             ),
           ],
         ),
-        _Group(
-          title: l10n.adminSection,
-          children: [
-            ListTile(
-              leading: Badge(
-                isLabelVisible: state.pendingShops.isNotEmpty,
-                label: Text('${state.pendingShops.length}'),
-                child: const Icon(Icons.fact_check_outlined),
+        if (state.isAdmin)
+          _Group(
+            title: l10n.adminSection,
+            children: [
+              ListTile(
+                leading: Badge(
+                  isLabelVisible: state.pendingShops.isNotEmpty,
+                  label: Text('${state.pendingShops.length}'),
+                  child: const Icon(Icons.fact_check_outlined),
+                ),
+                title: Text(l10n.adminReview, style: _titleStyle),
+                subtitle: Text(l10n.adminReviewBody),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),
               ),
-              title: Text(l10n.adminReview, style: _titleStyle),
-              subtitle: Text(l10n.adminReviewBody),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context)
-                  .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),
-            ),
-          ],
-        ),
+            ],
+          ),
         _Group(
           title: l10n.settingsAbout,
           children: [

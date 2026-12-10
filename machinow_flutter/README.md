@@ -105,5 +105,5 @@ Font: Plus Jakarta Sans (SIL Open Font License, see `assets/fonts/LICENSE.txt`).
 - Only language and theme rebuild the whole app (`AppState.appearance`); live
   updates rebuild just the tab on screen.
 - Photos are decoded at the size they are shown (`cacheWidth`).
-- The web preview is built with `flutter build web --wasm` (Skwasm renderer),
+- The web preview is built with `flutter build web --wasm --dart-define=MACHINOW_ADMIN_PREVIEW=true` (that flag shows the admin tools in the preview only) (Skwasm renderer),
   which falls back to CanvasKit on browsers without WebAssembly GC.

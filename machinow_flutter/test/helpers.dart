@@ -26,6 +26,7 @@ Future<AppState> makeState({
   Map<String, Object> prefs = const {},
   LocationService location = const FakeLocation(),
   ShareService share = const ShareService(),
+  bool isAdmin = true,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
@@ -36,6 +37,7 @@ Future<AppState> makeState({
     reports: ReportStore(sharedPrefs),
     location: location,
     share: share,
+    isAdmin: isAdmin,
     clock: () => testNow,
   );
   // Let the repository emit its first list.
