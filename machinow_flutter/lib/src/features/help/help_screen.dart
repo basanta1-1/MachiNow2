@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/link.dart';
 
+import '../../app_info.dart';
 import '../../data/support_store.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
@@ -70,6 +72,15 @@ class HelpScreen extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.support_agent_rounded),
                   label: Text(l10n.helpReport),
+                ),
+                const SizedBox(height: Insets.sm),
+                Link(
+                  uri: Uri(scheme: 'mailto', path: supportEmail),
+                  builder: (context, open) => OutlinedButton.icon(
+                    onPressed: open,
+                    icon: const Icon(Icons.mail_outline_rounded),
+                    label: Text(l10n.helpEmailUs(supportEmail)),
+                  ),
                 ),
               ],
             ),

@@ -64,7 +64,7 @@ class _SetupScreenState extends State<SetupScreen> {
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
     _priceLevel = r?.priceLevel ?? 0;
-    _id = r?.id ?? AppState.newRestaurantId();
+    _id = r?.id ?? widget.state.newShopId();
     if (r != null) _pin = (latitude: r.latitude, longitude: r.longitude);
     _permitPhoto = widget.state.checkPhoto(_id, CheckPhoto.permit);
     _storefrontPhoto = widget.state.checkPhoto(_id, CheckPhoto.storefront);

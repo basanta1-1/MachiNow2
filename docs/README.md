@@ -5,5 +5,5 @@ Hosted with Firebase Hosting (free plan) at the project's web.app address, becau
 - `privacy.html`: Privacy Policy (English + 日本語)
 - `terms.html`: Terms of Use (English + 日本語)
 
-Before publishing, replace `[OPERATOR_NAME]`, `[SUPPORT_EMAIL]` and `[EFFECTIVE_DATE]`.
+Published at https://machinow.web.app/legal/ by the "Deploy live app" workflow. Operator is "the MachiNow team" for now; put the legal name here before the app stores ask for it.
 These are drafts, not legal advice: have them checked before launch.

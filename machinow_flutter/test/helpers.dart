@@ -5,6 +5,7 @@ import 'package:machinow/src/data/post_store.dart';
 import 'package:machinow/src/data/report_store.dart';
 import 'package:machinow/src/data/session_store.dart';
 import 'package:machinow/src/data/support_store.dart';
+import 'package:machinow/src/services/account_service.dart';
 import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
@@ -30,6 +31,7 @@ Future<AppState> makeState({
   LocationService location = const FakeLocation(),
   ShareService share = const ShareService(),
   bool isAdmin = true,
+  AccountService? account,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
@@ -44,6 +46,7 @@ Future<AppState> makeState({
     location: location,
     share: share,
     isAdmin: isAdmin,
+    account: account,
     clock: () => testNow,
   );
   // Let the repository emit its first list.

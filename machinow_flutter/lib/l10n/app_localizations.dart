@@ -62,8 +62,7 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,16 +82,10 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ja'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
 
   /// No description provided for @appTagPreview.
   ///
@@ -1713,12 +1705,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  );
+  String shareRestaurantText(String area, String link, String name, String status);
 
   /// No description provided for @inviteTitle.
   ///
@@ -2391,10 +2378,105 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} seats'**
   String adminSeats(int count);
+
+  /// No description provided for @appTagLive.
+  ///
+  /// In en, this message translates to:
+  /// **'TOKYO'**
+  String get appTagLive;
+
+  /// No description provided for @settingsPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get settingsPrivacyPolicy;
+
+  /// No description provided for @settingsTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get settingsTerms;
+
+  /// No description provided for @signedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {account}'**
+  String signedInAs(String account);
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password (8+ characters)'**
+  String get passwordLabel;
+
+  /// No description provided for @createAccountAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountAction;
+
+  /// No description provided for @logInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logInAction;
+
+  /// No description provided for @authLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in runs on Google Firebase. MachiNow never sees your Google password.'**
+  String get authLiveNote;
+
+  /// No description provided for @signInWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is wrong.'**
+  String get signInWrongPassword;
+
+  /// No description provided for @signInEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'That email already has an account. Log in instead.'**
+  String get signInEmailInUse;
+
+  /// No description provided for @signInWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get signInWeakPassword;
+
+  /// No description provided for @signInBadEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'That email doesn\'t look right.'**
+  String get signInBadEmail;
+
+  /// No description provided for @signInNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again.'**
+  String get signInNetwork;
+
+  /// No description provided for @signInOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in didn\'t work. Try again.'**
+  String get signInOther;
+
+  /// No description provided for @helpEmailUs.
+  ///
+  /// In en, this message translates to:
+  /// **'Email us: {email}'**
+  String helpEmailUs(String email);
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2403,8 +2485,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

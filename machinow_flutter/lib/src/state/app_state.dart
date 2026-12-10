@@ -15,6 +15,7 @@ import '../domain/restaurant.dart';
 import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
 import '../theme/header_styles.dart';
+import '../services/account_service.dart';
 import '../services/location_service.dart';
 import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
@@ -59,16 +60,19 @@ class AppState extends ChangeNotifier {
     this._push = const NoPushNotifications(),
     this._share = const ShareService(),
     this._picker = const PhotoPicker(),
-    this.isAdmin = const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
+    this._account,
+    bool isAdmin = const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
     DateTime Function()? clock,
     Duration tickEvery = const Duration(seconds: 30),
   }) : _clock = clock ?? DateTime.now,
+       _adminPreview = isAdmin,
        appearance = ValueNotifier((languageCode: _session.languageCode, theme: _session.theme)) {
     _subscription = _repository.watchAll().listen((list) {
       _announceSeatsFree(_restaurants, list);
       _restaurants = list;
       notifyListeners();
     });
+    _accountChanges = _account?.changes.listen((_) => notifyListeners());
     // Keeps "updated 3m ago" and the outdated check current.
     _ticker = Timer.periodic(tickEvery, (_) => notifyListeners());
   }
@@ -86,12 +90,20 @@ class AppState extends ChangeNotifier {
   final PhotoPicker _picker;
   final ValueNotifier<Appearance> appearance;
 
-  /// Shows the MachiNow team tools (Review new shops). Off in normal builds,
-  /// so other people's phones never see them; the web preview is built with
-  /// `--dart-define=MACHINOW_ADMIN_PREVIEW=true` so Basanta can try them.
-  /// At launch this comes from the signed-in account's `admin` claim, and
-  /// Firestore rules enforce it on the server as well.
-  final bool isAdmin;
+  /// Real accounts (Firebase). Null in the preview and in tests, where
+  /// sign-in is only remembered on this phone.
+  final AccountService? _account;
+  final bool _adminPreview;
+  StreamSubscription<void>? _accountChanges;
+
+  /// True when the app talks to the shared server instead of this phone only.
+  bool get isLive => _account != null;
+
+  /// Shows the MachiNow team tools (Review new shops). In the preview this is
+  /// the `MACHINOW_ADMIN_PREVIEW` build flag. In the live app it is true only
+  /// for team emails, and `firestore.rules` checks the same list on the
+  /// server, so changing the app can't unlock anything.
+  bool get isAdmin => _account?.isAdmin ?? _adminPreview;
   final _seatAlerts = StreamController<Restaurant>.broadcast();
   final DateTime Function() _clock;
   late final StreamSubscription<List<Restaurant>> _subscription;
@@ -118,8 +130,19 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
+  /// The shop this person runs. In the live app a shop's id is its owner's
+  /// account id, so the shop follows the account to any phone.
+  String? get _myShopId {
+    final account = _account;
+    if (account == null) return _session.myRestaurantId;
+    return account.provider == null ? null : account.uid;
+  }
+
+  /// Id for a shop being set up now.
+  String newShopId() => (isLive ? _myShopId : null) ?? newRestaurantId();
+
   Restaurant? get myRestaurant {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     return id == null ? null : restaurantById(id);
   }
 
@@ -164,9 +187,33 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Preview only: which sign-in button was used, or null for a guest.
-  String? get accountProvider => _session.accountProvider;
+  /// Which sign-in was used ('Google', 'email', ...), or null for a guest.
+  String? get accountProvider => _account == null ? _session.accountProvider : _account.provider;
   bool get isSignedIn => accountProvider != null;
+
+  /// The signed-in email in the live app; null for guests and in the preview.
+  String? get accountEmail => _account?.email;
+
+  /// Live sign-in with Google. Throws [SignInException] when it didn't work.
+  Future<void> signInWithGoogle(UserRole role) async {
+    final account = _account;
+    if (account == null) return signInPreview('Google', role);
+    await account.signInWithGoogle();
+    await setRole(role);
+  }
+
+  /// Live sign-in with email and password. Throws [SignInException].
+  Future<void> signInWithEmail(
+    String email,
+    String password,
+    UserRole role, {
+    required bool createAccount,
+  }) async {
+    final account = _account;
+    if (account == null) return signInPreview('email', role);
+    await account.signInWithEmail(email, password, createAccount: createAccount);
+    await setRole(role);
+  }
 
   /// Preview stand-in for Firebase Auth: remembers the provider and role.
   Future<void> signInPreview(String provider, UserRole role) async {
@@ -178,6 +225,7 @@ class AppState extends ChangeNotifier {
   /// screen. Customers just carry on as guests.
   Future<void> logOut() async {
     await _session.setAccountProvider(null);
+    await _account?.signOut();
     if (role == UserRole.owner) await _session.setRole(null);
     notifyListeners();
   }
@@ -286,8 +334,8 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> restoreSampleRestaurants() async {
-    await _repository.restoreSamples(keepId: _session.myRestaurantId);
-    await _posts.restoreSamples(keepRestaurantId: _session.myRestaurantId);
+    await _repository.restoreSamples(keepId: _myShopId);
+    await _posts.restoreSamples(keepRestaurantId: _myShopId);
     notifyListeners();
   }
 
@@ -392,7 +440,7 @@ class AppState extends ChangeNotifier {
 
   /// This shop's posts that customers can still see, newest first.
   List<ShopPost> get myLivePosts {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     if (id == null) return const [];
     final at = now;
     return _posts.all.where((p) => p.restaurantId == id && p.isLiveAt(at)).toList();
@@ -409,7 +457,7 @@ class AppState extends ChangeNotifier {
 
   /// Publishes a post for this phone's shop. Null when it worked.
   Future<PostProblem?> addMyPost(PostKind kind, String text, {Uint8List? photo}) async {
-    final shopId = _session.myRestaurantId;
+    final shopId = _myShopId;
     if (shopId == null || myRestaurant == null) return PostProblem.noShop;
     final problem = checkPostText(text);
     if (problem != null) return problem;
@@ -561,7 +609,7 @@ class AppState extends ChangeNotifier {
 
   /// Lets the owner pick a cover photo for their restaurant.
   Future<PhotoResult> pickMyPhoto() async {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     if (id == null) return PhotoResult.failed;
     final Uint8List? bytes;
     try {
@@ -574,7 +622,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<PhotoResult> setMyPhoto(Uint8List bytes) async {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     if (id == null) return PhotoResult.failed;
     final saved = await _photos.setPhoto(id, bytes);
     if (!saved) return PhotoResult.tooBig;
@@ -583,7 +631,7 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> removeMyPhoto() async {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     if (id == null) return;
     await _photos.removePhoto(id);
     notifyListeners();
@@ -617,12 +665,12 @@ class AppState extends ChangeNotifier {
   /// Counts a customer action for the owner's insights. The owner's own taps
   /// on their own shop don't count.
   Future<void> recordInsight(String restaurantId, InsightKind kind) async {
-    if (restaurantId == _session.myRestaurantId) return;
+    if (restaurantId == _myShopId) return;
     await _insights.record(restaurantId, kind);
   }
 
   Map<InsightKind, int> myInsights({int days = 1}) {
-    final id = _session.myRestaurantId;
+    final id = _myShopId;
     if (id == null) return {for (final k in InsightKind.values) k: 0};
     return _insights.totals(id, days: days);
   }
@@ -672,6 +720,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _ticker.cancel();
     _subscription.cancel();
+    _accountChanges?.cancel();
     _seatAlerts.close();
     appearance.dispose();
     _repository.dispose();

@@ -257,3 +257,10 @@ At launch, in this order of value:
 4. Short Maps links are resolved by a Cloud Function, so the pin check works
    for them too.
 5. Shops reported several times are hidden until someone checks again.
+
+## Live backend (Firebase, Spark plan)
+
+- `firestore.rules` (repo root) is the real gate. Customers are anonymous Firebase users and can read approved shops and posts younger than 24 hours. A shop's document id is its owner's uid; a new shop and any change to name, area, pin, phone, Maps link or permit forces `review: pending`. Only admin emails with a verified address (Google sign-in) can approve.
+- The app never keeps its own admin list: it asks the server by reading the admin-only `support` collection.
+- `firestore-tests/` runs 38 rule checks against the Firestore emulator (`npm i && npm test`).
+- No Cloud Functions on Spark, so there is no server-side rate limit yet. Firestore's free quota caps damage; App Check is the next step once the phone apps exist.

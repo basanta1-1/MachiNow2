@@ -702,5 +702,35 @@
         "type": "int"
       }
     }
+  },
+  "appTagLive": "TOKYO",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsTerms": "Terms of use",
+  "signedInAs": "Signed in as {account}",
+  "@signedInAs": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "emailLabel": "Email",
+  "passwordLabel": "Password (8+ characters)",
+  "createAccountAction": "Create account",
+  "logInAction": "Log in",
+  "authLiveNote": "Sign-in runs on Google Firebase. MachiNow never sees your Google password.",
+  "signInWrongPassword": "Email or password is wrong.",
+  "signInEmailInUse": "That email already has an account. Log in instead.",
+  "signInWeakPassword": "Use at least 8 characters.",
+  "signInBadEmail": "That email doesn't look right.",
+  "signInNetwork": "No connection. Try again.",
+  "signInOther": "Sign-in didn't work. Try again.",
+  "helpEmailUs": "Email us: {email}",
+  "@helpEmailUs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
   }
 }

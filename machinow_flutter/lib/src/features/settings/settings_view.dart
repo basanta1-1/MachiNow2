@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/link.dart';
 
 import '../../app_info.dart';
 import '../../state/app_state.dart';
@@ -32,10 +33,10 @@ class SettingsView extends StatelessWidget {
             if (state.accountProvider case final provider?)
               ListTile(
                 leading: const Icon(Icons.verified_user_rounded, color: Color(0xFF1E7A4F)),
-                title: Text(
-                  l10n.signedInPreview(provider == 'email' ? l10n.providerEmail : provider),
-                  style: _titleStyle,
-                ),
+                title: Text(switch (state.accountEmail) {
+                  final email? => l10n.signedInAs(email),
+                  null => l10n.signedInPreview(provider == 'email' ? l10n.providerEmail : provider),
+                }, style: _titleStyle),
                 trailing: TextButton(
                   onPressed: () {
                     // Owners land on the welcome screen: close this page first.
@@ -227,12 +228,19 @@ class SettingsView extends StatelessWidget {
               onTap: () =>
                   RestaurantActions.shareTextAndConfirm(context, state, l10n.tellFriendText),
             ),
-            ListTile(
-              leading: const Icon(Icons.restart_alt_rounded),
-              title: Text(l10n.settingsSamples, style: _titleStyle),
-              subtitle: Text(l10n.restoreSamples),
-              onTap: () => _confirmRestore(context),
+            if (!state.isLive)
+              ListTile(
+                leading: const Icon(Icons.restart_alt_rounded),
+                title: Text(l10n.settingsSamples, style: _titleStyle),
+                subtitle: Text(l10n.restoreSamples),
+                onTap: () => _confirmRestore(context),
+              ),
+            _LinkTile(
+              icon: Icons.privacy_tip_outlined,
+              title: l10n.settingsPrivacyPolicy,
+              url: privacyPolicyUrl,
             ),
+            _LinkTile(icon: Icons.gavel_rounded, title: l10n.settingsTerms, url: termsUrl),
             ListTile(
               leading: const Icon(Icons.description_outlined),
               title: Text(l10n.settingsLicenses, style: _titleStyle),
@@ -469,4 +477,25 @@ class _HeaderStylePicker extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A row that opens a web page in the browser.
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({required this.icon, required this.title, required this.url});
+
+  final IconData icon;
+  final String title;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) => Link(
+    uri: Uri.parse(url),
+    target: LinkTarget.blank,
+    builder: (context, open) => ListTile(
+      leading: Icon(icon),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+      onTap: open,
+    ),
+  );
 }

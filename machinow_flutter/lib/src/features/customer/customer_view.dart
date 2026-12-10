@@ -112,7 +112,7 @@ class _CustomerViewState extends State<CustomerView> {
               },
             ),
           ),
-        const SliverToBoxAdapter(child: _Footer()),
+        if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
       ],
     );
   }
@@ -150,7 +150,7 @@ class _CustomerViewState extends State<CustomerView> {
                     borderRadius: BorderRadius.all(Corners.pill),
                   ),
                   child: Text(
-                    l10n.appTagPreview,
+                    state.isLive ? l10n.appTagLive : l10n.appTagPreview,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11,

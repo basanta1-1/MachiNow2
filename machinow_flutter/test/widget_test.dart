@@ -265,7 +265,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.text('Open-source licenses'),
+      find.text('Review new shops'),
       200,
       scrollable: find.byType(Scrollable).first,
     );

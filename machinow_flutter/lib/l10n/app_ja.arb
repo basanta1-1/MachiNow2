@@ -381,5 +381,21 @@
   "notSignedIn": "ログインしていません",
   "logOut": "ログアウト",
   "providerEmail": "メール",
-  "adminSeats": "{count}席"
+  "adminSeats": "{count}席",
+  "appTagLive": "東京",
+  "settingsPrivacyPolicy": "プライバシーポリシー",
+  "settingsTerms": "利用規約",
+  "signedInAs": "{account}でログイン中",
+  "emailLabel": "メールアドレス",
+  "passwordLabel": "パスワード（8文字以上）",
+  "createAccountAction": "アカウントを作成",
+  "logInAction": "ログイン",
+  "authLiveNote": "ログインはGoogle Firebaseで行います。MachiNowがGoogleのパスワードを見ることはありません。",
+  "signInWrongPassword": "メールアドレスまたはパスワードが違います。",
+  "signInEmailInUse": "このメールアドレスは登録済みです。ログインしてください。",
+  "signInWeakPassword": "8文字以上にしてください。",
+  "signInBadEmail": "メールアドレスの形式が正しくありません。",
+  "signInNetwork": "接続できません。もう一度お試しください。",
+  "signInOther": "ログインできませんでした。もう一度お試しください。",
+  "helpEmailUs": "メールで問い合わせ：{email}"
 }

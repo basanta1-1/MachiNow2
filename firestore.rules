@@ -1,0 +1,173 @@
+rules_version = '2';
+
+// MachiNow security rules. Paste this whole file into
+// Firebase console > Firestore Database > Rules, then press Publish.
+//
+// Before publishing, replace ADMIN_EMAIL_HERE below with the Gmail you use
+// for the MachiNow admin (the one you sign in to Firebase with).
+//
+// What these rules promise:
+// - Customers (anonymous guests) can read approved shops and live posts only.
+// - Only a shop's owner can change it, and a new or edited shop always goes
+//   back to "pending" until the admin approves it.
+// - Reports, support messages and shop-check photos are readable by the
+//   admin only.
+// - Everything not listed here is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function realAccount() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function isAdmin() {
+      return realAccount()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ADMIN_EMAIL_HERE'];
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function isCount(value, max) {
+      return value is number && value >= 0 && value <= max;
+    }
+
+    function optionalTime(value) {
+      return value == null || value is number;
+    }
+
+    function validShop(d, shopId) {
+      return d.keys().hasOnly([
+          'id', 'name', 'area', 'cuisines', 'lat', 'lng', 'hasJoined', 'isOpen',
+          'updatedAt', 'level', 'countsSeats', 'seats', 'seatsTaken', 'peopleWaiting',
+          'waitMinutes', 'busyHours', 'priceLevel', 'isVerified', 'review', 'phone',
+          'mapsUrl', 'createdAt', 'specialDish', 'permitNumber'])
+        && d.id == shopId
+        && isText(d.name, 60) && d.name.size() > 0
+        && isText(d.area, 40)
+        && d.cuisines is list && d.cuisines.size() <= 20
+        && d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180
+        && d.hasJoined is bool && d.isOpen is bool && d.countsSeats is bool
+        && optionalTime(d.updatedAt) && optionalTime(d.createdAt)
+        && d.level in ['seatsFree', 'gettingBusy', 'full']
+        && isCount(d.seats, 500) && isCount(d.seatsTaken, 500)
+        && isCount(d.peopleWaiting, 9999) && isCount(d.waitMinutes, 1440)
+        && d.busyHours is list && d.busyHours.size() <= 24
+        && isCount(d.priceLevel, 3)
+        && d.isVerified is bool
+        && d.review in ['pending', 'approved', 'rejected']
+        && isText(d.phone, 20) && isText(d.mapsUrl, 300)
+        && isText(d.specialDish, 40) && isText(d.permitNumber, 30);
+    }
+
+    // Name, place and contact are what the admin checks, so changing any of
+    // them sends the shop back for review.
+    function changesCheckedDetails() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasAny(['name', 'area', 'lat', 'lng', 'phone', 'mapsUrl', 'permitNumber']);
+    }
+
+    function ownerUpdateKeepsReview() {
+      return request.resource.data.isVerified == resource.data.isVerified
+          || request.resource.data.isVerified == false;
+    }
+
+    function shopIsApproved(shopId) {
+      return get(/databases/$(database)/documents/restaurants/$(shopId)).data.review == 'approved';
+    }
+
+    // A shop's document id is its owner's account id.
+    match /restaurants/{shopId} {
+      allow read: if isAdmin()
+        || (signedIn() && request.auth.uid == shopId)
+        || resource.data.review == 'approved';
+
+      allow create: if realAccount()
+        && request.auth.uid == shopId
+        && validShop(request.resource.data, shopId)
+        && request.resource.data.review == 'pending'
+        && request.resource.data.isVerified == false;
+
+      allow update: if isAdmin() && validShop(request.resource.data, shopId);
+
+      allow update: if realAccount()
+        && request.auth.uid == shopId
+        && validShop(request.resource.data, shopId)
+        && ownerUpdateKeepsReview()
+        && (request.resource.data.review == 'pending'
+            || (request.resource.data.review == resource.data.review
+                && !changesCheckedDetails()));
+
+      allow delete: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+    }
+
+    // Private photos for the admin check (permit, storefront), small JPEGs
+    // stored as text. Never shown to customers.
+    match /shopChecks/{shopId} {
+      allow read: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+      allow write: if realAccount()
+        && request.auth.uid == shopId
+        && request.resource.data.keys().hasOnly(['permit', 'storefront'])
+        && isText(request.resource.data.get('permit', ''), 400000)
+        && isText(request.resource.data.get('storefront', ''), 400000);
+      allow delete: if isAdmin();
+    }
+
+    // Feed posts: 140 characters, no links, gone after 24 hours.
+    match /posts/{postId} {
+      allow read: if signedIn()
+        && resource.data.createdAt > request.time - duration.value(24, 'h');
+
+      allow create: if realAccount()
+        && request.resource.data.keys().hasOnly(['restaurantId', 'kind', 'text', 'createdAt', 'photo'])
+        && request.resource.data.restaurantId == request.auth.uid
+        && shopIsApproved(request.auth.uid)
+        && request.resource.data.kind in ['special', 'offer', 'newDish', 'news']
+        && isText(request.resource.data.text, 140)
+        && request.resource.data.text.size() > 0
+        && !request.resource.data.text.lower().matches('.*(https?:|www[.]|[.](com|jp|net|org|io|ly)(/|$| )).*')
+        && request.resource.data.createdAt == request.time
+        && isText(request.resource.data.get('photo', ''), 300000);
+
+      allow delete: if isAdmin()
+        || (realAccount() && resource.data.restaurantId == request.auth.uid);
+    }
+
+    // "Report this restaurant / post" from customers.
+    match /reports/{reportId} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['reporterUid', 'targetId', 'reason', 'note', 'createdAt'])
+        && request.resource.data.reporterUid == request.auth.uid
+        && isText(request.resource.data.targetId, 64)
+        && isText(request.resource.data.reason, 40)
+        && isText(request.resource.data.get('note', ''), 500)
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Help > Report a problem.
+    match /support/{messageId} {
+      allow read, delete: if isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'role', 'topic', 'text', 'contact', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.role in ['customer', 'owner']
+        && isText(request.resource.data.topic, 30)
+        && isText(request.resource.data.text, 1000)
+        && request.resource.data.text.size() > 0
+        && isText(request.resource.data.get('contact', ''), 100)
+        && request.resource.data.createdAt == request.time;
+    }
+
+    match /{everythingElse=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,22 +1,48 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app.dart';
-import 'src/data/local_restaurant_repository.dart';
 import 'src/data/insights_store.dart';
+import 'src/data/local_restaurant_repository.dart';
 import 'src/data/photo_store.dart';
 import 'src/data/post_store.dart';
 import 'src/data/report_store.dart';
+import 'src/data/restaurant_repository.dart';
 import 'src/data/session_store.dart';
 import 'src/data/support_store.dart';
+import 'src/firebase/firebase_account_service.dart';
+import 'src/firebase/firebase_options.dart';
+import 'src/firebase/firestore_restaurant_repository.dart';
+import 'src/services/account_service.dart';
 import 'src/state/app_state.dart';
+
+/// `--dart-define=MACHINOW_BACKEND=firebase` builds the live app. Without it
+/// the app keeps everything on the phone (the preview and the tests).
+const _backend = String.fromEnvironment('MACHINOW_BACKEND');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
+
+  AccountService? account;
+  RestaurantRepository repository = LocalRestaurantRepository(prefs);
+  if (_backend == 'firebase') {
+    await Firebase.initializeApp(options: MachiNowFirebaseOptions.currentPlatform);
+    final live = await FirebaseAccountService.start(
+      FirebaseAuth.instance,
+      FirebaseFirestore.instance,
+    );
+    account = live;
+    repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live);
+  }
+
   final state = AppState(
-    // Swap this line for a server-backed repository when Firebase is added.
-    repository: LocalRestaurantRepository(prefs),
+    repository: repository,
+    account: account,
+    isAdmin: account == null && const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
     session: SessionStore(prefs),
     photos: PhotoStore(prefs),
     reports: ReportStore(prefs),
