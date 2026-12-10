@@ -397,5 +397,7 @@
   "signInBadEmail": "メールアドレスの形式が正しくありません。",
   "signInNetwork": "接続できません。もう一度お試しください。",
   "signInOther": "ログインできませんでした。もう一度お試しください。",
-  "helpEmailUs": "メールで問い合わせ：{email}"
+  "helpEmailUs": "メールで問い合わせ：{email}",
+  "adminReviewBodyLive": "管理者アカウントだけに表示されます。",
+  "settingsWhatWeStoreBodyLive": "ログインは不要です。保存したお店と設定はこの端末に保存されます。位置情報は距離の計算にだけ使い、送信しません。お店の情報はサーバーに保存されます。"
 }

@@ -1300,4 +1300,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String helpEmailUs(String email) {
     return 'メールで問い合わせ：$email';
   }
+
+  @override
+  String get adminReviewBodyLive => '管理者アカウントだけに表示されます。';
+
+  @override
+  String get settingsWhatWeStoreBodyLive =>
+      'ログインは不要です。保存したお店と設定はこの端末に保存されます。位置情報は距離の計算にだけ使い、送信しません。お店の情報はサーバーに保存されます。';
 }

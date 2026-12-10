@@ -732,5 +732,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "adminReviewBodyLive": "Only your admin account sees this.",
+  "settingsWhatWeStoreBodyLive": "No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners' details are stored on our server."
 }

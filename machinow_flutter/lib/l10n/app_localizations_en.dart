@@ -1359,4 +1359,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String helpEmailUs(String email) {
     return 'Email us: $email';
   }
+
+  @override
+  String get adminReviewBodyLive => 'Only your admin account sees this.';
+
+  @override
+  String get settingsWhatWeStoreBodyLive =>
+      'No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners\' details are stored on our server.';
 }

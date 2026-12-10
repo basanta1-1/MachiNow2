@@ -3,6 +3,7 @@ import 'package:machinow/src/data/insights_store.dart';
 import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/data/post_store.dart';
 import 'package:machinow/src/data/report_store.dart';
+import 'package:machinow/src/data/restaurant_repository.dart';
 import 'package:machinow/src/data/session_store.dart';
 import 'package:machinow/src/data/support_store.dart';
 import 'package:machinow/src/services/account_service.dart';
@@ -32,11 +33,12 @@ Future<AppState> makeState({
   ShareService share = const ShareService(),
   bool isAdmin = true,
   AccountService? account,
+  RestaurantRepository? repository,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
   final state = AppState(
-    repository: LocalRestaurantRepository(sharedPrefs, clock: () => testNow),
+    repository: repository ?? LocalRestaurantRepository(sharedPrefs, clock: () => testNow),
     session: SessionStore(sharedPrefs),
     photos: PhotoStore(sharedPrefs),
     reports: ReportStore(sharedPrefs),

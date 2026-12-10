@@ -2474,6 +2474,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email us: {email}'**
   String helpEmailUs(String email);
+
+  /// No description provided for @adminReviewBodyLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Only your admin account sees this.'**
+  String get adminReviewBodyLive;
+
+  /// No description provided for @settingsWhatWeStoreBodyLive.
+  ///
+  /// In en, this message translates to:
+  /// **'No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners\' details are stored on our server.'**
+  String get settingsWhatWeStoreBodyLive;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

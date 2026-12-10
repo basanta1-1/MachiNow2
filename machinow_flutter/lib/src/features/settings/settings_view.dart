@@ -156,7 +156,9 @@ class SettingsView extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.shield_outlined),
               title: Text(l10n.settingsWhatWeStore, style: _titleStyle),
-              subtitle: Text(l10n.settingsWhatWeStoreBody),
+              subtitle: Text(
+                (state.isLive ? l10n.settingsWhatWeStoreBodyLive : l10n.settingsWhatWeStoreBody),
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD93025)),
@@ -179,7 +181,7 @@ class SettingsView extends StatelessWidget {
                   child: const Icon(Icons.fact_check_outlined),
                 ),
                 title: Text(l10n.adminReview, style: _titleStyle),
-                subtitle: Text(l10n.adminReviewBody),
+                subtitle: Text((state.isLive ? l10n.adminReviewBodyLive : l10n.adminReviewBody)),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute<void>(builder: (_) => AdminReviewScreen(state: state))),

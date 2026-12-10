@@ -39,6 +39,8 @@ Future<void> main() async {
     repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live);
   }
 
+  if (account != null) ErrorWidget.builder = _errorCard;
+
   final state = AppState(
     repository: repository,
     account: account,
@@ -51,4 +53,25 @@ Future<void> main() async {
     support: SupportStore(prefs),
   );
   runApp(MachiNowApp(state: state));
+}
+
+/// In release builds Flutter paints a part that failed to draw as a plain
+/// grey box. The live app shows a short reason instead, so a screenshot is
+/// enough to report the problem.
+Widget _errorCard(FlutterErrorDetails details) {
+  final reason = details.exceptionAsString();
+  return Directionality(
+    textDirection: TextDirection.ltr,
+    child: ColoredBox(
+      color: const Color(0xFFFDECEA),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          'This part could not be shown. Please send a screenshot to support.\n'
+          '${reason.length > 300 ? reason.substring(0, 300) : reason}',
+          style: const TextStyle(color: Color(0xFF7A1C14), fontSize: 12),
+        ),
+      ),
+    ),
+  );
 }
