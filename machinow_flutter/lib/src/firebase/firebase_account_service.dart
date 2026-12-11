@@ -48,16 +48,39 @@ class FirebaseAccountService implements AccountService {
       _isAdmin = false;
       _changes.add(null);
       if (user != null && !user.isAnonymous && user.emailVerified) {
-        try {
-          await _db.collection('support').limit(1).get();
-          if (_checkedUid == uid) _isAdmin = true;
-        } on FirebaseException {
-          // permission-denied: not on the team list. Offline: try next time.
-        }
+        await _probeAdmin(uid!);
       }
     }
     _changes.add(null);
   }
+
+  /// Asks the server whether [uid] may read the admin-only inbox.
+  ///
+  /// permission-denied means "not on the team list" and is final. Anything
+  /// else (still connecting, offline, a slow start on a phone) is retried a few
+  /// times, so a bad moment at start-up doesn't hide the admin tools until the
+  /// next sign-in.
+  Future<void> _probeAdmin(String uid) async {
+    for (var attempt = 0; attempt < _probeDelays.length + 1; attempt++) {
+      if (_checkedUid != uid) return;
+      try {
+        await _db.collection('support').limit(1).get(const GetOptions(source: Source.server));
+        if (_checkedUid == uid) _isAdmin = true;
+        return;
+      } on FirebaseException catch (e) {
+        if (e.code == 'permission-denied') return;
+        debugPrint('Admin check failed (${e.code}), retrying');
+      }
+      if (attempt < _probeDelays.length) await Future<void>.delayed(_probeDelays[attempt]);
+    }
+  }
+
+  static const _probeDelays = [
+    Duration(seconds: 2),
+    Duration(seconds: 5),
+    Duration(seconds: 15),
+    Duration(seconds: 30),
+  ];
 
   void dispose() {
     _authChanges.cancel();
