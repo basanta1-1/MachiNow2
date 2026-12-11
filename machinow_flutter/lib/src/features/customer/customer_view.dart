@@ -86,7 +86,14 @@ class _CustomerViewState extends State<CustomerView> {
           sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
         ),
         if (results.isEmpty)
-          const SliverToBoxAdapter(child: _EmptyResults())
+          SliverToBoxAdapter(
+            child: !state.hasLoaded
+                ? const Padding(
+                    padding: EdgeInsets.all(Insets.xxl),
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                : _EmptyResults(noneYet: !state.restaurants.any((r) => r.isApproved)),
+          )
         else
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
@@ -437,7 +444,10 @@ class _HeroChip extends StatelessWidget {
 }
 
 class _EmptyResults extends StatelessWidget {
-  const _EmptyResults();
+  const _EmptyResults({required this.noneYet});
+
+  /// No shop has joined yet (a brand-new area), not "nothing matches".
+  final bool noneYet;
 
   @override
   Widget build(BuildContext context) {
@@ -446,15 +456,19 @@ class _EmptyResults extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Insets.xl, vertical: Insets.xxl),
       child: Column(
         children: [
-          Icon(Icons.search_off_rounded, size: 40, color: palette.inkFaint),
+          Icon(
+            noneYet ? Icons.storefront_rounded : Icons.search_off_rounded,
+            size: 40,
+            color: palette.inkFaint,
+          ),
           const SizedBox(height: Insets.md),
           Text(
-            context.l10n.noResultsTitle,
+            noneYet ? context.l10n.noShopsYetTitle : context.l10n.noResultsTitle,
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
           const SizedBox(height: Insets.xs),
           Text(
-            context.l10n.noResultsBody,
+            noneYet ? context.l10n.noShopsYetBody : context.l10n.noResultsBody,
             textAlign: TextAlign.center,
             style: TextStyle(color: palette.inkMuted),
           ),

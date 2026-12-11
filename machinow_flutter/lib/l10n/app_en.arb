@@ -124,7 +124,7 @@
       }
     }
   },
-  "notVerifiedNote": "Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. Verified shops get a blue badge. In this preview it shows right away.",
+  "notVerifiedNote": "Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. This usually takes less than a day.",
   "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
   "levelSeatsFree": "Seats free",
   "levelGettingBusy": "Getting busy",
@@ -734,5 +734,22 @@
     }
   },
   "adminReviewBodyLive": "Only your admin account sees this.",
-  "settingsWhatWeStoreBodyLive": "No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners' details are stored on our server."
+  "settingsWhatWeStoreBodyLive": "No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners' details are stored on our server.",
+  "inboxShopReports": "Shop reports",
+  "inboxMessages": "Help messages",
+  "inboxReply": "Reply to {email}",
+  "@inboxReply": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxUnknownShop": "A shop that's no longer listed",
+  "insightsLiveNote": "Counts from every customer, updated about once a minute.",
+  "settingsSeatAlertsBodyLive": "For restaurants you saved, while MachiNow is open.",
+  "noShopsYetTitle": "No restaurants yet",
+  "noShopsYetBody": "MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.",
+  "postNotApproved": "You can post once MachiNow has approved your shop.",
+  "sendFailed": "Couldn't send. Check your connection and try again."
 }

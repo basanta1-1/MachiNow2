@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
 import '../../app_info.dart';
+import '../../data/report_store.dart';
 import '../../data/support_store.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
@@ -125,13 +126,23 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _sending = true);
-    final sent = await widget.state.sendSupport(_topic, _text.text, contact: _contact.text);
+    bool? sent;
+    try {
+      sent = await widget.state.sendSupport(_topic, _text.text, contact: _contact.text);
+    } on Exception {
+      sent = null;
+    }
     if (!mounted) return;
     setState(() => _sending = false);
+    final message = switch (sent) {
+      true => l10n.helpSent,
+      false => l10n.helpTooLong,
+      null => l10n.sendFailed,
+    };
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(sent ? l10n.helpSent : l10n.helpTooLong)));
-    if (sent) navigator.pop();
+      ..showSnackBar(SnackBar(content: Text(message)));
+    if (sent == true) navigator.pop();
   }
 
   @override
@@ -217,53 +228,137 @@ class SupportInboxScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final messages = state.supportInbox;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.inboxTitle)),
-      body: messages.isEmpty
-          ? Center(
+      body: ListenableBuilder(
+        listenable: state,
+        builder: (context, _) {
+          final messages = state.supportInbox;
+          final reports = state.shopReports;
+          if (messages.isEmpty && reports.isEmpty) {
+            return Center(
               child: Text(l10n.inboxEmpty, style: TextStyle(color: context.palette.inkMuted)),
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.all(Insets.lg),
-              itemCount: messages.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Insets.md),
-              itemBuilder: (context, i) {
-                final m = messages[i];
-                return Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Tag(supportTopicLabel(l10n, m.topic), icon: Icons.label_outline_rounded),
-                          const SizedBox(width: Insets.sm),
-                          Expanded(
-                            child: Text(
-                              formatAgo(l10n, m.createdAt, state.now),
-                              textAlign: TextAlign.end,
-                              style: TextStyle(color: context.palette.inkFaint, fontSize: 12.5),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Insets.sm),
-                      Text(m.text, style: const TextStyle(height: 1.4)),
-                      const SizedBox(height: Insets.sm),
-                      Text(
-                        [
-                          if (m.contact.isNotEmpty) m.contact,
-                          m.role,
-                          m.device,
-                          'v${m.appVersion}',
-                        ].join(' · '),
-                        style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
-                      ),
-                    ],
-                  ),
-                );
-              },
+            );
+          }
+          return ListView(
+            padding: const EdgeInsets.all(Insets.lg),
+            children: [
+              if (reports.isNotEmpty) ...[
+                SectionLabel(l10n.inboxShopReports),
+                for (final r in reports) ...[
+                  _ReportRow(state: state, report: r),
+                  const SizedBox(height: Insets.sm),
+                ],
+                const SizedBox(height: Insets.lg),
+              ],
+              if (messages.isNotEmpty) SectionLabel(l10n.inboxMessages),
+              for (final m in messages) ...[
+                _MessageCard(state: state, message: m),
+                const SizedBox(height: Insets.md),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _MessageCard extends StatelessWidget {
+  const _MessageCard({required this.state, required this.message});
+
+  final AppState state;
+  final SupportMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final m = message;
+    final contact = m.contact;
+    final isEmail = contact.contains('@') && !contact.contains(' ');
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Tag(supportTopicLabel(l10n, m.topic), icon: Icons.label_outline_rounded),
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Text(
+                  formatAgo(l10n, m.createdAt, state.now),
+                  textAlign: TextAlign.end,
+                  style: TextStyle(color: context.palette.inkFaint, fontSize: 12.5),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Insets.sm),
+          SelectableText(m.text, style: const TextStyle(height: 1.4)),
+          const SizedBox(height: Insets.sm),
+          Text(
+            [m.role, m.device, 'v${m.appVersion}'].where((t) => t.isNotEmpty).join(' · '),
+            style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
+          ),
+          if (contact.isNotEmpty) ...[
+            const SizedBox(height: Insets.sm),
+            if (isEmail)
+              Link(
+                uri: Uri(scheme: 'mailto', path: contact, query: 'subject=MachiNow'),
+                builder: (context, open) => OutlinedButton.icon(
+                  onPressed: open,
+                  icon: const Icon(Icons.reply_rounded),
+                  label: Text(l10n.inboxReply(contact)),
+                ),
+              )
+            else
+              SelectableText(contact, style: const TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ReportRow extends StatelessWidget {
+  const _ReportRow({required this.state, required this.report});
+
+  final AppState state;
+  final ShopReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final shop = state.restaurantById(report.restaurantId);
+    final reason = switch (report.reason) {
+      ReportReason.fake => l10n.reportFake,
+      ReportReason.wrongPlace => l10n.reportWrongPlace,
+      ReportReason.wrongStatus => l10n.reportWrongStatus,
+      ReportReason.other => l10n.reportOther,
+    };
+    return Panel(
+      child: Row(
+        children: [
+          Icon(Icons.flag_rounded, color: Theme.of(context).colorScheme.error),
+          const SizedBox(width: Insets.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  shop?.name ?? l10n.inboxUnknownShop,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                Text(reason, style: TextStyle(color: context.palette.inkMuted)),
+              ],
             ),
+          ),
+          Text(
+            formatAgo(l10n, report.createdAt, state.now),
+            style: TextStyle(color: context.palette.inkFaint, fontSize: 12.5),
+          ),
+        ],
+      ),
     );
   }
 }

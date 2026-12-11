@@ -62,7 +62,8 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,10 +84,16 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ja'),
+  ];
 
   /// No description provided for @appTagPreview.
   ///
@@ -438,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @notVerifiedNote.
   ///
   /// In en, this message translates to:
-  /// **'Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. Verified shops get a blue badge. In this preview it shows right away.'**
+  /// **'Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. This usually takes less than a day.'**
   String get notVerifiedNote;
 
   /// No description provided for @outdatedWarning.
@@ -1705,7 +1713,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(String area, String link, String name, String status);
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  );
 
   /// No description provided for @inviteTitle.
   ///
@@ -2486,9 +2499,70 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners\' details are stored on our server.'**
   String get settingsWhatWeStoreBodyLive;
+
+  /// No description provided for @inboxShopReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop reports'**
+  String get inboxShopReports;
+
+  /// No description provided for @inboxMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Help messages'**
+  String get inboxMessages;
+
+  /// No description provided for @inboxReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply to {email}'**
+  String inboxReply(String email);
+
+  /// No description provided for @inboxUnknownShop.
+  ///
+  /// In en, this message translates to:
+  /// **'A shop that\'s no longer listed'**
+  String get inboxUnknownShop;
+
+  /// No description provided for @insightsLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts from every customer, updated about once a minute.'**
+  String get insightsLiveNote;
+
+  /// No description provided for @settingsSeatAlertsBodyLive.
+  ///
+  /// In en, this message translates to:
+  /// **'For restaurants you saved, while MachiNow is open.'**
+  String get settingsSeatAlertsBodyLive;
+
+  /// No description provided for @noShopsYetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No restaurants yet'**
+  String get noShopsYetTitle;
+
+  /// No description provided for @noShopsYetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.'**
+  String get noShopsYetBody;
+
+  /// No description provided for @postNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'You can post once MachiNow has approved your shop.'**
+  String get postNotApproved;
+
+  /// No description provided for @sendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send. Check your connection and try again.'**
+  String get sendFailed;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2497,7 +2571,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

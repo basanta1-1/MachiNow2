@@ -173,14 +173,41 @@ service cloud.firestore {
     match /support/{messageId} {
       allow read, delete: if isAdmin();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'role', 'topic', 'text', 'contact', 'createdAt'])
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'role', 'topic', 'text', 'contact', 'device', 'appVersion', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.role in ['customer', 'owner']
+        && request.resource.data.role in ['customer', 'owner', 'new']
         && isText(request.resource.data.topic, 30)
         && isText(request.resource.data.text, 1000)
         && request.resource.data.text.size() > 0
         && isText(request.resource.data.get('contact', ''), 100)
+        && isText(request.resource.data.get('device', ''), 40)
+        && isText(request.resource.data.get('appVersion', ''), 20)
         && request.resource.data.createdAt == request.time;
+    }
+
+    // Owner insights: customers' phones add one to today's count; only the
+    // owner and the admin can read them. A shop can't count its own taps.
+    function insightKinds() {
+      return ['view', 'directions', 'share', 'save'];
+    }
+
+    function countUpByOne(before) {
+      return request.resource.data.keys().hasOnly(insightKinds())
+        && request.resource.data.diff(before).affectedKeys().size() == 1
+        && request.resource.data.get('view', 0) - before.get('view', 0) in [0, 1]
+        && request.resource.data.get('directions', 0) - before.get('directions', 0) in [0, 1]
+        && request.resource.data.get('share', 0) - before.get('share', 0) in [0, 1]
+        && request.resource.data.get('save', 0) - before.get('save', 0) in [0, 1];
+    }
+
+    match /insights/{shopId}/days/{day} {
+      allow read: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+      allow create: if signedIn() && request.auth.uid != shopId
+        && day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && countUpByOne({});
+      allow update: if signedIn() && request.auth.uid != shopId
+        && countUpByOne(resource.data);
     }
 
     match /{everythingElse=**} {

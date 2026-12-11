@@ -3,6 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Why a customer reported a shop.
 enum ReportReason { fake, wrongPlace, wrongStatus, other }
 
+/// One report, as the admin sees it.
+typedef ShopReport = ({String restaurantId, ReportReason reason, DateTime createdAt});
+
 /// Customer reports about shops ("fake", "wrong place"...).
 ///
 /// Preview: kept on this phone, one report per shop per phone. With Firebase
@@ -15,6 +18,12 @@ class ReportStore {
   static const maxReports = 1000;
 
   final SharedPreferences _prefs;
+
+  /// Reports from everyone, for the admin. Empty in the preview.
+  List<ShopReport> get inbox => const [];
+
+  /// Fires when reports arrive from somewhere else (the live server).
+  Stream<void> get changes => const Stream.empty();
 
   Set<String> get reportedIds => {
     for (final entry in _prefs.getStringList(_key) ?? const <String>[]) entry.split(':').first,

@@ -126,7 +126,9 @@ class SettingsView extends StatelessWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.notifications_active_outlined),
                 title: Text(l10n.settingsSeatAlerts, style: _titleStyle),
-                subtitle: Text(l10n.settingsSeatAlertsBody),
+                subtitle: Text(
+                  state.isLive ? l10n.settingsSeatAlertsBodyLive : l10n.settingsSeatAlertsBody,
+                ),
                 value: state.seatAlertsOn,
                 onChanged: state.setSeatAlertsOn,
               ),

@@ -58,7 +58,7 @@
   "closed": "休業",
   "customersSee": "お客様の表示 ",
   "lastUpdate": "最終更新：{ago}",
-  "notVerifiedNote": "MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。確認済みのお店には青いバッジが付きます。この試用版ではすぐに表示されます。",
+  "notVerifiedNote": "MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。通常1日以内に確認します。",
   "outdatedWarning": "3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。",
   "levelSeatsFree": "空席あり",
   "levelGettingBusy": "混雑中",
@@ -399,5 +399,15 @@
   "signInOther": "ログインできませんでした。もう一度お試しください。",
   "helpEmailUs": "メールで問い合わせ：{email}",
   "adminReviewBodyLive": "管理者アカウントだけに表示されます。",
-  "settingsWhatWeStoreBodyLive": "ログインは不要です。保存したお店と設定はこの端末に保存されます。位置情報は距離の計算にだけ使い、送信しません。お店の情報はサーバーに保存されます。"
+  "settingsWhatWeStoreBodyLive": "ログインは不要です。保存したお店と設定はこの端末に保存されます。位置情報は距離の計算にだけ使い、送信しません。お店の情報はサーバーに保存されます。",
+  "inboxShopReports": "お店への報告",
+  "inboxMessages": "お問い合わせ",
+  "inboxReply": "{email} に返信",
+  "inboxUnknownShop": "掲載されていないお店",
+  "insightsLiveNote": "すべてのお客さんの数です。約1分ごとに更新されます。",
+  "settingsSeatAlertsBodyLive": "保存したお店が対象です。MachiNowを開いている間に通知します。",
+  "noShopsYetTitle": "まだお店がありません",
+  "noShopsYetBody": "MachiNowは始まったばかりです。参加したお店がここに表示されます。お店を経営している方は、設定からオーナーに切り替えてください。",
+  "postNotApproved": "お店が承認されると投稿できます。",
+  "sendFailed": "送信できませんでした。接続を確認して、もう一度お試しください。"
 }

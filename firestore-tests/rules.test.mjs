@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, collection, getDocs, query, where, addDoc, serverTimestamp, Timestamp, deleteDoc, limit } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, collection, getDocs, query, where, addDoc, serverTimestamp, Timestamp, deleteDoc, limit, increment } from 'firebase/firestore';
 import fs from 'fs';
 
 const env = await initializeTestEnvironment({
@@ -46,7 +46,7 @@ await check('other owner cannot edit', assertFails(updateDoc(doc(other, 'restaur
 await check('owner seats over max refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { seats: 9999 })));
 await check('guest cannot edit seats', assertFails(updateDoc(doc(guest, 'restaurants/owner1'), { seatsTaken: 1 })));
 
-await check('guest sends support message', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'customer', topic: 'bug', text: 'help', contact: '', createdAt: serverTimestamp() })));
+await check('guest sends support message', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'customer', topic: 'bug', text: 'help', contact: '', device: 'web', appVersion: '0.8.0', createdAt: serverTimestamp() })));
 await check('support needs own uid', assertFails(addDoc(collection(guest, 'support'), { uid: 'x', role: 'customer', topic: 'bug', text: 'help', createdAt: serverTimestamp() })));
 await check('guest cannot read support', assertFails(getDocs(collection(guest, 'support'))));
 await check('owner cannot read support', assertFails(getDocs(query(collection(owner, 'support'), limit(1)))));
@@ -77,6 +77,15 @@ await check('other cannot overwrite post photo', assertFails(setDoc(doc(other, '
 await check('photo too big refused', assertFails(setDoc(doc(owner, 'photos/owner1'), { data: 'x'.repeat(500001), owner: 'owner1' })));
 await check('post with hasPhoto ok', assertSucceeds(setDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { restaurantId: 'owner1', kind: 'news', text: 'New menu', createdAt: serverTimestamp(), hasPhoto: true })));
 await check('admin reads check photos', assertSucceeds(getDoc(doc(admin, 'shopChecks/owner1'))));
+await check('guest counts a view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('guest counts another view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('cannot add 5 at once', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(5) }, { merge: true })));
+await check('cannot set a count', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { share: 100 }, { merge: true })));
+await check('owner cannot count own shop', assertFails(setDoc(doc(owner, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('owner reads own insights', assertSucceeds(getDocs(collection(owner, 'insights/owner1/days'))));
+await check('guest cannot read insights', assertFails(getDocs(collection(guest, 'insights/owner1/days'))));
+await check('new user can send support', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'new', topic: 'bug', text: 'hi', createdAt: serverTimestamp() })));
+await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
 
 console.log(`\n${n - bad}/${n} passed`);
 await env.cleanup();

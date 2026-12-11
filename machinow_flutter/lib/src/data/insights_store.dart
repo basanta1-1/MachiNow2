@@ -21,6 +21,9 @@ class InsightsStore {
   final SharedPreferences _prefs;
   final DateTime Function() _clock;
 
+  /// Fires when counts arrive from somewhere else (the live server).
+  Stream<void> get changes => const Stream.empty();
+
   static String _day(DateTime t) =>
       '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
 

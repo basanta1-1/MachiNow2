@@ -203,10 +203,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notVerifiedNote =>
-      'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。確認済みのお店には青いバッジが付きます。この試用版ではすぐに表示されます。';
+      'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。通常1日以内に確認します。';
 
   @override
-  String get outdatedWarning => '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
+  String get outdatedWarning =>
+      '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
   @override
   String get levelSeatsFree => '空席あり';
@@ -642,7 +643,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get insightSaves => '保存';
 
   @override
-  String get insightsPreviewNote => '試用版: この端末の操作だけを数えます。正式版ではすべてのお客さんの数が見られます。';
+  String get insightsPreviewNote =>
+      '試用版: この端末の操作だけを数えます。正式版ではすべてのお客さんの数が見られます。';
 
   @override
   String get permitNumber => '飲食店営業許可番号（任意）';
@@ -678,7 +680,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get styleMarigold => 'マリーゴールド';
 
   @override
-  String get shortLinkNote => '短縮リンクは運営が確認します。正確なピンには、パソコンのGoogleマップで店舗を開き、長いリンクを貼ってください。';
+  String get shortLinkNote =>
+      '短縮リンクは運営が確認します。正確なピンには、パソコンのGoogleマップで店舗を開き、長いリンクを貼ってください。';
 
   @override
   String get useLinkPin => 'このリンクのピンを使う';
@@ -774,7 +777,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get inboxEmpty => 'まだメッセージはありません。';
 
   @override
-  String get tipShortcuts => '忙しい時は、MachiNowのアプリアイコンを長押しすると、この画面を開かずに空席あり・混雑・満席を選べます。';
+  String get tipShortcuts =>
+      '忙しい時は、MachiNowのアプリアイコンを長押しすると、この画面を開かずに空席あり・混雑・満席を選べます。';
 
   @override
   String get tipDismiss => 'OK';
@@ -783,7 +787,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqCustomerQ1 => '「空席あり」はリアルタイム？';
 
   @override
-  String get faqCustomerA1 => 'はい。お店のスタッフだけが変更でき、カードに最終更新時刻が出ます。3時間更新がないと「情報が古い」と表示されます。';
+  String get faqCustomerA1 =>
+      'はい。お店のスタッフだけが変更でき、カードに最終更新時刻が出ます。3時間更新がないと「情報が古い」と表示されます。';
 
   @override
   String get faqCustomerQ2 => '空いたら知らせてほしい';
@@ -795,7 +800,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqCustomerQ3 => 'アカウントは必要？';
 
   @override
-  String get faqCustomerA3 => '不要です。閲覧・保存・通知・シェアはアカウントなしで使えます。席の予約機能が始まったら、その時だけ必要です。';
+  String get faqCustomerA3 =>
+      '不要です。閲覧・保存・通知・シェアはアカウントなしで使えます。席の予約機能が始まったら、その時だけ必要です。';
 
   @override
   String get faqCustomerQ4 => 'お店が怪しい・情報が違う';
@@ -814,7 +820,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqOwnerQ1 => '一番早い更新方法は？';
 
   @override
-  String get faqOwnerA1 => '空席あり・混雑・満席をワンタップ。さらに早く：アプリアイコンを長押しして選べば、アプリを開く必要もありません。';
+  String get faqOwnerA1 =>
+      '空席あり・混雑・満席をワンタップ。さらに早く：アプリアイコンを長押しして選べば、アプリを開く必要もありません。';
 
   @override
   String get faqOwnerQ2 => 'お店がまだ表示されないのはなぜ？';
@@ -827,7 +834,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqOwnerQ3 => '今日のおすすめを投稿するには？';
 
   @override
-  String get faqOwnerA3 => 'お店の画面の「フィードに投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。';
+  String get faqOwnerA3 =>
+      'お店の画面の「フィードに投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。';
 
   @override
   String get faqOwnerQ4 => 'お店の状況を変えられるのは誰？';
@@ -839,7 +847,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get faqOwnerQ5 => '「お店の反応」の数字の意味は？';
 
   @override
-  String get faqOwnerA5 => '閲覧：お店のページを開いた人。道案内：道順を開いた人。シェア・保存：友だちに送った人、保存した人の数です。';
+  String get faqOwnerA5 =>
+      '閲覧：お店のページを開いた人。道案内：道順を開いた人。シェア・保存：友だちに送った人、保存した人の数です。';
 
   @override
   String get navSaved => '保存';
@@ -892,7 +901,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get shareCopied => 'コピーしました！LINEやメッセンジャーに貼り付けてください。';
 
   @override
-  String shareRestaurantText(String area, String link, String name, String status) {
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
     return 'MachiNowで$nameをチェック：いま「$status」（$area）\n地図: $link';
   }
 
@@ -1091,7 +1105,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get verifyPanelTitle => 'お店の確認のために';
 
   @override
-  String get verifyPanelBody => 'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
+  String get verifyPanelBody =>
+      'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
 
   @override
   String get shopPhone => 'お店の電話番号';
@@ -1112,13 +1127,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sentForReview => '審査に送信しました。確認後に公開されます。';
 
   @override
-  String get pendingBody => 'お店はまだお客様に表示されていません。新しいお店は1〜2日以内に確認します。その間に準備を進められます。';
+  String get pendingBody =>
+      'お店はまだお客様に表示されていません。新しいお店は1〜2日以内に確認します。その間に準備を進められます。';
 
   @override
   String get notApproved => '承認されませんでした';
 
   @override
-  String get rejectedBody => 'お店を確認できませんでした。「設定を編集」で電話番号とマップURLを確認し、保存して再送信してください。';
+  String get rejectedBody =>
+      'お店を確認できませんでした。「設定を編集」で電話番号とマップURLを確認し、保存して再送信してください。';
 
   @override
   String get adminSection => 'MachiNow運営';
@@ -1171,7 +1188,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get adminNoMapsLink => 'マップURLなし';
 
   @override
-  String get adminChecklist => '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
+  String get adminChecklist =>
+      '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
 
   @override
   String get sortNearestShort => '近い順';
@@ -1186,7 +1204,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get logInOrSignUp => 'ログイン・新規登録';
 
   @override
-  String get customerAccountWhy => 'アカウントは不要です。アカウントがあると保存したお店をどの端末でも使え、今後の座席予約にも必要になります。';
+  String get customerAccountWhy =>
+      'アカウントは不要です。アカウントがあると保存したお店をどの端末でも使え、今後の座席予約にも必要になります。';
 
   @override
   String get ownerSignUp => 'お店を新規登録';
@@ -1225,7 +1244,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get newHereSignUp => 'はじめての方は新規登録';
 
   @override
-  String get authPreviewNote => '試用版：まだ実際のログインは行いません。正式版でFirebaseに接続します。パスワードを私たちが見ることはありません。';
+  String get authPreviewNote =>
+      '試用版：まだ実際のログインは行いません。正式版でFirebaseに接続します。パスワードを私たちが見ることはありません。';
 
   @override
   String signedInPreview(String provider) {
@@ -1276,7 +1296,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get logInAction => 'ログイン';
 
   @override
-  String get authLiveNote => 'ログインはGoogle Firebaseで行います。MachiNowがGoogleのパスワードを見ることはありません。';
+  String get authLiveNote =>
+      'ログインはGoogle Firebaseで行います。MachiNowがGoogleのパスワードを見ることはありません。';
 
   @override
   String get signInWrongPassword => 'メールアドレスまたはパスワードが違います。';
@@ -1307,4 +1328,37 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settingsWhatWeStoreBodyLive =>
       'ログインは不要です。保存したお店と設定はこの端末に保存されます。位置情報は距離の計算にだけ使い、送信しません。お店の情報はサーバーに保存されます。';
+
+  @override
+  String get inboxShopReports => 'お店への報告';
+
+  @override
+  String get inboxMessages => 'お問い合わせ';
+
+  @override
+  String inboxReply(String email) {
+    return '$email に返信';
+  }
+
+  @override
+  String get inboxUnknownShop => '掲載されていないお店';
+
+  @override
+  String get insightsLiveNote => 'すべてのお客さんの数です。約1分ごとに更新されます。';
+
+  @override
+  String get settingsSeatAlertsBodyLive => '保存したお店が対象です。MachiNowを開いている間に通知します。';
+
+  @override
+  String get noShopsYetTitle => 'まだお店がありません';
+
+  @override
+  String get noShopsYetBody =>
+      'MachiNowは始まったばかりです。参加したお店がここに表示されます。お店を経営している方は、設定からオーナーに切り替えてください。';
+
+  @override
+  String get postNotApproved => 'お店が承認されると投稿できます。';
+
+  @override
+  String get sendFailed => '送信できませんでした。接続を確認して、もう一度お試しください。';
 }

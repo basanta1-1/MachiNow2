@@ -82,7 +82,7 @@ class _InsightsPanelState extends State<InsightsPanel> {
           ),
           const SizedBox(height: Insets.sm),
           Text(
-            l10n.insightsPreviewNote,
+            widget.state.isLive ? l10n.insightsLiveNote : l10n.insightsPreviewNote,
             style: TextStyle(color: context.palette.inkFaint, fontSize: 12),
           ),
         ],

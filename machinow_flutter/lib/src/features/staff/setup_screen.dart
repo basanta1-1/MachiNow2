@@ -461,7 +461,7 @@ class _SetupScreenState extends State<SetupScreen> {
             onPressed: widget.state.openLocationSettings,
             child: Text(context.l10n.openSettings),
           ),
-        if (pin == null)
+        if (pin == null && !widget.state.isLive)
           TextButton(onPressed: _useSampleSpot, child: Text(context.l10n.useSampleSpot)),
       ],
     );

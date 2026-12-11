@@ -62,10 +62,16 @@ abstract final class RestaurantActions {
       builder: (context) => _ReportSheet(restaurantName: r.name),
     );
     if (reason == null) return;
-    final filed = await state.reportRestaurant(r.id, reason);
+    String message;
+    try {
+      final filed = await state.reportRestaurant(r.id, reason);
+      message = filed ? l10n.reportThanks : l10n.reportAlready;
+    } on Exception {
+      message = l10n.sendFailed;
+    }
     messenger
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(filed ? l10n.reportThanks : l10n.reportAlready)));
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

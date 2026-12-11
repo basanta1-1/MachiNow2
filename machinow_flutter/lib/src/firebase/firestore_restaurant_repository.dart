@@ -32,13 +32,23 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     var approved = <String, Restaurant>{};
     Restaurant? own;
     String? watchingKey;
+    // Nothing is sent until the server has answered, so screens can tell
+    // "still loading" from "no shop yet".
+    var listReady = false;
+    var ownReady = false;
 
     void emit() {
-      if (controller.isClosed) return;
+      if (controller.isClosed || !listReady || !ownReady) return;
       controller.add(List.unmodifiable({...approved, if (own != null) own!.id: own!}.values));
     }
 
-    void onError(Object error) => debugPrint('Restaurants could not be read: $error');
+    void onError(Object error) {
+      // Offline or refused: show what we have rather than load forever.
+      debugPrint('Restaurants could not be read: $error');
+      listReady = true;
+      ownReady = true;
+      emit();
+    }
 
     Future<void> resubscribe() async {
       final uid = _account.uid;
@@ -52,13 +62,15 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       subscriptions.clear();
       approved = {};
       own = null;
-      emit();
+      listReady = false;
+      ownReady = uid == null || admin;
 
       final query = admin ? _shops : _shops.where('review', isEqualTo: ReviewStatus.approved.name);
       subscriptions.add(
         query.snapshots().listen((snapshot) {
           final shops = snapshot.docs.map((doc) => _read(doc.id, doc.data())).nonNulls;
           approved = {for (final r in shops) r.id: r};
+          listReady = true;
           emit();
         }, onError: onError),
       );
@@ -67,6 +79,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
           _shops.doc(uid).snapshots().listen((doc) {
             final data = doc.data();
             own = data == null ? null : _read(doc.id, data);
+            ownReady = true;
             emit();
           }, onError: onError),
         );

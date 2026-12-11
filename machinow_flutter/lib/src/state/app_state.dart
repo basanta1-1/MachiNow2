@@ -70,12 +70,16 @@ class AppState extends ChangeNotifier {
     _subscription = _repository.watchAll().listen((list) {
       _announceSeatsFree(_restaurants, list);
       _restaurants = list;
+      hasLoaded = true;
       notifyListeners();
     });
     _accountChanges = _account?.changes.listen((_) => notifyListeners());
     _remoteChanges = [
       _posts.changes.listen((_) => notifyListeners()),
       _photos.changes.listen((_) => notifyListeners()),
+      _support.changes.listen((_) => notifyListeners()),
+      _reports.changes.listen((_) => notifyListeners()),
+      _insights.changes.listen((_) => notifyListeners()),
     ];
     // Keeps "updated 3m ago" and the outdated check current.
     _ticker = Timer.periodic(tickEvery, (_) => notifyListeners());
@@ -117,6 +121,10 @@ class AppState extends ChangeNotifier {
   static const _maxUndoSteps = 20;
 
   List<Restaurant> _restaurants = const [];
+
+  /// False until the first list of restaurants has arrived from storage or
+  /// the server, so screens can show a spinner instead of "nothing here".
+  bool hasLoaded = false;
   AppTab tab = AppTab.explore;
   GeoPoint _customerPosition = shibuyaStation;
   bool _usingRealLocation = false;
@@ -267,6 +275,7 @@ class AppState extends ChangeNotifier {
   Future<ShareOutcome> share(String text) => _share.share(text);
 
   /// Customer reports a shop. False if this phone already reported it.
+  /// Throws when the report could not be sent (no connection).
   Future<bool> reportRestaurant(String restaurantId, ReportReason reason) =>
       _reports.report(restaurantId, reason);
 
@@ -463,23 +472,32 @@ class AppState extends ChangeNotifier {
   /// Publishes a post for this phone's shop. Null when it worked.
   Future<PostProblem?> addMyPost(PostKind kind, String text, {Uint8List? photo}) async {
     final shopId = _myShopId;
-    if (shopId == null || myRestaurant == null) return PostProblem.noShop;
+    final shop = myRestaurant;
+    if (shopId == null || shop == null) return PostProblem.noShop;
+    // The server only accepts posts from approved shops.
+    if (isLive && !shop.isApproved) return PostProblem.notApproved;
     final problem = checkPostText(text);
     if (problem != null) return problem;
     if (myLivePosts.length >= ShopPost.maxLivePerShop) return PostProblem.tooMany;
     final id = newRestaurantId();
     final hasPhoto = photo != null && await _photos.setPhoto(_postPhotoKey(id), photo);
     await _removeExpiredPostPhotos();
-    await _posts.add(
-      ShopPost(
-        id: id,
-        restaurantId: shopId,
-        kind: kind,
-        text: text.trim(),
-        createdAt: now,
-        hasPhoto: hasPhoto,
-      ),
-    );
+    try {
+      await _posts.add(
+        ShopPost(
+          id: id,
+          restaurantId: shopId,
+          kind: kind,
+          text: text.trim(),
+          createdAt: now,
+          hasPhoto: hasPhoto,
+        ),
+      );
+    } on Exception catch (e) {
+      debugPrint('Post not sent: $e');
+      if (hasPhoto) await _photos.removePhoto(_postPhotoKey(id));
+      return PostProblem.notSent;
+    }
     notifyListeners();
     return null;
   }
@@ -683,7 +701,8 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------- help
 
   /// Sends a help request to the MachiNow team. False if the text is empty
-  /// or too long. App version, role and device are attached for the team.
+  /// or too long. Throws when it could not be sent (no connection). App
+  /// version, role and device are attached for the team.
   Future<bool> sendSupport(SupportTopic topic, String text, {String contact = ''}) async {
     final body = text.trim();
     if (body.isEmpty || body.length > SupportMessage.maxText) return false;
@@ -706,6 +725,9 @@ class AppState extends ChangeNotifier {
 
   /// Admin inbox, newest first.
   List<SupportMessage> get supportInbox => _support.all;
+
+  /// Shop reports from customers, newest first (live app only).
+  List<ShopReport> get shopReports => _reports.inbox;
 
   /// Owner tip about the app-icon shortcuts, until dismissed.
   bool get showShortcutTip => !_session.shortcutTipDismissed;

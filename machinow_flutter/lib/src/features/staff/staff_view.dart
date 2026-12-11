@@ -28,6 +28,9 @@ class StaffView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = state.myRestaurant;
+    if (r == null && !state.hasLoaded) {
+      return const Center(child: CircularProgressIndicator());
+    }
     if (r == null) return _Welcome(onStart: () => _openSetup(context));
 
     final status = r.statusAt(state.now);

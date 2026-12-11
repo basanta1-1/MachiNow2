@@ -147,6 +147,8 @@ class _PostComposerState extends State<PostComposer> {
       PostProblem.hasLink => l10n.postHasLink,
       PostProblem.tooMany => l10n.postLimit(ShopPost.maxLivePerShop),
       PostProblem.noShop => l10n.postNoShop,
+      PostProblem.notApproved => l10n.postNotApproved,
+      PostProblem.notSent => l10n.sendFailed,
     };
     messenger
       ..hideCurrentSnackBar()

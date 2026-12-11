@@ -82,6 +82,9 @@ class SupportStore {
 
   final SharedPreferences _prefs;
 
+  /// Fires when messages arrive from somewhere else (the live server).
+  Stream<void> get changes => const Stream.empty();
+
   List<SupportMessage> get all {
     final raw = _prefs.getString(_key);
     if (raw == null) return const [];
