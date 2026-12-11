@@ -9,8 +9,8 @@ enum PostProblem { empty, tooLong, hasLink, tooMany, noShop, notApproved, notSen
 /// A short update a restaurant posts to the Feed, like today's special.
 ///
 /// Posts disappear after [lifetime], like stories, so the Feed is always
-/// about today. Only the shop's own owner can post (Firestore rules at
-/// launch); customers can like, share and report, but not post.
+/// about today. Only the shop's owner can post (enforced in firestore.rules);
+/// customers can like, share and report.
 class ShopPost {
   const ShopPost({
     required this.id,
@@ -34,7 +34,7 @@ class ShopPost {
   final String text;
   final DateTime createdAt;
 
-  /// Likes from other people (from the server at launch).
+  /// Likes from other people.
   final int likes;
   final bool hasPhoto;
 

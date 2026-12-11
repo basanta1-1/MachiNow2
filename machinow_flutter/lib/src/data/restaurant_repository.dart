@@ -2,10 +2,9 @@ import '../domain/restaurant.dart';
 
 /// Where restaurants are stored.
 ///
-/// Screens and app state only talk to this interface. Today it is backed by
-/// [LocalRestaurantRepository] (this phone only). When the app gets a server,
-/// add a `FirestoreRestaurantRepository` with the same methods and swap it in
-/// `main.dart`; nothing else has to change.
+/// Screens and app state only talk to this interface. `main.dart` picks
+/// [FirestoreRestaurantRepository] for the live app and
+/// [LocalRestaurantRepository] for the offline preview and tests.
 abstract interface class RestaurantRepository {
   /// Every restaurant, emitted again whenever one changes.
   Stream<List<Restaurant>> watchAll();

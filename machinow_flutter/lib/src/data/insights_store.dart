@@ -7,9 +7,8 @@ enum InsightKind { view, directions, share, save }
 
 /// Counts per shop per day, for the owner's "Your shop today" panel.
 ///
-/// Preview: counted on this phone only. With Firebase each tap adds to a
-/// counter on the server (batched, one write per tap at most), and the owner
-/// sees everyone's taps.
+/// Counted on this phone in the offline preview. The live app counts on the
+/// server, see [FirestoreInsightsStore].
 class InsightsStore {
   InsightsStore(this._prefs, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 

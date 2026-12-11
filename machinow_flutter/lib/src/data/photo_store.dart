@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Cover photos, stored on this phone for now (Firebase Storage later).
+/// Cover photos stored on this phone. The live app uses [FirestorePhotoStore].
 ///
 /// Kept apart from the restaurant list so a staff tap doesn't rewrite a
 /// photo, and decoded once: widgets get the same bytes object every time,

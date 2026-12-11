@@ -71,9 +71,8 @@ class SupportMessage {
   }
 }
 
-/// Help requests. Preview: kept on this phone, so the admin inbox shows what
-/// was sent from here. With Firebase they go to a `support` collection that
-/// only admins can read, and the team gets an email for each one.
+/// Help requests kept on this phone (offline preview). The live app sends them
+/// to the admin-only `support` collection, see [FirestoreSupportStore].
 class SupportStore {
   SupportStore(this._prefs);
 

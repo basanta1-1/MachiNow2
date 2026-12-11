@@ -250,7 +250,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------- settings
+  // Settings
 
   bool get seatAlertsOn => _session.seatAlertsOn;
 
@@ -281,7 +281,7 @@ class AppState extends ChangeNotifier {
 
   bool hasReported(String restaurantId) => _reports.reportedIds.contains(restaurantId);
 
-  // ---------------------------------------------------------------- customer side
+  // Customer side
 
   /// Restaurants matching the search text and filter, nearest first.
   List<Restaurant> nearbyRestaurants({
@@ -353,7 +353,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------- feed
+  // Feed
 
   /// How long a shop's "seats free" stays in the Feed as its own card.
   static const seatsFreeCardFor = Duration(hours: 1);
@@ -517,7 +517,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------- seats-free alerts
+  // Seats-free alerts
 
   /// Followed restaurants that just turned to Seats free. The home screen
   /// shows each one as an in-app alert.
@@ -554,7 +554,7 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  // ---------------------------------------------------------------- staff side
+  // Staff side
 
   Future<LocationResult> pinHere() => _location.currentPosition(precise: true);
 
@@ -600,12 +600,12 @@ class AppState extends ChangeNotifier {
     await _repository.upsert(previous.touched(now));
   }
 
-  // ---------------------------------------------------------------- admin review
+  // Admin review
 
   /// Shops waiting for the MachiNow team, oldest sign-up first.
   ///
-  /// Preview: anyone can open this from Settings. At launch it is gated by an
-  /// admin claim on the account and the data comes from Firestore.
+  /// Only [isAdmin] accounts see this screen, and firestore.rules only lets
+  /// the admin email read pending shops.
   List<Restaurant> get pendingShops {
     final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
@@ -626,7 +626,7 @@ class AppState extends ChangeNotifier {
     await _repository.upsert(r.copyWith(review: ReviewStatus.rejected, isVerified: false));
   }
 
-  // ---------------------------------------------------------------- photos
+  // Photos
 
   Uint8List? photoOf(String restaurantId) => _photos.photoOf(restaurantId);
 
@@ -660,7 +660,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ---------------------------------------------------------------- shop checks
+  // Shop checks
 
   static String _checkPhotoKey(String restaurantId, CheckPhoto kind) =>
       '${kind.name}-$restaurantId';
@@ -683,7 +683,7 @@ class AppState extends ChangeNotifier {
     hasStorefrontPhoto: checkPhoto(shop.id, CheckPhoto.storefront) != null,
   );
 
-  // ---------------------------------------------------------------- owner insights
+  // Owner insights
 
   /// Counts a customer action for the owner's insights. The owner's own taps
   /// on their own shop don't count.
@@ -698,7 +698,7 @@ class AppState extends ChangeNotifier {
     return _insights.totals(id, days: days);
   }
 
-  // ---------------------------------------------------------------- help
+  // Help
 
   /// Sends a help request to the MachiNow team. False if the text is empty
   /// or too long. Throws when it could not be sent (no connection). App

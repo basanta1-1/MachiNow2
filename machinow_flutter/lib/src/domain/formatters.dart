@@ -2,8 +2,8 @@
 /// Sentences live in `text/texts.dart`.
 library;
 
-/// GUESS: people walk about 80 m a minute, and streets are ~1.3x longer than
-/// a straight line.
+/// Assumes 80 m a minute on foot, and streets about 1.3x longer than a
+/// straight line.
 const _walkMetersPerMinute = 80.0;
 const _streetDetourFactor = 1.3;
 
