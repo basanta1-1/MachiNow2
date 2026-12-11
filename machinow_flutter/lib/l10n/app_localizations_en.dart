@@ -1443,7 +1443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountGoogleNote =>
-      'To be sure it\'s you, Google will ask you to sign in once more.';
+      'To be sure it\'s you, you\'ll be asked to sign in once more.';
 
   @override
   String get deleteAccountPassword => 'Your password';

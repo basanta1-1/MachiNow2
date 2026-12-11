@@ -414,7 +414,7 @@
   "deleteAccountSubtitle": "ログイン情報、お店、写真、投稿、分析データを削除します",
   "deleteAccountTitle": "アカウントを削除しますか？",
   "deleteAccountBody": "お店、写真、投稿、分析データを完全に削除し、その後ログイン情報も削除します。元に戻せません。MachiNow運営チームへ送ったメッセージは運営チームに残ります。",
-  "deleteAccountGoogleNote": "ご本人確認のため、Googleでもう一度ログインしていただきます。",
+  "deleteAccountGoogleNote": "ご本人確認のため、もう一度ログインしていただきます。",
   "deleteAccountPassword": "パスワード",
   "deleteAccountDone": "アカウントを削除しました",
   "signInDifferentAccount": "別のアカウントでした。削除したいアカウントでログインしてください。"

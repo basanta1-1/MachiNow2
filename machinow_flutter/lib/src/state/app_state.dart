@@ -221,6 +221,17 @@ class AppState extends ChangeNotifier {
     await setRole(role);
   }
 
+  /// Whether to show "Continue with Apple". The preview shows it everywhere.
+  bool get offersApple => _account?.offersApple ?? true;
+
+  /// Live Sign in with Apple (iPhone and Mac apps). Throws [SignInException].
+  Future<void> signInWithApple(UserRole role) async {
+    final account = _account;
+    if (account == null) return signInPreview('Apple', role);
+    await account.signInWithApple();
+    await setRole(role);
+  }
+
   /// Live sign-in with email and password. Throws [SignInException].
   Future<void> signInWithEmail(
     String email,

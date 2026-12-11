@@ -2587,7 +2587,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountGoogleNote.
   ///
   /// In en, this message translates to:
-  /// **'To be sure it\'s you, Google will ask you to sign in once more.'**
+  /// **'To be sure it\'s you, you\'ll be asked to sign in once more.'**
   String get deleteAccountGoogleNote;
 
   /// No description provided for @deleteAccountPassword.

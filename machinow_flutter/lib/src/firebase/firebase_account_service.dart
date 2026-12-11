@@ -114,7 +114,9 @@ class FirebaseAccountService implements AccountService {
     final user = _user;
     if (user == null || user.isAnonymous) return null;
     final ids = user.providerData.map((p) => p.providerId);
-    return ids.contains('google.com') ? 'Google' : 'email';
+    if (ids.contains('google.com')) return 'Google';
+    if (ids.contains('apple.com')) return 'Apple';
+    return 'email';
   }
 
   @override
@@ -135,6 +137,21 @@ class FirebaseAccountService implements AccountService {
       await _auth.signInWithProvider(google);
     }
   });
+
+  @override
+  bool get offersApple =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+
+  @override
+  Future<void> signInWithApple() => _guard(() async {
+    await _auth.signInWithProvider(_apple());
+  });
+
+  static AppleAuthProvider _apple() => AppleAuthProvider()
+    ..addScope('email')
+    ..addScope('name');
 
   @override
   Future<void> signInWithEmail(String email, String password, {required bool createAccount}) =>
@@ -165,10 +182,14 @@ class FirebaseAccountService implements AccountService {
 
     // Firebase only deletes a sign-in that was used a moment ago, so check
     // who this is first. It also stops someone else on an unlocked phone.
+    String? appleCode;
     if (password != null && user.email != null) {
       await user.reauthenticateWithCredential(
         EmailAuthProvider.credential(email: user.email!, password: password),
       );
+    } else if (provider == 'Apple') {
+      final again = await user.reauthenticateWithProvider(_apple());
+      appleCode = again.additionalUserInfo?.authorizationCode;
     } else {
       final google = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
       if (kIsWeb) {
@@ -198,6 +219,14 @@ class FirebaseAccountService implements AccountService {
         batch.delete(doc);
       }
       await batch.commit();
+    }
+    // Apple asks apps to cut the link to the Apple ID too.
+    if (appleCode != null) {
+      try {
+        await _auth.revokeTokenWithAuthorizationCode(appleCode);
+      } on FirebaseAuthException catch (e) {
+        debugPrint('Apple token revoke failed: ${e.code}');
+      }
     }
     await user.delete();
     try {

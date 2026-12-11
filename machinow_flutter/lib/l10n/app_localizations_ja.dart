@@ -1376,7 +1376,7 @@ class AppLocalizationsJa extends AppLocalizations {
       'お店、写真、投稿、分析データを完全に削除し、その後ログイン情報も削除します。元に戻せません。MachiNow運営チームへ送ったメッセージは運営チームに残ります。';
 
   @override
-  String get deleteAccountGoogleNote => 'ご本人確認のため、Googleでもう一度ログインしていただきます。';
+  String get deleteAccountGoogleNote => 'ご本人確認のため、もう一度ログインしていただきます。';
 
   @override
   String get deleteAccountPassword => 'パスワード';

@@ -31,7 +31,7 @@ abstract interface class AccountService {
   /// Null for guests.
   String? get email;
 
-  /// 'Google' or 'email' for a real account, null for a guest.
+  /// 'Google', 'Apple' or 'email' for a real account, null for a guest.
   String? get provider;
 
   /// True when the email is on the MachiNow team list.
@@ -46,6 +46,12 @@ abstract interface class AccountService {
   Stream<void> get changes;
 
   Future<void> signInWithGoogle();
+
+  /// True where Sign in with Apple is offered: the iPhone and Mac apps. The
+  /// App Store asks for it next to Google (guideline 4.8).
+  bool get offersApple;
+
+  Future<void> signInWithApple();
 
   Future<void> signInWithEmail(String email, String password, {required bool createAccount});
 

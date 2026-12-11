@@ -36,6 +36,15 @@ class FakeAccount implements AccountService {
   }
 
   @override
+  bool offersApple = false;
+
+  @override
+  Future<void> signInWithApple() async {
+    if (failWith case final problem?) throw SignInException(problem);
+    _signIn('Apple', 'hidden@privaterelay.appleid.com');
+  }
+
+  @override
   Future<void> signInWithGoogle() async {
     if (failWith case final problem?) throw SignInException(problem);
     _signIn('Google', 'owner@example.com');
@@ -157,5 +166,16 @@ void main() {
     await expectLater(state.deleteAccount(), throwsA(isA<SignInException>()));
     expect(account.deleted, isFalse);
     expect(state.isSignedIn, isTrue);
+  });
+
+  test('Apple sign-in is offered only where the account service offers it', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    expect(state.offersApple, isFalse);
+    account.offersApple = true;
+    expect(state.offersApple, isTrue);
+    await state.signInWithApple(UserRole.owner);
+    expect(state.accountProvider, 'Apple');
+    expect(state.role, UserRole.owner);
   });
 }
