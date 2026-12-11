@@ -1,0 +1,759 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+
+import '../data/insights_store.dart';
+import '../data/photo_store.dart';
+import '../data/post_store.dart';
+import '../data/report_store.dart';
+import '../data/restaurant_repository.dart';
+import '../data/session_store.dart';
+import '../data/support_store.dart';
+import '../app_info.dart';
+import '../domain/restaurant.dart';
+import '../domain/shop_checks.dart';
+import '../domain/shop_post.dart';
+import '../theme/header_styles.dart';
+import '../services/account_service.dart';
+import '../services/location_service.dart';
+import '../services/photo_picker.dart';
+import '../services/push_notifications.dart';
+import '../services/share_service.dart';
+
+/// How the customer list is ordered.
+enum SortOrder { nearest, seatsFreeFirst }
+
+/// The tabs in the bottom bar.
+enum AppTab { explore, feed, saved, settings }
+
+/// Who is using the app. Picked once on the welcome screen.
+enum UserRole { customer, owner }
+
+/// Language and theme. Kept apart from the rest of the state so that only
+/// these two settings rebuild the whole app; everything else rebuilds just
+/// the screen that shows it.
+typedef Appearance = ({String? languageCode, String? theme});
+
+/// One card in the Feed: a shop's post, or (when [post] is null) an automatic
+/// "seats free now" card for a saved shop. [fromSaved] puts it in the top part.
+typedef FeedEntry = ({Restaurant restaurant, ShopPost? post, DateTime at, bool fromSaved});
+
+/// Private photos a shop sends for the admin check. Never shown to customers.
+enum CheckPhoto { permit, storefront }
+
+/// What happened when the owner tried to set a cover photo.
+enum PhotoResult { saved, cancelled, tooBig, failed }
+
+/// The one place the app's state lives. Screens read from it and call its
+/// methods; they never write to storage themselves.
+class AppState extends ChangeNotifier {
+  AppState({
+    required this._repository,
+    required this._session,
+    required this._photos,
+    required this._reports,
+    required this._posts,
+    required this._insights,
+    required this._support,
+    this._location = const LocationService(),
+    this._push = const NoPushNotifications(),
+    this._share = const ShareService(),
+    this._picker = const PhotoPicker(),
+    this._account,
+    bool isAdmin = const bool.fromEnvironment('MACHINOW_ADMIN_PREVIEW'),
+    DateTime Function()? clock,
+    Duration tickEvery = const Duration(seconds: 30),
+  }) : _clock = clock ?? DateTime.now,
+       _adminPreview = isAdmin,
+       appearance = ValueNotifier((languageCode: _session.languageCode, theme: _session.theme)) {
+    _subscription = _repository.watchAll().listen((list) {
+      _announceSeatsFree(_restaurants, list);
+      _restaurants = list;
+      hasLoaded = true;
+      notifyListeners();
+    });
+    _accountChanges = _account?.changes.listen((_) => notifyListeners());
+    _remoteChanges = [
+      _posts.changes.listen((_) => notifyListeners()),
+      _photos.changes.listen((_) => notifyListeners()),
+      _support.changes.listen((_) => notifyListeners()),
+      _reports.changes.listen((_) => notifyListeners()),
+      _insights.changes.listen((_) => notifyListeners()),
+    ];
+    // Keeps "updated 3m ago" and the outdated check current.
+    _ticker = Timer.periodic(tickEvery, (_) => notifyListeners());
+  }
+
+  final RestaurantRepository _repository;
+  final SessionStore _session;
+  final LocationService _location;
+  final PushNotifications _push;
+  final PhotoStore _photos;
+  final ReportStore _reports;
+  final PostStore _posts;
+  final InsightsStore _insights;
+  final SupportStore _support;
+  final ShareService _share;
+  final PhotoPicker _picker;
+  final ValueNotifier<Appearance> appearance;
+
+  /// Real accounts (Firebase). Null in the preview and in tests, where
+  /// sign-in is only remembered on this phone.
+  final AccountService? _account;
+  final bool _adminPreview;
+  StreamSubscription<void>? _accountChanges;
+  late final List<StreamSubscription<void>> _remoteChanges;
+
+  /// True when the app talks to the shared server instead of this phone only.
+  bool get isLive => _account != null;
+
+  /// Shows the MachiNow team tools (Review new shops). In the preview this is
+  /// the `MACHINOW_ADMIN_PREVIEW` build flag. In the live app it is true only
+  /// for team emails, and `firestore.rules` checks the same list on the
+  /// server, so changing the app can't unlock anything.
+  bool get isAdmin => _account?.isAdmin ?? _adminPreview;
+  final _seatAlerts = StreamController<Restaurant>.broadcast();
+  final DateTime Function() _clock;
+  late final StreamSubscription<List<Restaurant>> _subscription;
+  late final Timer _ticker;
+
+  static const _maxUndoSteps = 20;
+
+  List<Restaurant> _restaurants = const [];
+
+  /// False until the first list of restaurants has arrived from storage or
+  /// the server, so screens can show a spinner instead of "nothing here".
+  bool hasLoaded = false;
+  AppTab tab = AppTab.explore;
+  GeoPoint _customerPosition = shibuyaStation;
+  bool _usingRealLocation = false;
+  final List<Restaurant> _undoStack = [];
+
+  DateTime get now => _clock();
+  List<Restaurant> get restaurants => _restaurants;
+  GeoPoint get customerPosition => _customerPosition;
+  bool get usingRealLocation => _usingRealLocation;
+  bool get canUndo => _undoStack.isNotEmpty;
+
+  Restaurant? restaurantById(String id) {
+    for (final r in _restaurants) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  /// The shop this person runs. In the live app a shop's id is its owner's
+  /// account id, so the shop follows the account to any phone.
+  String? get _myShopId {
+    final account = _account;
+    if (account == null) return _session.myRestaurantId;
+    return account.provider == null ? null : account.uid;
+  }
+
+  /// Id for a shop being set up now.
+  String newShopId() => (isLive ? _myShopId : null) ?? newRestaurantId();
+
+  Restaurant? get myRestaurant {
+    final id = _myShopId;
+    return id == null ? null : restaurantById(id);
+  }
+
+  /// The language the user picked in the app, or null to follow the phone.
+  String? get languageCode => appearance.value.languageCode;
+
+  /// 'light' or 'dark', or null to follow the phone.
+  String? get theme => appearance.value.theme;
+
+  Future<void> setLanguage(String? code) async {
+    await _session.setLanguageCode(code);
+    _refreshAppearance();
+  }
+
+  /// The look of the Explore header (gradient and pattern).
+  HeaderStyle get headerStyle => HeaderStyle.byName(_session.headerStyle);
+
+  Future<void> setHeaderStyle(HeaderStyle style) async {
+    await _session.setHeaderStyle(style == HeaderStyle.fallback ? null : style.name);
+    notifyListeners();
+  }
+
+  Future<void> setTheme(String? theme) async {
+    await _session.setTheme(theme);
+    _refreshAppearance();
+  }
+
+  void _refreshAppearance() {
+    appearance.value = (languageCode: _session.languageCode, theme: _session.theme);
+  }
+
+  /// Null until the user picks on the welcome screen.
+  UserRole? get role => switch (_session.role) {
+    'customer' => UserRole.customer,
+    'owner' => UserRole.owner,
+    _ => null,
+  };
+
+  Future<void> setRole(UserRole role) async {
+    await _session.setRole(role.name);
+    tab = AppTab.explore;
+    notifyListeners();
+  }
+
+  /// Which sign-in was used ('Google', 'email', ...), or null for a guest.
+  String? get accountProvider => _account == null ? _session.accountProvider : _account.provider;
+  bool get isSignedIn => accountProvider != null;
+
+  /// The signed-in email in the live app; null for guests and in the preview.
+  String? get accountEmail => _account?.email;
+
+  /// Live sign-in with Google. Throws [SignInException] when it didn't work.
+  Future<void> signInWithGoogle(UserRole role) async {
+    final account = _account;
+    if (account == null) return signInPreview('Google', role);
+    await account.signInWithGoogle();
+    await setRole(role);
+  }
+
+  /// Live sign-in with email and password. Throws [SignInException].
+  Future<void> signInWithEmail(
+    String email,
+    String password,
+    UserRole role, {
+    required bool createAccount,
+  }) async {
+    final account = _account;
+    if (account == null) return signInPreview('email', role);
+    await account.signInWithEmail(email, password, createAccount: createAccount);
+    await setRole(role);
+  }
+
+  /// Preview stand-in for Firebase Auth: remembers the provider and role.
+  Future<void> signInPreview(String provider, UserRole role) async {
+    await _session.setAccountProvider(provider);
+    await setRole(role);
+  }
+
+  /// Owners need an account, so logging out takes them back to the welcome
+  /// screen. Customers just carry on as guests.
+  Future<void> logOut() async {
+    await _session.setAccountProvider(null);
+    await _account?.signOut();
+    if (role == UserRole.owner) await _session.setRole(null);
+    notifyListeners();
+  }
+
+  void selectTab(AppTab next) {
+    if (tab == next) return;
+    tab = next;
+    if (next == AppTab.saved) _freshSaved.clear();
+    notifyListeners();
+  }
+
+  // Settings
+
+  bool get seatAlertsOn => _session.seatAlertsOn;
+
+  Future<void> setSeatAlertsOn(bool on) async {
+    await _session.setSeatAlertsOn(on);
+    notifyListeners();
+  }
+
+  /// "Delete my data": name, saved restaurants, settings. Not the shop.
+  Future<void> deleteCustomerData() async {
+    for (final id in _session.followedIds) {
+      await _push.unfollow(id);
+    }
+    await _session.clearCustomerData();
+    await _reports.clear();
+    await _posts.clearLikes();
+    await _session.setHeaderStyle(null);
+    _refreshAppearance();
+    notifyListeners();
+  }
+
+  Future<ShareOutcome> share(String text) => _share.share(text);
+
+  /// Customer reports a shop. False if this phone already reported it.
+  /// Throws when the report could not be sent (no connection).
+  Future<bool> reportRestaurant(String restaurantId, ReportReason reason) =>
+      _reports.report(restaurantId, reason);
+
+  bool hasReported(String restaurantId) => _reports.reportedIds.contains(restaurantId);
+
+  // Customer side
+
+  /// Restaurants matching the search text and filter, nearest first.
+  List<Restaurant> nearbyRestaurants({
+    String query = '',
+    bool seatsFreeOnly = false,
+    bool followedOnly = false,
+    String? cuisine,
+    SortOrder sort = SortOrder.nearest,
+  }) {
+    final followed = followedOnly ? _session.followedIds : const <String>{};
+    final at = now;
+    final matches = _restaurants.where((r) {
+      if (!r.isApproved) return false;
+      if (!r.matchesSearch(query)) return false;
+      if (cuisine != null && !r.servesCuisine(cuisine)) return false;
+      if (seatsFreeOnly && r.statusAt(at) != LiveStatus.seatsFree) return false;
+      if (followedOnly && !followed.contains(r.id)) return false;
+      return true;
+    }).toList();
+    double distance(Restaurant r) =>
+        r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
+    int byDistance(Restaurant a, Restaurant b) => distance(a).compareTo(distance(b));
+    int byStatus(Restaurant a, Restaurant b) =>
+        seatsFreeFirstRank(a.statusAt(at)).compareTo(seatsFreeFirstRank(b.statusAt(at)));
+    matches.sort(switch (sort) {
+      SortOrder.nearest => byDistance,
+      SortOrder.seatsFreeFirst => (a, b) {
+        final status = byStatus(a, b);
+        return status != 0 ? status : byDistance(a, b);
+      },
+    });
+    return matches;
+  }
+
+  /// Saved restaurants, the ones with seats free first.
+  List<Restaurant> savedRestaurants() =>
+      nearbyRestaurants(followedOnly: true, sort: SortOrder.seatsFreeFirst);
+
+  int get seatsFreeCount {
+    final at = now;
+    return _restaurants.where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree).length;
+  }
+
+  double distanceTo(Restaurant r) =>
+      r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
+
+  bool _triedAutoLocate = false;
+
+  /// Asks for the customer's location once per app launch. After that only
+  /// the "Use my location" link asks again, so a "no" is respected.
+  Future<void> locateCustomerOnce() async {
+    if (_triedAutoLocate || _usingRealLocation) return;
+    _triedAutoLocate = true;
+    await locateCustomer();
+  }
+
+  Future<void> locateCustomer() async {
+    final result = await _location.currentPosition(precise: false);
+    final point = result.point;
+    if (point == null) return;
+    _customerPosition = point;
+    _usingRealLocation = true;
+    notifyListeners();
+  }
+
+  Future<void> restoreSampleRestaurants() async {
+    await _repository.restoreSamples(keepId: _myShopId);
+    await _posts.restoreSamples(keepRestaurantId: _myShopId);
+    notifyListeners();
+  }
+
+  // Feed
+
+  /// How long a shop's "seats free" stays in the Feed as its own card.
+  static const seatsFreeCardFor = Duration(hours: 1);
+
+  /// The Feed. Posts and seats-free cards from saved shops come first,
+  /// newest first. Then everything from other shops, nearest first, so
+  /// someone who saved nothing still sees what's happening close by.
+  List<FeedEntry> feed() {
+    final at = now;
+    final saved = _session.followedIds;
+    final visible = {
+      for (final r in _restaurants)
+        if (r.isApproved) r.id: r,
+    };
+    final top = <FeedEntry>[];
+    final rest = <FeedEntry>[];
+    for (final post in _posts.all) {
+      final r = visible[post.restaurantId];
+      if (r == null || !post.isLiveAt(at)) continue;
+      final fromSaved = saved.contains(r.id);
+      (fromSaved ? top : rest).add((
+        restaurant: r,
+        post: post,
+        at: post.createdAt,
+        fromSaved: fromSaved,
+      ));
+    }
+    // Automatic "seats free now" cards, so the Feed is never empty.
+    for (final r in visible.values) {
+      final updated = r.updatedAt;
+      if (updated == null || r.statusAt(at) != LiveStatus.seatsFree) continue;
+      if (at.difference(updated) > seatsFreeCardFor) continue;
+      final fromSaved = saved.contains(r.id);
+      (fromSaved ? top : rest).add((restaurant: r, post: null, at: updated, fromSaved: fromSaved));
+    }
+    top.sort((a, b) => b.at.compareTo(a.at));
+    rest.sort((a, b) {
+      final distance = distanceTo(a.restaurant).compareTo(distanceTo(b.restaurant));
+      return distance != 0 ? distance : b.at.compareTo(a.at);
+    });
+    return [...top, ...rest];
+  }
+
+  /// A shop's posts from the last 24 hours, oldest first (story order).
+  /// Empty for shops customers can't see.
+  List<ShopPost> todaysPostsOf(String restaurantId) {
+    final r = restaurantById(restaurantId);
+    if (r == null || !r.isApproved) return const [];
+    final at = now;
+    return _posts.all.where((p) => p.restaurantId == restaurantId && p.isLiveAt(at)).toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  }
+
+  /// Shops that posted today, for the ring and the Feed's stories row.
+  /// Saved shops always come first, in the order they were saved. Then shops
+  /// with stories not watched yet, nearest first; watched ones go last.
+  List<Restaurant> shopsWithPostsToday() {
+    final at = now;
+    final posting = {
+      for (final p in _posts.all)
+        if (p.isLiveAt(at)) p.restaurantId,
+    };
+    final saved = _session.followedIds.toList();
+    final list = nearbyRestaurants().where((r) => posting.contains(r.id)).toList();
+    final savedShops = [for (final id in saved) ...list.where((r) => r.id == id)];
+    final others = list.where((r) => !saved.contains(r.id));
+    return [
+      ...savedShops,
+      ...others.where(hasUnseenStory),
+      ...others.where((r) => !hasUnseenStory(r)),
+    ];
+  }
+
+  /// False once every post the shop has today was watched.
+  bool hasUnseenStory(Restaurant r) {
+    final seen = _posts.seenIds;
+    return todaysPostsOf(r.id).any((p) => !seen.contains(p.id));
+  }
+
+  Future<void> markPostSeen(String postId) async {
+    await _posts.markSeen(postId);
+    notifyListeners();
+  }
+
+  bool isLiked(String postId) => _posts.likedIds.contains(postId);
+
+  int likeCount(ShopPost post) => post.likes + (isLiked(post.id) ? 1 : 0);
+
+  Future<void> toggleLike(String postId) async {
+    await _posts.setLiked(postId, liked: !isLiked(postId));
+    notifyListeners();
+  }
+
+  Uint8List? postPhoto(ShopPost post) =>
+      post.hasPhoto ? _photos.photoOf(_postPhotoKey(post.id)) : null;
+
+  static String _postPhotoKey(String postId) => 'post-$postId';
+
+  /// This shop's posts that customers can still see, newest first.
+  List<ShopPost> get myLivePosts {
+    final id = _myShopId;
+    if (id == null) return const [];
+    final at = now;
+    return _posts.all.where((p) => p.restaurantId == id && p.isLiveAt(at)).toList();
+  }
+
+  /// Picks a photo (for a post or a shop check). Null if cancelled or it failed.
+  Future<Uint8List?> pickPhoto() async {
+    try {
+      return await _picker.pick();
+    } on Exception {
+      return null;
+    }
+  }
+
+  /// Publishes a post for this phone's shop. Null when it worked.
+  Future<PostProblem?> addMyPost(PostKind kind, String text, {Uint8List? photo}) async {
+    final shopId = _myShopId;
+    final shop = myRestaurant;
+    if (shopId == null || shop == null) return PostProblem.noShop;
+    // The server only accepts posts from approved shops.
+    if (isLive && !shop.isApproved) return PostProblem.notApproved;
+    final problem = checkPostText(text);
+    if (problem != null) return problem;
+    if (myLivePosts.length >= ShopPost.maxLivePerShop) return PostProblem.tooMany;
+    final id = newRestaurantId();
+    final hasPhoto = photo != null && await _photos.setPhoto(_postPhotoKey(id), photo);
+    await _removeExpiredPostPhotos();
+    try {
+      await _posts.add(
+        ShopPost(
+          id: id,
+          restaurantId: shopId,
+          kind: kind,
+          text: text.trim(),
+          createdAt: now,
+          hasPhoto: hasPhoto,
+        ),
+      );
+    } on Exception catch (e) {
+      debugPrint('Post not sent: $e');
+      if (hasPhoto) await _photos.removePhoto(_postPhotoKey(id));
+      return PostProblem.notSent;
+    }
+    notifyListeners();
+    return null;
+  }
+
+  Future<void> deleteMyPost(String postId) async {
+    final mine = myLivePosts.where((p) => p.id == postId);
+    if (mine.isEmpty) return;
+    if (mine.first.hasPhoto) await _photos.removePhoto(_postPhotoKey(postId));
+    await _posts.remove(postId);
+    notifyListeners();
+  }
+
+  Future<void> _removeExpiredPostPhotos() async {
+    final at = now;
+    for (final p in _posts.all) {
+      if (p.hasPhoto && !p.isLiveAt(at)) await _photos.removePhoto(_postPhotoKey(p.id));
+    }
+  }
+
+  // Seats-free alerts
+
+  /// Followed restaurants that just turned to Seats free. The home screen
+  /// shows each one as an in-app alert.
+  Stream<Restaurant> get seatAlerts => _seatAlerts.stream;
+
+  bool isFollowing(String restaurantId) => _session.followedIds.contains(restaurantId);
+
+  Set<String> get followedIds => _session.followedIds;
+
+  Future<void> setFollowing(String restaurantId, {required bool follow}) async {
+    await _session.setFollowed(restaurantId, follow: follow);
+    await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
+    if (follow) await recordInsight(restaurantId, InsightKind.save);
+    notifyListeners();
+  }
+
+  /// Saved shops that freed up since the Saved tab was last opened: the
+  /// number on the tab. Cleared when the tab is opened.
+  final Set<String> _freshSaved = {};
+
+  int get savedBadgeCount => _freshSaved.where(_session.followedIds.contains).length;
+
+  void _announceSeatsFree(List<Restaurant> before, List<Restaurant> after) {
+    final followed = _session.followedIds;
+    if (followed.isEmpty) return;
+    final previous = {for (final r in before) r.id: r};
+    final at = now;
+    for (final r in after) {
+      if (!r.isApproved) continue;
+      if (followed.contains(r.id) && becameSeatsFree(previous[r.id], r, at)) {
+        if (tab != AppTab.saved) _freshSaved.add(r.id);
+        if (_session.seatAlertsOn) _seatAlerts.add(r);
+      }
+    }
+  }
+
+  // Staff side
+
+  Future<LocationResult> pinHere() => _location.currentPosition(precise: true);
+
+  Future<void> openLocationSettings() => _location.openSettings();
+
+  /// Creates or edits this phone's restaurant (the setup form).
+  ///
+  /// Editing setup (name, seats, hours) is not a status update, so it keeps
+  /// the old update time: an outdated status stays marked as outdated.
+  Future<void> saveMyRestaurant(Restaurant restaurant) async {
+    final before = restaurantById(restaurant.id);
+    final isNew = before == null;
+    // New shops, rejected ones saved again, and approved ones whose name,
+    // place or contact changed all wait for an admin check.
+    final needsReview =
+        isNew ||
+        restaurant.review == ReviewStatus.rejected ||
+        changesCheckedDetails(before, restaurant);
+    final toSave = needsReview
+        ? restaurant.copyWith(review: ReviewStatus.pending, isVerified: false)
+        : restaurant;
+    await _repository.upsert(isNew ? toSave.copyWith(createdAt: now).touched(now) : toSave);
+    await _session.setMyRestaurantId(restaurant.id);
+    _undoStack.clear();
+    notifyListeners();
+  }
+
+  /// Applies one staff tap, remembers the previous state for Undo, and saves.
+  Future<void> updateMyRestaurant(Restaurant Function(Restaurant current) change) async {
+    final current = myRestaurant;
+    if (current == null) return;
+    final next = change(current);
+    if (identical(next, current)) return;
+    _undoStack.add(current);
+    if (_undoStack.length > _maxUndoSteps) _undoStack.removeAt(0);
+    await _repository.upsert(next.touched(now));
+  }
+
+  Future<void> undo() async {
+    if (_undoStack.isEmpty) return;
+    final previous = _undoStack.removeLast();
+    // Undo is a fresh update too: customers should see it as current.
+    await _repository.upsert(previous.touched(now));
+  }
+
+  // Admin review
+
+  /// Shops waiting for the MachiNow team, oldest sign-up first.
+  ///
+  /// Only [isAdmin] accounts see this screen, and firestore.rules only lets
+  /// the admin email read pending shops.
+  List<Restaurant> get pendingShops {
+    final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0);
+    DateTime signedUp(Restaurant r) => r.createdAt ?? r.updatedAt ?? epoch;
+    pending.sort((a, b) => signedUp(a).compareTo(signedUp(b)));
+    return pending;
+  }
+
+  Future<void> approveShop(String id) async {
+    final r = restaurantById(id);
+    if (r == null) return;
+    await _repository.upsert(r.copyWith(review: ReviewStatus.approved, isVerified: true));
+  }
+
+  Future<void> rejectShop(String id) async {
+    final r = restaurantById(id);
+    if (r == null) return;
+    await _repository.upsert(r.copyWith(review: ReviewStatus.rejected, isVerified: false));
+  }
+
+  // Photos
+
+  Uint8List? photoOf(String restaurantId) => _photos.photoOf(restaurantId);
+
+  /// Lets the owner pick a cover photo for their restaurant.
+  Future<PhotoResult> pickMyPhoto() async {
+    final id = _myShopId;
+    if (id == null) return PhotoResult.failed;
+    final Uint8List? bytes;
+    try {
+      bytes = await _picker.pick();
+    } on Exception {
+      return PhotoResult.failed;
+    }
+    if (bytes == null) return PhotoResult.cancelled;
+    return setMyPhoto(bytes);
+  }
+
+  Future<PhotoResult> setMyPhoto(Uint8List bytes) async {
+    final id = _myShopId;
+    if (id == null) return PhotoResult.failed;
+    final saved = await _photos.setPhoto(id, bytes);
+    if (!saved) return PhotoResult.tooBig;
+    notifyListeners();
+    return PhotoResult.saved;
+  }
+
+  Future<void> removeMyPhoto() async {
+    final id = _myShopId;
+    if (id == null) return;
+    await _photos.removePhoto(id);
+    notifyListeners();
+  }
+
+  // Shop checks
+
+  static String _checkPhotoKey(String restaurantId, CheckPhoto kind) =>
+      '${kind.name}-$restaurantId';
+
+  Uint8List? checkPhoto(String restaurantId, CheckPhoto kind) =>
+      _photos.photoOf(_checkPhotoKey(restaurantId, kind));
+
+  /// Saves the permit or storefront photo for the shop being set up.
+  Future<bool> setCheckPhoto(String restaurantId, CheckPhoto kind, Uint8List bytes) async {
+    final saved = await _photos.setPhoto(_checkPhotoKey(restaurantId, kind), bytes);
+    if (saved) notifyListeners();
+    return saved;
+  }
+
+  /// What the admin should double-check before approving [shop].
+  List<ReviewFlag> reviewFlagsFor(Restaurant shop) => reviewFlags(
+    shop,
+    _restaurants,
+    hasPermitPhoto: checkPhoto(shop.id, CheckPhoto.permit) != null,
+    hasStorefrontPhoto: checkPhoto(shop.id, CheckPhoto.storefront) != null,
+  );
+
+  // Owner insights
+
+  /// Counts a customer action for the owner's insights. The owner's own taps
+  /// on their own shop don't count.
+  Future<void> recordInsight(String restaurantId, InsightKind kind) async {
+    if (restaurantId == _myShopId) return;
+    await _insights.record(restaurantId, kind);
+  }
+
+  Map<InsightKind, int> myInsights({int days = 1}) {
+    final id = _myShopId;
+    if (id == null) return {for (final k in InsightKind.values) k: 0};
+    return _insights.totals(id, days: days);
+  }
+
+  // Help
+
+  /// Sends a help request to the MachiNow team. False if the text is empty
+  /// or too long. Throws when it could not be sent (no connection). App
+  /// version, role and device are attached for the team.
+  Future<bool> sendSupport(SupportTopic topic, String text, {String contact = ''}) async {
+    final body = text.trim();
+    if (body.isEmpty || body.length > SupportMessage.maxText) return false;
+    if (contact.trim().length > SupportMessage.maxContact) return false;
+    await _support.add(
+      SupportMessage(
+        id: newRestaurantId(),
+        topic: topic,
+        text: body,
+        contact: contact.trim(),
+        role: role?.name ?? 'new',
+        device: kIsWeb ? 'web' : defaultTargetPlatform.name,
+        appVersion: appVersion,
+        createdAt: now,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Admin inbox, newest first.
+  List<SupportMessage> get supportInbox => _support.all;
+
+  /// Shop reports from customers, newest first (live app only).
+  List<ShopReport> get shopReports => _reports.inbox;
+
+  /// Owner tip about the app-icon shortcuts, until dismissed.
+  bool get showShortcutTip => !_session.shortcutTipDismissed;
+
+  Future<void> dismissShortcutTip() async {
+    await _session.dismissShortcutTip();
+    notifyListeners();
+  }
+
+  static String newRestaurantId() {
+    final random = math.Random.secure();
+    final bytes = List.generate(16, (_) => random.nextInt(256));
+    return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+  }
+
+  @override
+  void dispose() {
+    _ticker.cancel();
+    _subscription.cancel();
+    _accountChanges?.cancel();
+    for (final s in _remoteChanges) {
+      s.cancel();
+    }
+    _seatAlerts.close();
+    appearance.dispose();
+    _repository.dispose();
+    super.dispose();
+  }
+}

@@ -1,0 +1,755 @@
+{
+  "@@locale": "en",
+  "appTagPreview": "TOKYO · PREVIEW",
+  "seatAlert": "{name} has seats free now",
+  "@seatAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatAlertView": "View",
+  "searchHint": "Search curry, momo, biryani, a name…",
+  "clearSearch": "Clear search",
+  "filterAll": "All",
+  "filterSeatsFree": "Seats free",
+  "filterFollowing": "Following",
+  "resultsCount": "{count, plural, =1{1 restaurant nearby} other{{count} restaurants nearby}}",
+  "@resultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortTooltip": "Sort",
+  "sortNearest": "Nearest first",
+  "sortSeatsFree": "Seats free first",
+  "distancesFromYou": "Distances from your location",
+  "distancesFromShibuya": "Distances from Shibuya Station",
+  "useMyLocation": "Use my location",
+  "noResultsTitle": "No restaurants match",
+  "noResultsBody": "Try another dish or clear the filter.",
+  "restoreTitle": "Restore sample restaurants?",
+  "restoreBody": "The made-up sample restaurants go back to how they started. Your own restaurant, if you set one up on this phone, is kept.",
+  "cancel": "Cancel",
+  "restore": "Restore",
+  "previewNote": "Preview version: restaurants and numbers are samples.",
+  "restoreSamples": "Restore sample restaurants",
+  "distanceWalk": "{distance} · {minutes} min",
+  "@distanceWalk": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutWalk": "about {minutes} min walk",
+  "@aboutWalk": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedAgo": "Updated {ago}",
+  "@updatedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "notJoinedShort": "Hasn't joined yet",
+  "noLongerListed": "This restaurant is no longer listed.",
+  "directions": "Directions",
+  "notifyMe": "Notify me",
+  "stoppedFollowing": "Stopped following {name}",
+  "@stoppedFollowing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "willNotify": "We'll tell you when {name} has seats free",
+  "@willNotify": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notJoinedLong": "This restaurant hasn't joined MachiNow yet, so there are no live updates.",
+  "closedNow": "Closed right now.",
+  "outdatedLong": "Staff have not posted an update for a while, so we are not showing an old status.",
+  "rightNow": "Right now",
+  "metricSeatsOpen": "Seats open",
+  "metricWaiting": "Waiting",
+  "metricWait": "Wait",
+  "metricNone": "None",
+  "metricAsk": "Ask",
+  "usuallyBusy": "Usually busy",
+  "trustJoined": "Only this restaurant's own staff can post its status. Last update {ago}.",
+  "@trustJoined": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "trustNotJoined": "Only a restaurant's own staff can post updates, so nobody can post fake ones.",
+  "countSeatsTitle": "Count seats exactly",
+  "countSeatsSubtitle": "Optional. Use − / + instead of the three buttons.",
+  "undo": "Undo last tap",
+  "editSetup": "Edit setup",
+  "welcomeTitle": "Show customers you have seats",
+  "welcomeBody": "Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.",
+  "welcomePoint1": "One tap to update, from any phone at the counter",
+  "welcomePoint2": "Only your staff can change your status",
+  "welcomePoint3": "Post a wait time so people know before they walk over",
+  "setUpRestaurant": "Set up your restaurant",
+  "open": "Open",
+  "closed": "Closed",
+  "customersSee": "Customers see ",
+  "lastUpdate": "Last update {ago}",
+  "@lastUpdate": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "notVerifiedNote": "Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. This usually takes less than a day.",
+  "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
+  "levelSeatsFree": "Seats free",
+  "levelGettingBusy": "Getting busy",
+  "levelFull": "Full",
+  "howIsItNow": "How is it right now?",
+  "exactCounts": "Exact counts",
+  "seatsTaken": "Seats taken",
+  "allSeatsTaken": "All seats taken",
+  "seatsOpenCount": "{count, plural, =1{1 seat open} other{{count} seats open}}",
+  "@seatsOpenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleWaiting": "People waiting",
+  "countPeopleNotGroups": "Count people, not groups",
+  "minusOne": "{label} minus one",
+  "@minusOne": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "plusOne": "{label} plus one",
+  "@plusOne": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "waitTimeOptional": "Wait time (optional)",
+  "notSure": "Not sure",
+  "liveNow": "You're live on MachiNow",
+  "setupSaved": "Setup saved",
+  "editSetupTitle": "Edit setup",
+  "restaurantName": "Restaurant name",
+  "enterName": "Enter your restaurant's name",
+  "area": "Area",
+  "areaHint": "e.g. Shibuya",
+  "enterArea": "Enter the area",
+  "numberOfSeats": "Number of seats",
+  "seatsRange": "Enter a number from 1 to {max}",
+  "@seatsRange": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "pricePerPerson": "Price per person",
+  "priceUnder1000": "Under ¥1,000",
+  "price1000to2000": "¥1,000–2,000",
+  "priceOver2000": "Over ¥2,000",
+  "whatYouServe": "What you serve",
+  "pickAtLeastOne": "Pick at least one",
+  "usuallyBusyAt": "Usually busy at",
+  "saveAndGoLive": "Save and go live",
+  "saveChanges": "Save changes",
+  "location": "Location",
+  "notPinned": "Not pinned yet. Stand inside your restaurant and tap the button.",
+  "pinnedSample": "Pinned at Shibuya Station (test spot). Customers will see the wrong distance.",
+  "pinnedAt": "Pinned at {coords}",
+  "@pinnedAt": {
+    "placeholders": {
+      "coords": {
+        "type": "String"
+      }
+    }
+  },
+  "pinMissing": "Pin your restaurant so customers can find it",
+  "pinHere": "Pin at my current location",
+  "pinAgain": "Pin again here",
+  "openSettings": "Open settings to allow location",
+  "useSampleSpot": "Testing? Use Shibuya Station instead",
+  "locServiceOff": "Location is turned off on this phone. Turn it on and try again.",
+  "locDenied": "MachiNow needs location permission to pin your restaurant.",
+  "locDeniedForever": "Location permission is blocked for MachiNow.",
+  "locUnavailable": "Couldn't get a location. Try again near a window.",
+  "statusSeatsFree": "Seats free",
+  "statusNormal": "Normal",
+  "statusBusy": "Busy",
+  "statusFull": "Full",
+  "statusClosed": "Closed",
+  "statusOutdated": "Not updated lately",
+  "statusNoLiveData": "No live data",
+  "statusLabel": "Status: {status}",
+  "@statusLabel": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "badgeSeatsTakenOf": "{taken}/{seats} seats taken",
+  "@badgeSeatsTakenOf": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      },
+      "taken": {
+        "type": "int"
+      }
+    }
+  },
+  "badgeSeatsAvailable": "Seats available",
+  "badgeGettingBusy": "Getting busy",
+  "badgeAllTaken": "All seats taken",
+  "sentenceSeatsFree": "Seats available now",
+  "sentenceGettingBusy": "Getting busy, you may wait a little",
+  "sentenceFull": "All seats taken right now",
+  "sentenceAllSeatsTaken": "All {seats} seats taken",
+  "@sentenceAllSeatsTaken": {
+    "placeholders": {
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "sentenceSeatsOpenOf": "{count, plural, =1{1 seat open of {seats}} other{{count} seats open of {seats}}}",
+  "@sentenceSeatsOpenOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seats": {
+        "type": "int"
+      }
+    }
+  },
+  "askAtDoor": "Ask at the door",
+  "waitSuffix": "{wait} wait",
+  "@waitSuffix": {
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "noWait": "No wait",
+  "waitMinutes": "~{minutes} min",
+  "@waitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "waitHours": "~{hours} h",
+  "@waitHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "waitHoursMinutes": "~{hours} h {minutes} min",
+  "@waitHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoNever": "never",
+  "agoJustNow": "just now",
+  "agoMinutes": "{minutes}m ago",
+  "@agoMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "agoHours": "{hours}h ago",
+  "@agoHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "agoDays": "{days}d ago",
+  "@agoDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "hintQuieterFrom": "Usually quieter from {hour}:00",
+  "@hintQuieterFrom": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "hintGoNow": "Gets busy at {hour}:00, go now",
+  "@hintGoNow": {
+    "placeholders": {
+      "hour": {
+        "type": "int"
+      }
+    }
+  },
+  "navExplore": "Explore",
+  "navFeed": "Feed",
+  "feedTitle": "Feed",
+  "feedSubtitle": "Today's specials and live seats near you",
+  "feedSeatsFreeNow": "Seats free now",
+  "feedFromSaved": "From your saved spots",
+  "feedNearby": "Near you",
+  "feedEmptyTitle": "Nothing posted yet",
+  "feedEmptyBody": "When restaurants near you post today's special or get free seats, it shows up here.",
+  "feedSeatsFreeCaption": "Seats free right now. Walk over!",
+  "feedLike": "Like",
+  "postKindSpecial": "Today's special",
+  "postKindOffer": "Deal",
+  "postKindNewDish": "New dish",
+  "postKindNews": "News",
+  "postPanelTitle": "Post to the Feed",
+  "postPanelBody": "Share today's special or a deal. Nearby customers see it for 24 hours.",
+  "postPanelPending": "Customers see your posts once your shop is approved.",
+  "postNew": "New post",
+  "postLimit": "Up to {count} posts at a time. Delete one to post again.",
+  "@postLimit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "postHint": "Butter chicken set ¥1,000, today only!",
+  "postAddPhoto": "Add photo",
+  "postRemovePhoto": "Remove photo",
+  "postSend": "Post",
+  "postDelete": "Delete post",
+  "postEmpty": "Write something first.",
+  "postTooLong": "Keep it to 140 characters.",
+  "postHasLink": "Links aren't allowed in posts.",
+  "postNoShop": "Set up your restaurant first.",
+  "postSent": "Posted! Nearby customers can see it for 24 hours.",
+  "postHoursLeft": "{hours}h left",
+  "@postHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "feedStories": "Today's posts",
+  "storySeeShop": "See restaurant",
+  "storyOpen": "See today's posts",
+  "detailToday": "Today",
+  "addPhoto": "Add",
+  "changePhoto": "Change",
+  "adminNoPermit": "No permit number given",
+  "checkPhotosPrivate": "Only the MachiNow team sees these photos. They help us approve you faster.",
+  "flagNone": "No red flags",
+  "flagNoMapsLink": "No Google Maps link",
+  "flagPinFar": "Pin is far from the Maps place",
+  "flagShortLink": "Short Maps link: open it to check the place",
+  "flagPhoneReused": "Phone used by another shop",
+  "flagMobilePhone": "Mobile number: call to check",
+  "flagNoPermit": "No business permit",
+  "flagNoStorefront": "No storefront photo",
+  "flagSameName": "Same name as a shop nearby",
+  "insightsTitle": "Your shop",
+  "insightsToday": "Today",
+  "insightsWeek": "7 days",
+  "insightViews": "Views",
+  "insightDirections": "Directions",
+  "insightShares": "Shares",
+  "insightSaves": "Saves",
+  "insightsPreviewNote": "Preview: counts taps on this phone. At launch you'll see everyone's.",
+  "permitNumber": "Business permit number (optional)",
+  "permitHint": "From your 飲食店営業許可証. Only the MachiNow team sees it.",
+  "permitInvalid": "Just the number, please.",
+  "permitPhoto": "Photo of your business permit",
+  "storefrontPhoto": "Photo of your shop front",
+  "settingsHeaderStyle": "Header style",
+  "styleSunset": "Sunset",
+  "styleSakura": "Sakura",
+  "styleMatcha": "Matcha",
+  "styleIndigo": "Indigo",
+  "styleMarigold": "Marigold",
+  "shortLinkNote": "Short links are checked by our team. For an exact pin, open your place in Google Maps on a computer and paste the long link.",
+  "useLinkPin": "Use the pin from this link",
+  "pinFarFromLink": "Your pin is {meters} m from your Google Maps place. Use the pin from the link, or pin again at the shop.",
+  "@pinFarFromLink": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "specialDishLabel": "Your special dish (optional)",
+  "specialDishHint": "e.g. Jhol momo",
+  "specialDishInvalid": "Just the dish name, please.",
+  "knownFor": "Known for {dish}",
+  "@knownFor": {
+    "placeholders": {
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsHelp": "Help",
+  "helpTitle": "Help & FAQ",
+  "helpSubtitle": "Answers to common questions",
+  "helpFaq": "Common questions",
+  "helpStillStuck": "Still stuck?",
+  "helpContactBody": "Tell us what happened. We read every message and reply within a day if you leave a way to reach you.",
+  "helpReport": "Report a problem",
+  "helpWhatHappened": "What happened?",
+  "helpWhatHappenedHint": "e.g. I tapped Full but customers still see Seats free",
+  "helpEmpty": "Please write what happened.",
+  "helpContactLabel": "Email or LINE ID (optional)",
+  "helpContactHelper": "Only if you'd like a reply. Only the MachiNow team sees it.",
+  "helpAttached": "We'll attach the app version, your device type and that you use MachiNow as: {role}. Nothing else.",
+  "@helpAttached": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "helpSend": "Send",
+  "helpSent": "Sent. Thank you!",
+  "helpTooLong": "That's too long to send. Please shorten it.",
+  "topicBug": "Something's broken",
+  "topicAccount": "Sign-in / account",
+  "topicMyShop": "My shop",
+  "topicIdea": "Idea",
+  "topicOther": "Other",
+  "inboxTitle": "Messages from users",
+  "inboxEmpty": "No messages yet.",
+  "tipShortcuts": "Busy? Press and hold the MachiNow app icon to set Seats free, Getting busy or Full without opening this screen.",
+  "tipDismiss": "Got it",
+  "faqCustomerQ1": "Is \"Seats free\" real-time?",
+  "faqCustomerA1": "Yes. Only the restaurant's own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.",
+  "faqCustomerQ2": "How do I get told when a place frees up?",
+  "faqCustomerA2": "Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.",
+  "faqCustomerQ3": "Do I need an account?",
+  "faqCustomerA3": "No. Browsing, saving, alerts and sharing all work without one. You'll only need one to reserve a seat, once that arrives.",
+  "faqCustomerQ4": "A shop looks fake or the info is wrong",
+  "faqCustomerA4": "Open the shop, tap ⋯ at the top and choose Report this shop. Our team checks every report.",
+  "faqCustomerQ5": "Why can't I find a shop?",
+  "faqCustomerA5": "Search by name, area, dish (e.g. momo) or cuisine. New shops appear after our team approves them. If it's still missing, invite it from the app!",
+  "faqOwnerQ1": "What's the fastest way to update?",
+  "faqOwnerA1": "One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.",
+  "faqOwnerQ2": "Why can't customers see my shop yet?",
+  "faqOwnerA2": "New shops are checked by our team first, usually within a day. We may call the number on your Google Maps listing. Adding your permit and a storefront photo makes it faster.",
+  "faqOwnerQ3": "How do I post today's special?",
+  "faqOwnerA3": "On your shop screen, under Post to the Feed, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.",
+  "faqOwnerQ4": "Who can change my shop's status?",
+  "faqOwnerA4": "Only people signed in to your shop's account. Customers can never change it.",
+  "faqOwnerQ5": "What do the numbers in Your shop mean?",
+  "faqOwnerA5": "Views: people who opened your page. Directions: people who asked for the way. Shares and saves: people who sent your shop to a friend or saved it.",
+  "navSaved": "Saved",
+  "navSettings": "Settings",
+  "heroHiAnon": "Hey there 👋",
+  "heroTitle": "Where are we eating?",
+  "heroSeatsFree": "{count, plural, =0{No seats free nearby right now} =1{1 place nearby has seats free} other{{count} places nearby have seats free}}",
+  "@heroSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveTooltip": "Save and get seat alerts",
+  "unsaveTooltip": "Remove from saved",
+  "savedTitle": "Saved spots",
+  "savedSubtitle": "We'll tell you when these have seats free.",
+  "savedEmptyTitle": "Nothing saved yet",
+  "savedEmptyBody": "Tap the heart on a restaurant and we'll tell you when it has seats free.",
+  "savedExplore": "Find places",
+  "share": "Share",
+  "shareCopied": "Copied! Paste it in LINE, Messenger or anywhere.",
+  "shareRestaurantText": "{name} on MachiNow: {status} right now ({area}).\nDirections: {link}",
+  "@shareRestaurantText": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteTitle": "Not on MachiNow yet",
+  "inviteBody": "Know the owner? Invite them, so everyone can see live seats before going.",
+  "inviteButton": "Invite them",
+  "inviteText": "Hi {name}! Join MachiNow so hungry people nearby can see when you have seats free. It's free and takes 2 minutes.",
+  "@inviteText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "staffShareStatus": "Share our status",
+  "staffShareText": "{name}: {status} right now! Come by 🍛\n{link}",
+  "@staffShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "photoAdd": "Add a cover photo",
+  "photoChange": "Change photo",
+  "photoRemove": "Remove photo",
+  "photoHint": "A bright photo of your food or shop front. It shows on your card.",
+  "photoTooBig": "That photo is too big. Try another one.",
+  "photoFailed": "Couldn't open that photo.",
+  "coverPhoto": "Cover photo",
+  "settingsAppearance": "Appearance",
+  "settingsTheme": "Theme",
+  "themeSystem": "Match phone",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "settingsLanguage": "Language",
+  "settingsNotifications": "Notifications",
+  "settingsSeatAlerts": "Seats-free alerts",
+  "settingsSeatAlertsBody": "For restaurants you saved. Phone push comes with the full launch.",
+  "settingsLocation": "Location",
+  "settingsLocationOn": "Using your location",
+  "settingsLocationOff": "Using Shibuya Station",
+  "settingsPrivacy": "Privacy",
+  "settingsWhatWeStore": "What we store",
+  "settingsWhatWeStoreBody": "No account needed. Everything stays on this phone: saved restaurants and settings. Your location is only used to measure distance. It is never saved or sent.",
+  "settingsDeleteData": "Delete my data",
+  "deleteDataTitle": "Delete your data?",
+  "deleteDataBody": "This removes your saved restaurants and settings from this phone. Your restaurant, if you run one, stays.",
+  "delete": "Delete",
+  "dataDeleted": "Your data was deleted",
+  "settingsAbout": "About",
+  "settingsVersion": "Version",
+  "settingsLicenses": "Open-source licenses",
+  "settingsTellFriend": "Tell a friend about MachiNow",
+  "tellFriendText": "I use MachiNow to see which restaurants nearby have seats free right now. Try it!",
+  "settingsSamples": "Sample restaurants",
+  "pendingReview": "Pending review",
+  "reportShop": "Report this shop",
+  "reportTitle": "What's wrong?",
+  "reportFake": "It's fake or doesn't exist",
+  "reportWrongPlace": "Wrong location or details",
+  "reportWrongStatus": "Seat status is often wrong",
+  "reportOther": "Something else",
+  "reportSend": "Send report",
+  "reportThanks": "Thanks. We'll check this shop.",
+  "reportAlready": "You already reported this shop.",
+  "moreOptions": "More",
+  "welcomeHeadline": "Live seats at Nepali and Indian spots near you",
+  "roleHungry": "I'm hungry",
+  "roleHungryBody": "Find a place with seats free now",
+  "roleOwner": "I run a restaurant",
+  "roleOwnerBody": "Tell nearby customers you have seats",
+  "roleSwitchLater": "You can switch any time in Settings.",
+  "settingsRole": "Using MachiNow as",
+  "roleCustomerName": "Customer",
+  "roleOwnerName": "Restaurant owner",
+  "switchToOwner": "Switch to restaurant owner",
+  "switchToCustomer": "Switch to customer",
+  "ownerHomeTitle": "MachiNow for restaurants",
+  "verifyPanelTitle": "So we can check you're real",
+  "verifyPanelBody": "Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.",
+  "shopPhone": "Shop phone number",
+  "enterPhone": "Enter a phone number we can call",
+  "mapsLinkLabel": "Google Maps link (optional)",
+  "mapsLinkHint": "In Google Maps: Share → Copy link",
+  "mapsLinkInvalid": "Paste a Google Maps link",
+  "sentForReview": "Sent for review. You'll go live once we check it.",
+  "pendingBody": "Customers can't see your shop yet. We check new shops within 1–2 days. You can get everything ready meanwhile.",
+  "notApproved": "Not approved",
+  "rejectedBody": "We couldn't confirm this shop. Check the phone number and Maps link in Edit setup and save to send it again.",
+  "adminSection": "MachiNow team",
+  "adminReview": "Review new shops",
+  "adminReviewBody": "Preview only. At launch only your admin account sees this.",
+  "adminEmpty": "No shops waiting. New sign-ups show up here.",
+  "adminPendingCount": "{count, plural, =1{1 shop waiting} other{{count} shops waiting}}",
+  "@adminPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adminCall": "Call",
+  "adminOpenMaps": "Their Maps link",
+  "adminPinMap": "Their pin",
+  "adminApprove": "Approve",
+  "adminReject": "Reject",
+  "adminApproved": "{name} is live",
+  "@adminApproved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminRejected": "{name} was rejected",
+  "@adminRejected": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "adminSubmitted": "Signed up {ago}",
+  "@adminSubmitted": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNoMapsLink": "No Maps link given",
+  "adminChecklist": "Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.",
+  "sortNearestShort": "Nearest",
+  "sortSeatsFreeShort": "Free first",
+  "exploreNoSignIn": "Explore without signing in",
+  "logInOrSignUp": "Log in or sign up",
+  "customerAccountWhy": "No account needed. An account keeps your saved spots on every phone, and you'll need one to reserve a seat later.",
+  "ownerSignUp": "Sign up your restaurant",
+  "ownerLogIn": "I already have an account: log in",
+  "ownerAccountWhy": "Owners sign in so only you can change your shop's status.",
+  "back": "Back",
+  "signUpTitle": "Create your account",
+  "logInTitle": "Welcome back",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithApple": "Continue with Apple",
+  "continueWithLine": "Continue with LINE",
+  "continueWithEmail": "Continue with email",
+  "haveAccountLogIn": "Already have an account? Log in",
+  "newHereSignUp": "New here? Sign up",
+  "authPreviewNote": "Preview: no real sign-in yet. It connects to Firebase at launch, and we never see your password.",
+  "signedInPreview": "Signed in with {provider} (preview)",
+  "@signedInPreview": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAccount": "Account",
+  "notSignedIn": "Not signed in",
+  "logOut": "Log out",
+  "providerEmail": "email",
+  "adminSeats": "{count} seats",
+  "@adminSeats": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appTagLive": "TOKYO",
+  "settingsPrivacyPolicy": "Privacy policy",
+  "settingsTerms": "Terms of use",
+  "signedInAs": "Signed in as {account}",
+  "@signedInAs": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "emailLabel": "Email",
+  "passwordLabel": "Password (8+ characters)",
+  "createAccountAction": "Create account",
+  "logInAction": "Log in",
+  "authLiveNote": "Sign-in runs on Google Firebase. MachiNow never sees your Google password.",
+  "signInWrongPassword": "Email or password is wrong.",
+  "signInEmailInUse": "That email already has an account. Log in instead.",
+  "signInWeakPassword": "Use at least 8 characters.",
+  "signInBadEmail": "That email doesn't look right.",
+  "signInNetwork": "No connection. Try again.",
+  "signInOther": "Sign-in didn't work. Try again.",
+  "helpEmailUs": "Email us: {email}",
+  "@helpEmailUs": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "adminReviewBodyLive": "Only your admin account sees this.",
+  "settingsWhatWeStoreBodyLive": "No sign-in needed. Saved restaurants and settings stay on this device. Your location is only used to measure distance and is never sent. Shop owners' details are stored on our server.",
+  "inboxShopReports": "Shop reports",
+  "inboxMessages": "Help messages",
+  "inboxReply": "Reply to {email}",
+  "@inboxReply": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "inboxUnknownShop": "A shop that's no longer listed",
+  "insightsLiveNote": "Counts from every customer, updated about once a minute.",
+  "settingsSeatAlertsBodyLive": "For restaurants you saved, while MachiNow is open.",
+  "noShopsYetTitle": "No restaurants yet",
+  "noShopsYetBody": "MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.",
+  "postNotApproved": "You can post once MachiNow has approved your shop.",
+  "sendFailed": "Couldn't send. Check your connection and try again."
+}

@@ -1,0 +1,62 @@
+name: Deploy live app
+
+# Builds the live web app (talking to Firebase) and puts it, plus the privacy
+# policy and terms, on https://machinow.web.app.
+#
+# Needs one repository secret, FIREBASE_SERVICE_ACCOUNT: the JSON key from
+# Firebase console > Project settings > Service accounts > Generate new private key.
+# Without it this workflow skips the deploy instead of failing.
+
+on:
+  push:
+    branches: [main, claude/project-thread-pzxjxj]
+    paths:
+      - 'machinow_flutter/**'
+      - 'docs/**'
+      - 'firebase.json'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - name: Check the Firebase key is set
+        if: env.HAS_KEY != 'true'
+        run: echo "::notice::FIREBASE_SERVICE_ACCOUNT secret is not set yet, so nothing was deployed."
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+      - uses: subosito/flutter-action@v2
+        if: env.HAS_KEY == 'true'
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+      - name: Build the live web app
+        if: env.HAS_KEY == 'true'
+        working-directory: machinow_flutter
+        run: |
+          flutter pub get
+          flutter build web --release --no-web-resources-cdn \
+            --dart-define=MACHINOW_BACKEND=firebase
+      - name: Add the privacy policy and terms
+        if: env.HAS_KEY == 'true'
+        run: |
+          mkdir -p machinow_flutter/build/web/legal
+          cp docs/*.html docs/style.css machinow_flutter/build/web/legal/
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: env.HAS_KEY == 'true'
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: machinow
+          channelId: live

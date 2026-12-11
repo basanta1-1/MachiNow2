@@ -1,0 +1,92 @@
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, setDoc, getDoc, updateDoc, collection, getDocs, query, where, addDoc, serverTimestamp, Timestamp, deleteDoc, limit, increment } from 'firebase/firestore';
+import fs from 'fs';
+
+const env = await initializeTestEnvironment({
+  projectId: 'demo-machinow',
+  firestore: { rules: fs.readFileSync('../firestore.rules', 'utf8').replace('ADMIN_EMAIL_HERE', 'admin@example.com'), host: '127.0.0.1', port: 8085 },
+});
+const shop = (id, extra = {}) => ({
+  id, name: 'Everest Momo', area: 'Shibuya', cuisines: ['momo'], lat: 35.66, lng: 139.7,
+  hasJoined: true, isOpen: true, updatedAt: 1765000000000, level: 'seatsFree', countsSeats: false,
+  seats: 20, seatsTaken: 0, peopleWaiting: 0, waitMinutes: 0, busyHours: [12, 19], priceLevel: 1,
+  isVerified: false, review: 'pending', phone: '03-0000-0000', mapsUrl: '', createdAt: 1765000000000,
+  specialDish: '', permitNumber: '', ...extra,
+});
+const owner = env.authenticatedContext('owner1', { firebase: { sign_in_provider: 'google.com' }, email: 'o@example.com', email_verified: true }).firestore();
+const other = env.authenticatedContext('owner2', { firebase: { sign_in_provider: 'password' }, email: 'p@example.com' }).firestore();
+const guest = env.authenticatedContext('guest1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+const admin = env.authenticatedContext('adm', { firebase: { sign_in_provider: 'google.com' }, email: 'admin@example.com', email_verified: true }).firestore();
+const fakeAdmin = env.authenticatedContext('fake', { firebase: { sign_in_provider: 'password' }, email: 'admin@example.com', email_verified: false }).firestore();
+const nobody = env.unauthenticatedContext().firestore();
+
+let n = 0, bad = 0;
+async function check(name, p) { n++; try { await p; console.log('ok  ', name); } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n')[0]); } }
+
+await check('guest cannot create a shop', assertFails(setDoc(doc(guest, 'restaurants/guest1'), shop('guest1'))));
+await check('owner cannot create a shop under another id', assertFails(setDoc(doc(owner, 'restaurants/owner2'), shop('owner2'))));
+await check('owner cannot create already-approved shop', assertFails(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1', { review: 'approved' }))));
+await check('owner cannot add unknown fields', assertFails(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1', { hack: 1 }))));
+await check('owner creates pending shop', assertSucceeds(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1'))));
+await check('guest cannot read pending shop', assertFails(getDoc(doc(guest, 'restaurants/owner1'))));
+await check('owner reads own pending shop', assertSucceeds(getDoc(doc(owner, 'restaurants/owner1'))));
+await check('owner reads own missing doc', assertSucceeds(getDoc(doc(other, 'restaurants/owner2'))));
+await check('owner cannot approve self', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { review: 'approved' })));
+await check('fake admin (unverified email) cannot approve', assertFails(updateDoc(doc(fakeAdmin, 'restaurants/owner1'), { review: 'approved', isVerified: true })));
+await check('admin lists all shops', assertSucceeds(getDocs(collection(admin, 'restaurants'))));
+await check('admin approves', assertSucceeds(updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true })));
+await check('guest reads approved shop', assertSucceeds(getDoc(doc(guest, 'restaurants/owner1'))));
+await check('signed-out reads approved shop', assertSucceeds(getDoc(doc(nobody, 'restaurants/owner1'))));
+await check('guest queries approved shops', assertSucceeds(getDocs(query(collection(guest, 'restaurants'), where('review', '==', 'approved')))));
+await check('guest cannot list everything', assertFails(getDocs(collection(guest, 'restaurants'))));
+await check('owner updates seats, stays approved', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { seatsTaken: 10, level: 'gettingBusy', updatedAt: 1765000100000 })));
+await check('owner cannot rename and stay approved', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { name: 'Scam Shop' })));
+await check('owner renames -> pending ok', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { name: 'Everest Momo 2', review: 'pending', isVerified: false })));
+await check('other owner cannot edit', assertFails(updateDoc(doc(other, 'restaurants/owner1'), { seatsTaken: 1 })));
+await check('owner seats over max refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { seats: 9999 })));
+await check('guest cannot edit seats', assertFails(updateDoc(doc(guest, 'restaurants/owner1'), { seatsTaken: 1 })));
+
+await check('guest sends support message', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'customer', topic: 'bug', text: 'help', contact: '', device: 'web', appVersion: '0.8.0', createdAt: serverTimestamp() })));
+await check('support needs own uid', assertFails(addDoc(collection(guest, 'support'), { uid: 'x', role: 'customer', topic: 'bug', text: 'help', createdAt: serverTimestamp() })));
+await check('guest cannot read support', assertFails(getDocs(collection(guest, 'support'))));
+await check('owner cannot read support', assertFails(getDocs(query(collection(owner, 'support'), limit(1)))));
+await check('admin reads support (admin probe)', assertSucceeds(getDocs(query(collection(admin, 'support'), limit(1)))));
+await check('guest reports', assertSucceeds(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'wrongInfo', createdAt: serverTimestamp() })));
+
+// posts: owner1 is pending now; approve again first
+await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
+await check('approved owner posts', assertSucceeds(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
+await check('post with link refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'offer', text: 'see www.scam.com', createdAt: serverTimestamp() })));
+await check('post too long refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'news', text: 'x'.repeat(141), createdAt: serverTimestamp() })));
+await check('pending owner cannot post', assertFails(addDoc(collection(other, 'posts'), { restaurantId: 'owner2', kind: 'news', text: 'hi', createdAt: serverTimestamp() })));
+await check('guest cannot post', assertFails(addDoc(collection(guest, 'posts'), { restaurantId: 'guest1', kind: 'news', text: 'hi', createdAt: serverTimestamp() })));
+const old = Timestamp.fromMillis(Date.now() - 25 * 3600 * 1000);
+await env.withSecurityRulesDisabled(async (c) => setDoc(doc(c.firestore(), 'posts/old'), { restaurantId: 'owner1', kind: 'news', text: 'old', createdAt: old }));
+await check('guest cannot read expired post', assertFails(getDoc(doc(guest, 'posts/old'))));
+await check('guest reads fresh posts query', assertSucceeds(getDocs(query(collection(guest, 'posts'), where('createdAt', '>', Timestamp.fromMillis(Date.now() - 23 * 3600 * 1000))))));
+await check('unknown collection denied', assertFails(setDoc(doc(owner, 'users/owner1'), { a: 1 })));
+await check('owner writes own check photos', assertSucceeds(setDoc(doc(owner, 'shopChecks/owner1'), { permit: 'abc' })));
+await check('guest cannot read check photos', assertFails(getDoc(doc(guest, 'shopChecks/owner1'))));
+
+await check('owner saves own cover photo', assertSucceeds(setDoc(doc(owner, 'photos/owner1'), { data: 'abc', owner: 'owner1' })));
+await check('owner cannot save another shop cover', assertFails(setDoc(doc(owner, 'photos/owner2'), { data: 'abc', owner: 'owner1' })));
+await check('guest cannot save a photo', assertFails(setDoc(doc(guest, 'photos/guest1'), { data: 'abc', owner: 'guest1' })));
+await check('guest sees cover photo', assertSucceeds(getDoc(doc(guest, 'photos/owner1'))));
+await check('owner saves post photo', assertSucceeds(setDoc(doc(owner, 'photos/post-' + 'a'.repeat(32)), { data: 'abc', owner: 'owner1' })));
+await check('other cannot overwrite post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'a'.repeat(32)), { data: 'x', owner: 'owner2' })));
+await check('photo too big refused', assertFails(setDoc(doc(owner, 'photos/owner1'), { data: 'x'.repeat(500001), owner: 'owner1' })));
+await check('post with hasPhoto ok', assertSucceeds(setDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { restaurantId: 'owner1', kind: 'news', text: 'New menu', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('admin reads check photos', assertSucceeds(getDoc(doc(admin, 'shopChecks/owner1'))));
+await check('guest counts a view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('guest counts another view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('cannot add 5 at once', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(5) }, { merge: true })));
+await check('cannot set a count', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { share: 100 }, { merge: true })));
+await check('owner cannot count own shop', assertFails(setDoc(doc(owner, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+await check('owner reads own insights', assertSucceeds(getDocs(collection(owner, 'insights/owner1/days'))));
+await check('guest cannot read insights', assertFails(getDocs(collection(guest, 'insights/owner1/days'))));
+await check('new user can send support', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'new', topic: 'bug', text: 'hi', createdAt: serverTimestamp() })));
+await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
+
+console.log(`\n${n - bad}/${n} passed`);
+await env.cleanup();
+process.exit(bad ? 1 : 0);

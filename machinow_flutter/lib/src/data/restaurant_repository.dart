@@ -1,0 +1,20 @@
+import '../domain/restaurant.dart';
+
+/// Where restaurants are stored.
+///
+/// Screens and app state only talk to this interface. `main.dart` picks
+/// [FirestoreRestaurantRepository] for the live app and
+/// [LocalRestaurantRepository] for the offline preview and tests.
+abstract interface class RestaurantRepository {
+  /// Every restaurant, emitted again whenever one changes.
+  Stream<List<Restaurant>> watchAll();
+
+  /// Adds a restaurant, or replaces the one with the same id.
+  Future<void> upsert(Restaurant restaurant);
+
+  /// Puts the sample restaurants back. The restaurant with [keepId] (this
+  /// phone's own shop) is kept as it is.
+  Future<void> restoreSamples({String? keepId});
+
+  void dispose();
+}

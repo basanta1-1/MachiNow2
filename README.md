@@ -1,65 +1,132 @@
-# MachiNow (v0.6)
+# MachiNow
 
-[日本語](#日本語) | [English](#english)
+**Live seat availability for Nepali and Indian restaurants in Tokyo.**
+
+MachiNow (待ちNow, "the wait, right now") shows whether a restaurant has seats free before you walk over. Restaurant staff update their status with one tap; customers see it live, along with the posted wait time, distance and today's specials.
+
+**Live app:** https://machinow.web.app
+
+<p>
+  <img src="docs/screenshots/explore.jpg" width="200" alt="Explore: nearby restaurants with live seat status">
+  <img src="docs/screenshots/restaurant.jpg" width="200" alt="Restaurant page with directions, today's special and current status">
+  <img src="docs/screenshots/feed.jpg" width="200" alt="Feed with shop stories and seats-free cards">
+  <img src="docs/screenshots/owner.jpg" width="200" alt="Owner screen: one tap for Seats free, Getting busy or Full">
+</p>
+
+## Why
+
+Popular curry and momo shops around Shibuya and Shin-Okubo fill up at lunch and dinner, and there is no way to know until you are standing at the door. Big chains have queue systems; small family-run restaurants don't. MachiNow gives those shops a free, zero-training way to say "we have seats" and gives customers a reason to walk over.
+
+## Features
+
+**Customers** (no sign-in needed)
+- Nearby restaurants sorted by distance or by "seats free first", with walking time
+- Search by dish in English or Japanese ("momo", "カレー"), plus filter chips for halal, vegetarian and cuisine
+- Restaurant page with live status, posted wait, usual busy hours and a "best time to go" hint
+- Directions through Google Maps or Apple Maps, sharing to LINE and other apps
+- Save a restaurant to get an alert when it turns to *Seats free*
+- Feed of shop posts (today's special, deals) with Instagram-style story rings
+
+**Restaurant owners** (Google or email sign-in)
+- One-time setup, then one tap for *Seats free / Getting busy / Full*, with an optional wait time
+- Optional exact seat counting with − / + buttons, undo, open/closed switch
+- Posts with a photo that last 24 hours: up to 140 characters, three at a time, no links
+- Simple insights: views, direction taps, shares and saves
+- App-icon shortcuts to change status without opening the app
+
+**Admin**
+- Every new shop is pending until reviewed. Changing the name, location, phone or permit sends it back for review
+- Automatic red flags: Maps pin far from the listing, a phone number another shop already uses, a mobile number instead of a landline, a missing permit or storefront photo
+- Inbox for help requests and customer reports
+
+The whole app is available in English and Japanese, with light and dark themes.
+
+## Tech stack
+
+| | |
+|---|---|
+| App | Flutter 3.50 / Dart 3.14, one codebase for iOS, Android and web |
+| Backend | Firebase Authentication (anonymous, Google, email) and Cloud Firestore (Tokyo region) |
+| Security | Firestore security rules, covered by 56 emulator tests |
+| Hosting | Firebase Hosting, deployed by GitHub Actions on every push |
+| CI | GitHub Actions: format, analyze, 124 unit and widget tests, web build |
+
+## Architecture
+
+```
+Flutter UI (features/)
+      │  reads state, calls methods
+AppState  ── the single ChangeNotifier the screens listen to
+      │
+Repository and store interfaces (data/)
+      ├── Local*      shared_preferences: offline preview and tests
+      └── Firestore*  live app: real-time snapshots from Cloud Firestore
+```
+
+- **Pure Dart domain layer.** Status rules, search, distance, post validation and shop checks live in `lib/src/domain` with no Flutter imports, so they are unit tested directly.
+- **Swappable backend.** `main.dart` picks the Firestore implementations when built with `--dart-define=MACHINOW_BACKEND=firebase`, and the on-device ones otherwise. The same UI runs against both.
+- **Server-side authority.** The app never decides who is allowed to do what. `firestore.rules` checks that only a shop's owner can change it, that new shops start as pending, that posts expire after 24 hours, and that only the verified admin email can approve shops. A shop's document id is its owner's uid, so ownership needs no extra lookup.
+- **Free tier by design.** Runs on the Firebase Spark plan: no Cloud Functions or Cloud Storage. Photos are resized on the device and stored as small JPEGs inside Firestore documents.
+- **Web performance.** Theme objects are built once, only language and theme changes rebuild the whole tree, and emoji and header patterns are cached as bitmaps so scrolling stays smooth in mobile Safari.
+
+## Running locally
+
+Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.50 or later.
+
+```sh
+cd machinow_flutter
+flutter pub get
+flutter run               # offline preview with sample restaurants
+```
+
+To run against Firebase, build with `--dart-define=MACHINOW_BACKEND=firebase` and point `lib/src/firebase/firebase_options.dart` at your own project.
+
+Checks (the same ones CI runs):
+
+```sh
+dart format --line-length 100 lib/main.dart lib/src test
+flutter analyze
+flutter test
+```
+
+Security rules tests (needs Java for the Firestore emulator):
+
+```sh
+cd firestore-tests
+npm install
+npm test
+```
+
+## Repository layout
+
+```
+machinow_flutter/     Flutter app
+  lib/src/domain/     business rules, pure Dart
+  lib/src/data/       repository interfaces and on-device storage
+  lib/src/firebase/   Firestore and Firebase Auth implementations
+  lib/src/features/   screens: customer, feed, staff, admin, settings
+  test/               unit and widget tests
+firestore.rules       Firestore security rules
+firestore-tests/      emulator tests for the rules
+docs/                 privacy policy and terms (served at /legal/)
+app/                  original Java/Android prototype (v0.6)
+```
+
+## Roadmap
+
+- Push notifications through Firebase Cloud Messaging when a saved shop frees up
+- Lock-screen status buttons and home-screen widgets in the native builds
+- Reserve-a-spot with automatic cancellation
+- App Store and Google Play release
 
 ## 日本語
 
-インド・ネパール料理のお店が今どれくらい混んでいるか、行く前に見られるAndroidアプリです。お客さん用とお店用の画面があります。
+MachiNow は、東京のネパール・インド料理店の「今の空席状況」をリアルタイムで確認できるアプリです。お店はワンタップで「空席あり／混雑中／満席」を更新し、お客様は距離、待ち時間、今日のおすすめと一緒に確認できます。Flutter で iOS・Android・Web を1つのコードで作り、Firebase（Authentication、Firestore 東京リージョン、Hosting）で動かしています。
 
-- お客さん用：近いお店から順に表示。「curry」「momo」などで検索できます。お店を開くと空席があるか、待ち時間、混む時間帯が見られます。
-- お店用：最初に店名や席数などを設定して、あとは「空席あり／混雑中／満席」をタップするだけです。待ち時間も選べます。席数をちゃんと数えたいお店は＋／－ボタンも使えます。
+公開中のアプリ: https://machinow.web.app
 
-まだサーバーはないので、データはスマホの中だけに保存しています。同じスマホならお店用で変えた状態がお客さん用に出ます。
+## License
 
-### 使ったもの
+Copyright © 2026 Basanta Thapa. All rights reserved.
 
-- Java（Android）
-- minSdk 24 / targetSdk 35
-- AndroidX、RecyclerView、Material Components
-- 位置情報はAndroidの LocationManager
-
-### 動かし方
-
-1. Android Studio で、`settings.gradle` があるフォルダを開く
-2. Gradle sync が終わるまで待つ
-3. エミュレーターかスマホを選んで Run
-
-位置情報がないときは渋谷駅からの距離で表示します。
-
-### メモ
-
-- サンプルのお店は全部架空です
-- 徒歩時間は 直線距離 × 1.3 ÷ 80m/分 で計算しています
-- 予約機能はいったん外しました
-
----
-
-## English
-
-An Android app to check how busy an Indian or Nepali restaurant is before you go. It has a customer side and a restaurant side.
-
-- Customers: see restaurants nearest first and search ("curry", "momo" etc). Open one to see if there are seats, the wait time and the usual busy hours.
-- Restaurants: set up the name, seats etc once, then just tap "Seats free / Getting busy / Full". You can also pick a wait time. If you want to count seats exactly there are + / - buttons.
-
-There is no server yet, so data is only saved on the phone. On the same phone, what you set on the restaurant side shows up on the customer side.
-
-### Built with
-
-- Java (Android)
-- minSdk 24 / targetSdk 35
-- AndroidX, RecyclerView, Material Components
-- Android LocationManager for location
-
-### How to run
-
-1. Open the folder with `settings.gradle` in Android Studio
-2. Wait for Gradle sync to finish
-3. Pick an emulator or phone and press Run
-
-If there is no location, distances are from Shibuya Station.
-
-### Notes
-
-- all sample restaurants are made up
-- walking time = straight distance × 1.3 ÷ 80 m per min
-- reservations are removed for now
+The source is published for viewing as part of my portfolio. Please don't copy or redistribute it without permission.
