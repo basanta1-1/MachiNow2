@@ -207,6 +207,12 @@ class AppState extends ChangeNotifier {
   /// The signed-in email in the live app; null for guests and in the preview.
   String? get accountEmail => _account?.email;
 
+  /// Live only, for a signed-in account: what the team check said.
+  String? get adminStatus {
+    final account = _account;
+    return account != null && account.provider != null ? account.adminStatus : null;
+  }
+
   /// Live sign-in with Google. Throws [SignInException] when it didn't work.
   Future<void> signInWithGoogle(UserRole role) async {
     final account = _account;

@@ -25,6 +25,7 @@ class FirebaseAccountService implements AccountService {
   final _changes = StreamController<void>.broadcast();
   late final StreamSubscription<User?> _authChanges;
   bool _isAdmin = false;
+  String _adminStatus = 'guest';
   String? _checkedUid;
 
   /// Makes sure someone is signed in (an anonymous guest at least).
@@ -46,6 +47,12 @@ class FirebaseAccountService implements AccountService {
     if (uid != _checkedUid) {
       _checkedUid = uid;
       _isAdmin = false;
+      _adminStatus = switch (user) {
+        null => 'signed out',
+        _ when user.isAnonymous => 'guest',
+        _ when !user.emailVerified => 'email not verified, so not on the team',
+        _ => 'checking team…',
+      };
       _changes.add(null);
       if (user != null && !user.isAnonymous && user.emailVerified) {
         await _probeAdmin(uid!);
@@ -65,10 +72,17 @@ class FirebaseAccountService implements AccountService {
       if (_checkedUid != uid) return;
       try {
         await _db.collection('support').limit(1).get(const GetOptions(source: Source.server));
-        if (_checkedUid == uid) _isAdmin = true;
+        if (_checkedUid == uid) {
+          _isAdmin = true;
+          _adminStatus = 'team ✓';
+        }
         return;
       } on FirebaseException catch (e) {
-        if (e.code == 'permission-denied') return;
+        if (e.code == 'permission-denied') {
+          if (_checkedUid == uid) _adminStatus = 'not on the team list in the rules';
+          return;
+        }
+        if (_checkedUid == uid) _adminStatus = 'team check failed (${e.code}), retrying';
         debugPrint('Admin check failed (${e.code}), retrying');
       }
       if (attempt < _probeDelays.length) await Future<void>.delayed(_probeDelays[attempt]);
@@ -105,6 +119,9 @@ class FirebaseAccountService implements AccountService {
 
   @override
   bool get isAdmin => _isAdmin && _user?.uid == _checkedUid;
+
+  @override
+  String get adminStatus => _adminStatus;
 
   @override
   Stream<void> get changes => _changes.stream;

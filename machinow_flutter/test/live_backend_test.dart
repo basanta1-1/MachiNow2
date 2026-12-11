@@ -19,6 +19,8 @@ class FakeAccount implements AccountService {
   String? provider;
   @override
   bool isAdmin = false;
+  @override
+  String get adminStatus => isAdmin ? 'team ✓' : 'not on the team list in the rules';
   SignInProblem? failWith;
 
   final _changes = StreamController<void>.broadcast();
@@ -113,5 +115,15 @@ void main() {
     final account = FakeAccount()..isAdmin = true;
     final state = await makeState(account: account, isAdmin: false);
     expect(state.isAdmin, isTrue);
+  });
+
+  test('the team check is shown for signed-in accounts only', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    expect(state.adminStatus, isNull);
+    await state.signInWithGoogle(UserRole.owner);
+    expect(state.adminStatus, 'not on the team list in the rules');
+    account.isAdmin = true;
+    expect(state.adminStatus, 'team ✓');
   });
 }

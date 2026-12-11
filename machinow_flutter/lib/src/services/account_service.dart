@@ -28,6 +28,11 @@ abstract interface class AccountService {
   /// True when the email is on the MachiNow team list.
   bool get isAdmin;
 
+  /// A short, plain description of the last team check, shown small in
+  /// Settings so a missing admin section can be explained (e.g. "not on the
+  /// team list" means the rules don't name this email).
+  String get adminStatus;
+
   /// Fires whenever the person signs in or out.
   Stream<void> get changes;
 

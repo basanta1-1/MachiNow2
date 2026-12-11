@@ -257,6 +257,10 @@ class SettingsView extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.info_outline_rounded),
               title: Text(l10n.settingsVersion, style: _titleStyle),
+              subtitle: switch (state.adminStatus) {
+                final status? => Text('${state.accountProvider} · $status'),
+                null => null,
+              },
               trailing: Text(appVersion, style: TextStyle(color: context.palette.inkMuted)),
             ),
           ],
