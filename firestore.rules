@@ -124,10 +124,13 @@ service cloud.firestore {
     // small JPEGs stored as text. Anyone using the app can see them.
     match /photos/{photoId} {
       allow read: if signedIn();
+      // Post photos only from approved shops, so a throwaway Google account
+      // can't fill the free 1 GiB of storage with junk "post" photos.
       allow create: if realAccount()
         && request.resource.data.keys().hasOnly(['data', 'owner'])
         && request.resource.data.owner == request.auth.uid
-        && (photoId == request.auth.uid || photoId.matches('post-[0-9a-f]{32}'))
+        && (photoId == request.auth.uid
+            || (photoId.matches('post-[0-9a-f]{32}') && shopIsApproved(request.auth.uid)))
         && isText(request.resource.data.data, 500000);
       allow update: if realAccount()
         && resource.data.owner == request.auth.uid
