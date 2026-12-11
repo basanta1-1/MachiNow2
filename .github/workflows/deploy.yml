@@ -9,7 +9,7 @@ name: Deploy live app
 
 on:
   push:
-    branches: [main, claude/project-thread-pzxjxj]
+    branches: [main]
     paths:
       - 'machinow_flutter/**'
       - 'docs/**'
@@ -34,9 +34,9 @@ jobs:
       - name: Check the Firebase key is set
         if: env.HAS_KEY != 'true'
         run: echo "::notice::FIREBASE_SERVICE_ACCOUNT secret is not set yet, so nothing was deployed."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: env.HAS_KEY == 'true'
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         if: env.HAS_KEY == 'true'
         with:
           channel: stable
@@ -54,7 +54,7 @@ jobs:
         run: |
           mkdir -p machinow_flutter/build/web/legal
           cp docs/*.html docs/style.css machinow_flutter/build/web/legal/
-      - uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: FirebaseExtended/action-hosting-deploy@500ac625ca2dd40cbd15f7659af953801858032a # v0.11.0
         if: env.HAS_KEY == 'true'
         with:
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

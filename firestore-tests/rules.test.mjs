@@ -4,7 +4,7 @@ import fs from 'fs';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-machinow',
-  firestore: { rules: fs.readFileSync('../firestore.rules', 'utf8').replace('ADMIN_EMAIL_HERE', 'admin@example.com'), host: '127.0.0.1', port: 8085 },
+  firestore: { rules: fs.readFileSync('../firestore.rules', 'utf8').replaceAll('ADMIN_EMAIL_HERE', 'admin@example.com'), host: '127.0.0.1', port: 8085 },
 });
 const shop = (id, extra = {}) => ({
   id, name: 'Everest Momo', area: 'Shibuya', cuisines: ['momo'], lat: 35.66, lng: 139.7,
@@ -85,6 +85,19 @@ await check('owner cannot count own shop', assertFails(setDoc(doc(owner, 'insigh
 await check('owner reads own insights', assertSucceeds(getDocs(collection(owner, 'insights/owner1/days'))));
 await check('guest cannot read insights', assertFails(getDocs(collection(guest, 'insights/owner1/days'))));
 await check('new user can send support', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'new', topic: 'bug', text: 'hi', createdAt: serverTimestamp() })));
+// Launch security review (2026-12-11)
+await check('owner without a shop cannot save post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'c'.repeat(32)), { data: 'abc', owner: 'owner2' })));
+await check('guest cannot save post photo', assertFails(setDoc(doc(guest, 'photos/post-' + 'd'.repeat(32)), { data: 'abc', owner: 'guest1' })));
+await check('signed-out cannot read posts', assertFails(getDocs(query(collection(nobody, 'posts'), where('createdAt', '>', Timestamp.fromMillis(Date.now() - 23 * 3600 * 1000))))));
+await check('signed-out cannot report', assertFails(addDoc(collection(nobody, 'reports'), { reporterUid: 'x', targetId: 'owner1', reason: 'spam', createdAt: serverTimestamp() })));
+await check('guest cannot read reports', assertFails(getDocs(collection(guest, 'reports'))));
+await check('second owner creates pending shop', assertSucceeds(setDoc(doc(other, 'restaurants/owner2'), shop('owner2'))));
+await check('owner cannot mark self verified', assertFails(updateDoc(doc(other, 'restaurants/owner2'), { isVerified: true })));
+await check('pending owner still cannot save post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'e'.repeat(32)), { data: 'abc', owner: 'owner2' })));
+await check('other owner cannot delete shop', assertFails(deleteDoc(doc(other, 'restaurants/owner1'))));
+await check('guest cannot delete a post', assertFails(deleteDoc(doc(guest, 'posts/' + 'b'.repeat(32)))));
+await check('guest cannot edit a post', assertFails(updateDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { text: 'changed' })));
+await check('fake admin cannot read support', assertFails(getDocs(query(collection(fakeAdmin, 'support'), limit(1)))));
 await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
 
 console.log(`\n${n - bad}/${n} passed`);
