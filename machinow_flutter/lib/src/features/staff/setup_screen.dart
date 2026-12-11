@@ -11,7 +11,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../text/texts.dart';
 
-/// Restaurant setup: done once, editable later.
+/// Restaurant setup: filled in once, editable from the shop screen.
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key, required this.state, this.existing});
 

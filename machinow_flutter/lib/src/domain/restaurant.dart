@@ -9,16 +9,16 @@ enum QuickLevel { seatsFree, gettingBusy, full }
 /// in by a customer.
 enum LiveStatus { seatsFree, normal, busy, full, closed, outdated, noLiveData }
 
+/// Where a shop is in MachiNow's check that it is real.
+enum ReviewStatus { pending, approved, rejected }
+
 /// One restaurant and how busy it is right now.
 ///
 /// Immutable: every change returns a new copy. That makes undo trivial and
 /// keeps screens from changing data behind each other's backs.
 ///
 /// Only the restaurant's own staff change the live numbers. Customers can only
-/// look (product rule: fake numbers could hurt a shop).
-/// Where a shop is in MachiNow's check that it is real.
-enum ReviewStatus { pending, approved, rejected }
-
+/// look, since a fake "Full" could cost a shop real customers.
 class Restaurant {
   const Restaurant({
     required this.id,
@@ -48,8 +48,8 @@ class Restaurant {
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
-  /// GUESS: three hours is long enough for a quiet afternoon, short enough
-  /// that "Full" from lunch does not show at dinner.
+  /// Three hours covers a quiet afternoon, but a "Full" from lunch won't
+  /// still be showing at dinner.
   static const outdatedAfter = Duration(hours: 3);
 
   /// Count mode thresholds (share of seats taken).
@@ -159,7 +159,7 @@ class Restaurant {
   /// True when customers can't sit right away and staff haven't posted a wait.
   bool get waitNotPosted => isOpen && !canSitNow && waitMinutes <= 0;
 
-  // ---------------------------------------------------------------- staff actions
+  // Staff actions
 
   /// Quick button. Going back to "Seats free" also clears the wait time.
   Restaurant withLevel(QuickLevel next) =>
@@ -220,7 +220,7 @@ class Restaurant {
 
   Restaurant touched(DateTime now) => copyWith(updatedAt: now);
 
-  // ---------------------------------------------------------------- search and distance
+  // Search and distance
 
   /// "momos" finds "momo", "curries" finds "curry".
   static String _singular(String word) {
@@ -257,7 +257,7 @@ class Restaurant {
     return 2 * earthRadiusMeters * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
-  // ---------------------------------------------------------------- copy and JSON
+  // Copy and JSON
 
   Restaurant copyWith({
     String? name,

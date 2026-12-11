@@ -1,116 +1,132 @@
 # MachiNow
 
-> **新しいアプリ（Flutter版 0.8）は [`machinow_flutter/`](machinow_flutter/) にあります。** iPhone・Android・Web を1つのコードで動かします。実行方法と構成は [machinow_flutter/README.md](machinow_flutter/README.md) を見てください。以下は以前の Java（Android）版 0.6 の説明です。
->
-> **The new app (Flutter, version 0.8) is in [`machinow_flutter/`](machinow_flutter/).** One codebase for iPhone, Android and the web. See [machinow_flutter/README.md](machinow_flutter/README.md) to run it. Everything below describes the older Java (Android) prototype, version 0.6.
+**Live seat availability for Nepali and Indian restaurants in Tokyo.**
 
+MachiNow (待ちNow, "the wait, right now") shows whether a restaurant has seats free before you walk over. Restaurant staff update their status with one tap; customers see it live, along with the posted wait time, distance and today's specials.
 
-[日本語](#日本語) | [English](#english)
+**Live app:** https://machinow.web.app
 
----
+<p>
+  <img src="docs/screenshots/explore.jpg" width="200" alt="Explore: nearby restaurants with live seat status">
+  <img src="docs/screenshots/restaurant.jpg" width="200" alt="Restaurant page with directions, today's special and current status">
+  <img src="docs/screenshots/feed.jpg" width="200" alt="Feed with shop stories and seats-free cards">
+  <img src="docs/screenshots/owner.jpg" width="200" alt="Owner screen: one tap for Seats free, Getting busy or Full">
+</p>
+
+## Why
+
+Popular curry and momo shops around Shibuya and Shin-Okubo fill up at lunch and dinner, and there is no way to know until you are standing at the door. Big chains have queue systems; small family-run restaurants don't. MachiNow gives those shops a free, zero-training way to say "we have seats" and gives customers a reason to walk over.
+
+## Features
+
+**Customers** (no sign-in needed)
+- Nearby restaurants sorted by distance or by "seats free first", with walking time
+- Search by dish in English or Japanese ("momo", "カレー"), plus filter chips for halal, vegetarian and cuisine
+- Restaurant page with live status, posted wait, usual busy hours and a "best time to go" hint
+- Directions through Google Maps or Apple Maps, sharing to LINE and other apps
+- Save a restaurant to get an alert when it turns to *Seats free*
+- Feed of shop posts (today's special, deals) with Instagram-style story rings
+
+**Restaurant owners** (Google or email sign-in)
+- One-time setup, then one tap for *Seats free / Getting busy / Full*, with an optional wait time
+- Optional exact seat counting with − / + buttons, undo, open/closed switch
+- Posts with a photo that last 24 hours: up to 140 characters, three at a time, no links
+- Simple insights: views, direction taps, shares and saves
+- App-icon shortcuts to change status without opening the app
+
+**Admin**
+- Every new shop is pending until reviewed. Changing the name, location, phone or permit sends it back for review
+- Automatic red flags: Maps pin far from the listing, a phone number another shop already uses, a mobile number instead of a landline, a missing permit or storefront photo
+- Inbox for help requests and customer reports
+
+The whole app is available in English and Japanese, with light and dark themes.
+
+## Tech stack
+
+| | |
+|---|---|
+| App | Flutter 3.50 / Dart 3.14, one codebase for iOS, Android and web |
+| Backend | Firebase Authentication (anonymous, Google, email) and Cloud Firestore (Tokyo region) |
+| Security | Firestore security rules, covered by 56 emulator tests |
+| Hosting | Firebase Hosting, deployed by GitHub Actions on every push |
+| CI | GitHub Actions: format, analyze, 124 unit and widget tests, web build |
+
+## Architecture
+
+```
+Flutter UI (features/)
+      │  reads state, calls methods
+AppState  ── the single ChangeNotifier the screens listen to
+      │
+Repository and store interfaces (data/)
+      ├── Local*      shared_preferences: offline preview and tests
+      └── Firestore*  live app: real-time snapshots from Cloud Firestore
+```
+
+- **Pure Dart domain layer.** Status rules, search, distance, post validation and shop checks live in `lib/src/domain` with no Flutter imports, so they are unit tested directly.
+- **Swappable backend.** `main.dart` picks the Firestore implementations when built with `--dart-define=MACHINOW_BACKEND=firebase`, and the on-device ones otherwise. The same UI runs against both.
+- **Server-side authority.** The app never decides who is allowed to do what. `firestore.rules` checks that only a shop's owner can change it, that new shops start as pending, that posts expire after 24 hours, and that only the verified admin email can approve shops. A shop's document id is its owner's uid, so ownership needs no extra lookup.
+- **Free tier by design.** Runs on the Firebase Spark plan: no Cloud Functions or Cloud Storage. Photos are resized on the device and stored as small JPEGs inside Firestore documents.
+- **Web performance.** Theme objects are built once, only language and theme changes rebuild the whole tree, and emoji and header patterns are cached as bitmaps so scrolling stays smooth in mobile Safari.
+
+## Running locally
+
+Requires the [Flutter SDK](https://docs.flutter.dev/get-started/install) 3.50 or later.
+
+```sh
+cd machinow_flutter
+flutter pub get
+flutter run               # offline preview with sample restaurants
+```
+
+To run against Firebase, build with `--dart-define=MACHINOW_BACKEND=firebase` and point `lib/src/firebase/firebase_options.dart` at your own project.
+
+Checks (the same ones CI runs):
+
+```sh
+dart format --line-length 100 lib/main.dart lib/src test
+flutter analyze
+flutter test
+```
+
+Security rules tests (needs Java for the Firestore emulator):
+
+```sh
+cd firestore-tests
+npm install
+npm test
+```
+
+## Repository layout
+
+```
+machinow_flutter/     Flutter app
+  lib/src/domain/     business rules, pure Dart
+  lib/src/data/       repository interfaces and on-device storage
+  lib/src/firebase/   Firestore and Firebase Auth implementations
+  lib/src/features/   screens: customer, feed, staff, admin, settings
+  test/               unit and widget tests
+firestore.rules       Firestore security rules
+firestore-tests/      emulator tests for the rules
+docs/                 privacy policy and terms (served at /legal/)
+app/                  original Java/Android prototype (v0.6)
+```
+
+## Roadmap
+
+- Push notifications through Firebase Cloud Messaging when a saved shop frees up
+- Lock-screen status buttons and home-screen widgets in the native builds
+- Reserve-a-spot with automatic cancellation
+- App Store and Google Play release
 
 ## 日本語
 
-お気に入りのインド・ネパール料理店が今どれくらい混んでいるかを、行く前に確認できるAndroidアプリです。1つのアプリにお客様向けと店舗向けの2つの画面があります。
+MachiNow は、東京のネパール・インド料理店の「今の空席状況」をリアルタイムで確認できるアプリです。お店はワンタップで「空席あり／混雑中／満席」を更新し、お客様は距離、待ち時間、今日のおすすめと一緒に確認できます。Flutter で iOS・Android・Web を1つのコードで作り、Firebase（Authentication、Firestore 東京リージョン、Hosting）で動かしています。
 
-- **お客様向け**：名前でサインインし、近くのお店を近い順に表示。「curry」「momo」「biryani」「Nepali」などで検索できます。お店を開くと、空席の有無、お店が出している待ち時間、普段の混む時間帯がわかります。
-- **店舗向け（手間がかからないことを重視）**：最初に一度だけ設定（店名、料理の種類、エリア、席数、混む時間帯）。あとはワンタップで **空席あり／混雑中／満席** を切り替え、必要なら待ち時間（10・20・30・45分、1時間）も選べます。より細かく管理したいお店は **席数を正確に数える** をオンにすると、−／＋ボタンで席数を管理できます。取り消し、営業中／休業の切り替え、設定の編集にも対応しています。
+公開中のアプリ: https://machinow.web.app
 
-お店の状況を変更できるのはそのお店のスタッフだけで、お客様は見ることしかできません。
-席の予約機能は今はいったん外しています。今後、店舗が選べる設定として戻す可能性があります。
+## License
 
-### 使用技術
+Copyright © 2026 Basanta Thapa. All rights reserved.
 
-- Java（Android）
-- Android SDK（minSdk 24 / targetSdk 35）、AndroidX AppCompat、RecyclerView、Material Components
-- 位置情報：Android標準の位置情報機能（無料）
-- データ保存：端末内（サーバーは未実装）
-
-### 開き方・実行方法
-
-1. Android Studio を開き、**Open** → `settings.gradle` があるフォルダを選びます。
-2. 画面下の「Gradle sync」が終わるまで待ちます。初回は5〜10分かかることがあります。足りないSDKのインストールやAndroid Gradle Pluginの更新を求められたら、承認してください。
-3. 上のツールバーで端末を選び（Device Managerのエミュレーター、またはUSBデバッグをオンにしたAndroid端末）、緑の ▶ **Run** ボタンを押します。
-
-**1台で両方の画面を試す方法**：「For restaurants」を選んでお店を設定し、状況をタップします。戻って「For customers」を選ぶと、そのお店が表示されます（サーバーができるまでは、同じ端末内でのみ両方の画面がつながります）。
-
-**エミュレーターの位置情報**：⋯（Extended controls）→ Location で東京の場所を設定し、アプリを開き直してください。位置情報がない場合は、渋谷駅からの距離で表示されます。
-
-### 構成
-
-- `StartActivity`：最初の2つの選択画面。`SignInActivity`：名前だけのサインイン（端末内）
-- `MainActivity` ＋ `PlaceAdapter`：お客様向けの一覧と検索
-- `PlaceDetailActivity`：お客様向けのお店の詳細
-- `SetupActivity`：お店の初期設定。`StaffActivity`：状況を変える画面（大きな3つのボタン、任意で席数カウント）
-- `Place`：判定ルールをすべてまとめたクラス（Androidのコードを含まないのでテストしやすい）。`StatusUi`：状況の表示文と色を共通化
-- `PlaceStore`：端末内へのデータ保存。サンプルのお店もここにあります
-- `LocationHelper`：端末の位置情報の取得
-
-### 前提・仮の設定
-
-- サンプルのお店の名前・数値はすべて架空です
-- 画面の文字はすべて `res/values/strings.xml` にまとめてあるので、`values-ja` を追加すれば日本語版にできます
-- 徒歩時間 ＝ 直線距離 × 1.3 ÷ 分速80m
-- クイックモード：スタッフがタップした状況をそのまま表示。カウントモード：全席埋まり＝満席、待ちの人がいる・または80%以上埋まり＝混雑中、40%以上＝通常、それ未満＝空席あり
-- 待ち時間はお店が入力した値をそのまま表示します。座れない状態で待ち時間が入力されていない場合は「店舗でお問い合わせください」と表示します
-- 銀行・病院・役所は今はいったん外しています。今後戻す可能性があります
-
----
-
-## English
-
-See how busy your favorite Indian or Nepali restaurant is before you go. Two sides in one app:
-
-- **For customers:** sign in with your name, see nearby restaurants (nearest first) and search
-  ("curry", "momo", "biryani", "Nepali"). Open one to see if there are seats, the wait the
-  restaurant posted and its usual busy hours.
-- **For restaurants (made to be effortless):** set up once (name, kind of food, area, seats, busy
-  hours). Then one tap: **Seats free / Getting busy / Full**, plus an optional wait time chip
-  (10, 20, 30, 45 min, 1 h). Restaurants that want more can turn on **Count seats exactly** for
-  − / + buttons. Undo, Open/Closed switch, Edit setup.
-
-Only a restaurant's own staff can change its status. Customers can only look.
-Holding a spot (reservations) was removed for now; it can come back later as an opt-in setting.
-
-### Built with
-
-- Java (Android)
-- Android SDK (minSdk 24 / targetSdk 35), AndroidX AppCompat, RecyclerView, Material Components
-- Location: Android's built-in location services (free)
-- Storage: on the phone (no server yet)
-
-### How to open and run it
-
-1. Open Android Studio → **Open** → pick the folder that has `settings.gradle`.
-2. Wait for "Gradle sync" to finish (bottom bar). The first time can take 5–10 minutes.
-   If it offers to install a missing SDK or upgrade the Android Gradle Plugin, accept.
-3. Pick a phone in the top toolbar (an emulator from Device Manager, or your own Android phone
-   with USB debugging on) and press the green ▶ **Run** button.
-
-**Try both sides on one phone:** choose "For restaurants", set one up and tap a status, then go back and
-choose "For customers" and find your restaurant. (Until there is a server, the two sides only
-meet on the same phone.)
-
-**Emulator location:** ⋯ (Extended controls) → Location → set a place in Tokyo, then reopen the app.
-Without a location, distances are measured from Shibuya Station.
-
-### What is in it
-
-- `StartActivity` — the two big choices. `SignInActivity` — name-only sign-in (local).
-- `MainActivity` + `PlaceAdapter` — customer list and search.
-- `PlaceDetailActivity` — restaurant details for customers.
-- `SetupActivity` — restaurant setup. `StaffActivity` — the live screen: 3 big buttons, optional counts.
-- `Place` — all the rules (no Android code, easy to test). `StatusUi` — shared status text and colors.
-- `PlaceStore` — saves everything on this phone; sample restaurants live here.
-- `LocationHelper` — phone location (free, built into Android).
-
-### Guesses to know about
-
-- Sample restaurants, names and numbers are all made up.
-- All screen text is in `res/values/strings.xml`, so a Japanese version can be added as `values-ja`.
-- Walking time = straight-line distance × 1.3 ÷ 80 m per minute.
-- Quick mode: status is whatever staff tapped. Count mode: Full = every seat taken, Busy = anyone
-  waiting or 80%+ taken, Normal = 40%+, Seats free = less.
-- Wait time is whatever the restaurant posts. If customers can't sit and no wait is posted, it says
-  "ask at the restaurant".
-- Banks, hospitals and offices were removed for now; they can come back later.
+The source is published for viewing as part of my portfolio. Please don't copy or redistribute it without permission.

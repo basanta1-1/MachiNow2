@@ -7,9 +7,8 @@ import 'sample_posts.dart';
 
 /// Feed posts and which ones this phone liked.
 ///
-/// Preview: kept on this phone. With Firebase, posts live in a `posts`
-/// collection that only a shop's owner can write, and likes are counted on
-/// the server.
+/// Kept on this phone in the offline preview. The live app uses
+/// [FirestorePostStore].
 class PostStore {
   PostStore(this._prefs, {DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
 

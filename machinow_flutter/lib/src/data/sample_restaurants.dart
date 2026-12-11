@@ -1,6 +1,6 @@
 import '../domain/restaurant.dart';
 
-/// SAMPLE data so the app has something to show before any restaurant joins.
+/// Demo data for the offline preview and the tests.
 /// All names, numbers and positions are made up (rough spots around Shibuya,
 /// Ebisu, Shinjuku and Shin-Okubo, Tokyo).
 List<Restaurant> sampleRestaurants(DateTime now) {

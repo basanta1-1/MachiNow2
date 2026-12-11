@@ -3,8 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Small per-phone settings: the customer's display name and which restaurant
 /// this phone manages.
 ///
-/// Not a real account. Real sign-in (email, Google, Apple, LINE) needs a
-/// server and comes with Firebase Auth.
+/// Not an account: real sign-in lives in [AccountService].
 class SessionStore {
   SessionStore(this._prefs);
 
@@ -51,8 +50,8 @@ class SessionStore {
   Future<void> setRole(String? role) =>
       role == null ? _prefs.remove(_roleKey) : _prefs.setString(_roleKey, role);
 
-  /// Preview stand-in for a signed-in account: which provider was tapped
-  /// ('Google', 'Apple', 'LINE', 'email'). Firebase Auth replaces this.
+  /// Offline preview only: which sign-in button was tapped
+  /// ('Google', 'Apple', 'LINE', 'email').
   String? get accountProvider => _prefs.getString(_accountKey);
 
   Future<void> setAccountProvider(String? provider) =>

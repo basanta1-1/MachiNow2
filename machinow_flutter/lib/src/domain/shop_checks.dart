@@ -10,8 +10,8 @@ typedef LatLng = ({double latitude, double longitude});
 /// Understands the place pin (`!3d35.65!4d139.70`), a query
 /// (`?q=35.65,139.70`, `destination=`, `ll=`) and, as a last resort, the map
 /// centre (`@35.65,139.70,17z`). Short `maps.app.goo.gl` links hide the
-/// position behind a redirect; those return null here and are resolved on the
-/// server at launch.
+/// position behind a redirect; those return null and the admin checks the pin
+/// by hand.
 LatLng? coordinatesFromMapsLink(String link) {
   // Only the characters the patterns need are decoded. A full decode throws
   // on a broken escape (for example a link cut off in the middle of a
@@ -76,7 +76,7 @@ double metersBetween(LatLng a, LatLng b) {
 }
 
 /// How far the pin may be from the Maps listing before it looks wrong.
-/// GUESS: 150 m covers GPS drift indoors and big buildings.
+/// 150 m allows for GPS drift indoors and large buildings.
 const maxPinDriftMeters = 150.0;
 
 /// Things the admin should look at twice before approving a shop.

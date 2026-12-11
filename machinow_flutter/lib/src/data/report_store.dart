@@ -8,9 +8,9 @@ typedef ShopReport = ({String restaurantId, ReportReason reason, DateTime create
 
 /// Customer reports about shops ("fake", "wrong place"...).
 ///
-/// Preview: kept on this phone, one report per shop per phone. With Firebase
-/// each report goes to a `reports` collection that only admins can read, and
-/// a shop with several reports is hidden until someone checks it.
+/// One report per shop per phone. Kept on this phone in the offline preview;
+/// the live app uses the admin-only `reports` collection
+/// ([FirestoreReportStore]).
 class ReportStore {
   ReportStore(this._prefs);
 

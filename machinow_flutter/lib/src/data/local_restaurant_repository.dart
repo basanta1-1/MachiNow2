@@ -10,8 +10,8 @@ import 'sample_restaurants.dart';
 
 /// Keeps restaurants on this phone only, as JSON in shared preferences.
 ///
-/// Without a server, the customer and restaurant sides only meet on the same
-/// phone. That is fine for a prototype and for demos.
+/// Used by the offline preview and the tests. The live app uses
+/// [FirestoreRestaurantRepository].
 class LocalRestaurantRepository implements RestaurantRepository {
   LocalRestaurantRepository(this._prefs, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
