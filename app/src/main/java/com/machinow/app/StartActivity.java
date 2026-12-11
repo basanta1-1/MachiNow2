@@ -5,7 +5,7 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-/** First screen: choose "For customers" or "For restaurants". */
+// first screen: choose "For customers" or "For restaurants"
 public class StartActivity extends AppCompatActivity {
 
     @Override

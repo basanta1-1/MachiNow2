@@ -5,21 +5,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * One restaurant and how busy it is right now.
- *
- * Two ways for staff to post it:
- *  - Quick (default): one tap on Seats free / Getting busy / Full. Made for busy staff.
- *  - Count seats (optional): exact seats taken and people waiting with − / + buttons.
- *
- * Only the restaurant's own staff change these numbers. Customers can only look.
- * No Android code in here, so all the rules can be tested on a normal computer.
- */
+// one restaurant and how busy it is right now
 public class Place {
 
     public enum Status { QUIET, NORMAL, BUSY, FULL, CLOSED }
 
-    /** What staff pick with one tap in quick mode. */
+    // what staff pick with one tap in quick mode
     public enum Level { FREE, BUSY, FULL }
 
     public String id;
@@ -43,12 +34,12 @@ public class Place {
 
     public int waitMinutes;   // wait time staff tell customers (0 = not posted / no wait)
 
-    /** Hours of the day (0-23) that are usually busy, e.g. 12 means 12:00-13:00. */
+    // busy hours (0-23), 12 means 12:00-13:00
     public List<Integer> busyHours = new ArrayList<>();
 
     public Place() { }
 
-    /** Sample restaurant that posts with the quick buttons. */
+    // sample restaurant that posts with the quick buttons
     public static Place quick(String id, String name, String cuisine, String area, int seats,
                               Level level, int waitMinutes, int[] busy, long updatedAt,
                               double lat, double lng) {
@@ -58,7 +49,7 @@ public class Place {
         return p;
     }
 
-    /** Sample restaurant that counts seats exactly. */
+    // sample restaurant that counts seats exactly
     public static Place counted(String id, String name, String cuisine, String area, int seats,
                                 int taken, int waiting, int waitMinutes, int[] busy,
                                 long updatedAt, double lat, double lng) {
@@ -80,17 +71,12 @@ public class Place {
         return p;
     }
 
-    // ---------------- status ----------------
-
+    // status
     public int seatsOpen() {
         return Math.max(0, seats - seatsTaken);
     }
 
-    /**
-     * Quick mode: straight from the button staff tapped.
-     * Count mode: FULL if every seat is taken, BUSY if anyone waits or 80%+ taken,
-     * NORMAL if 40%+ taken, otherwise QUIET.
-     */
+    // quick mode uses the button staff tapped, count mode works it out from seats
     public Status status() {
         if (!open) return Status.CLOSED;
         if (!countSeats) {
@@ -109,26 +95,25 @@ public class Place {
         return Status.QUIET;
     }
 
-    /** True when customers can sit down right away. */
+    // true when customers can sit down right away
     public boolean canSitNow() {
         if (!countSeats) return level == Level.FREE;
         return seatsOpen() > 0 && waiting == 0;
     }
 
-    /** Wait to show customers: 0 when they can sit right away, else the staff's number. */
+    // wait to show customers: 0 when they can sit right away, else the staff's number
     public int shownWaitMinutes() {
         if (!open || canSitNow()) return 0;
         return Math.max(0, waitMinutes);
     }
 
-    /** True when customers can't sit right away but staff haven't posted a wait time. */
+    // true when customers can't sit right away but staff haven't posted a wait time
     public boolean waitNotPosted() {
         return open && !canSitNow() && waitMinutes <= 0;
     }
 
-    // ---------------- staff buttons ----------------
-
-    /** Quick button. Going back to "Seats free" also clears the wait time. */
+    // staff buttons
+    // quick button, "seats free" also clears the wait time
     public void setLevel(Level l) {
         level = l;
         if (l == Level.FREE) waitMinutes = 0;
@@ -142,7 +127,7 @@ public class Place {
         waiting = Math.max(0, waiting + delta);
     }
 
-    /** Closing time: clear everything for tomorrow. */
+    // closing time: clear everything for tomorrow
     public void close() {
         open = false;
         level = Level.FREE;
@@ -161,12 +146,8 @@ public class Place {
         return p;
     }
 
-    // ---------------- search and distance ----------------
-
-    /**
-     * Every word of the search must appear in the name, cuisine or area.
-     * Words like "restaurant" or "food" are ignored, so "Nepali restaurant" finds Nepali places.
-     */
+    // search and distance
+    // every word of the search must appear in the name, cuisine or area
     public boolean matches(String query) {
         if (query == null) return true;
         String all = (name + " " + cuisine + " " + area).toLowerCase(Locale.ROOT);
@@ -188,14 +169,13 @@ public class Place {
         return 2 * r * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    /** Walking minutes. GUESS: 80 m per minute, streets ~1.3x longer than a straight line. */
+    // walking minutes
     public static int walkMinutes(double meters) {
         return (int) Math.max(1, Math.round(meters * 1.3 / 80.0));
     }
 
-    // ---------------- text helpers ----------------
-
-    /** [12,13,18,19,20] -> "12:00–14:00, 18:00–21:00" */
+    // text helpers
+    // [12,13,18,19,20] -> "12:00-14:00, 18:00-21:00"
     public static String formatHours(List<Integer> hours) {
         if (hours == null || hours.isEmpty()) return "";
         List<Integer> h = new ArrayList<>(hours);

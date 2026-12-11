@@ -15,15 +15,10 @@ import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
-/**
- * Restaurant side, step 2: the live screen staff keep open.
- * Made to take one tap: Seats free / Getting busy / Full, plus an optional wait time.
- * Restaurants that want more detail can turn on "Count seats exactly".
- * Every tap is saved at once.
- */
+// restaurant side, step 2: the live screen staff keep open
 public class StaffActivity extends AppCompatActivity {
 
-    /** Wait times staff can pick with one tap. 0 = "Not sure". */
+    // wait times staff can pick with one tap
     private static final int[] WAIT_CHOICES = {0, 10, 20, 30, 45, 60};
 
     private PlaceStore store;
@@ -139,7 +134,7 @@ public class StaffActivity extends AppCompatActivity {
         show();
     }
 
-    /** Runs one button action, remembers the old state for Undo, and saves. */
+    // runs one button action, remembers the old state for Undo, and saves
     private void tap(Runnable action) {
         reload();
         beforeLastTap = place.copy();

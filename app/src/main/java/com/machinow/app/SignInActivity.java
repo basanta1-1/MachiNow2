@@ -6,10 +6,7 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-/**
- * Customer sign-in. For now it only asks a name and keeps it on this phone.
- * Real accounts (email, Google, LINE) need a server, which we haven't chosen yet.
- */
+// customer sign-in
 public class SignInActivity extends AppCompatActivity {
 
     @Override

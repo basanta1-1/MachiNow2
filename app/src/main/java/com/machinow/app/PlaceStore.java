@@ -11,12 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * Keeps all restaurants on this phone only (SharedPreferences, saved as JSON).
- * No server yet: every phone has its own copy, so customer and restaurant sides
- * only "talk" when both are used on the same phone. Later this class can be swapped
- * for one that talks to a real backend, and the screens will not need to change.
- */
+// keeps all restaurants on this phone only (SharedPreferences, saved as JSON)
 public class PlaceStore {
 
     private static final String PREFS = "machinow";
@@ -30,7 +25,7 @@ public class PlaceStore {
         prefs = context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** All restaurants saved on this phone. */
+    // all restaurants saved on this phone
     public List<Place> getAll() {
         String json = prefs.getString(KEY, null);
         List<Place> list;
@@ -59,7 +54,7 @@ public class PlaceStore {
         return null;
     }
 
-    /** Saves a changed restaurant, or adds it if it is new. */
+    // saves a changed restaurant, or adds it if it is new
     public void save(Place changed) {
         List<Place> all = getAll();
         boolean found = false;
@@ -77,8 +72,7 @@ public class PlaceStore {
         return UUID.randomUUID().toString();
     }
 
-    // ---- which restaurant this phone manages ----
-
+    // which restaurant this phone manages
     public String getMyShopId() {
         return prefs.getString(KEY_MY_SHOP, null);
     }
@@ -87,8 +81,7 @@ public class PlaceStore {
         prefs.edit().putString(KEY_MY_SHOP, id).apply();
     }
 
-    // ---- customer "sign in" (local only, no real account yet) ----
-
+    // customer "sign in" (local only, no real account yet)
     public String getCustomerName() {
         return prefs.getString(KEY_CUSTOMER, null);
     }
@@ -98,7 +91,7 @@ public class PlaceStore {
         else prefs.edit().putString(KEY_CUSTOMER, name).apply();
     }
 
-    /** Puts the sample data back and forgets this phone's restaurant. */
+    // puts the sample data back and forgets this phone's restaurant
     public void reset() {
         saveAll(mockPlaces());
         prefs.edit().remove(KEY_MY_SHOP).apply();
@@ -165,11 +158,7 @@ public class PlaceStore {
         return p;
     }
 
-    /**
-     * SAMPLE data so the app has something to show. All names, numbers and positions are
-     * made up (rough spots around Shibuya, Ebisu, Shinjuku and Shin-Okubo, Tokyo).
-     * Most use the quick buttons; two count seats exactly, to show both kinds.
-     */
+    // SAMPLE data so the app has something to show
     private static List<Place> mockPlaces() {
         long now = System.currentTimeMillis();
         long m = 60_000L;

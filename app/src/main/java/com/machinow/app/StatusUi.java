@@ -2,7 +2,7 @@ package com.machinow.app;
 
 import android.content.Context;
 
-/** Label and color for each status, shared by every screen. */
+// label and color for each status, shared by every screen
 public final class StatusUi {
     private StatusUi() { }
 
@@ -26,16 +26,12 @@ public final class StatusUi {
         }
     }
 
-    /** "1 person" / "3 people", "1 seat" / "4 seats", using a plurals resource. */
+    // "1 person" / "3 people", "1 seat" / "4 seats", using a plurals resource
     public static String count(Context c, int pluralsId, int n) {
         return c.getResources().getQuantityString(pluralsId, n, n);
     }
 
-    /**
-     * The seats line customers read. Quick-mode restaurants get a plain sentence
-     * ("Seats available now"); restaurants that count seats get the numbers.
-     * {@code detail} = the longer version for the restaurant's own screen.
-     */
+    // the seats line customers read
     public static String seatsText(Context c, Place p, boolean detail) {
         if (!p.countSeats) {
             switch (p.level) {
@@ -56,7 +52,7 @@ public final class StatusUi {
                         count(c, R.plurals.n_people, p.waiting));
     }
 
-    /** Wait text for customers: "No wait", "about 20 min", or "ask at the restaurant". */
+    // wait text for customers: "No wait", "about 20 min", or "ask at the restaurant"
     public static String waitText(Context c, Place p) {
         if (p.waitNotPosted()) return c.getString(R.string.wait_not_posted);
         return Place.formatWait(p.shownWaitMinutes());
