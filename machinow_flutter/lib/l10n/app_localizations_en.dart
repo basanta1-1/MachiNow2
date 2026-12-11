@@ -1426,4 +1426,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sendFailed =>
       'Couldn\'t send. Check your connection and try again.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Removes your sign-in, your restaurant, its photos, posts and insights';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountBody =>
+      'Your restaurant, its photos, posts and insights are removed for good, then your sign-in. This can\'t be undone. Messages you sent to the MachiNow team stay with the team.';
+
+  @override
+  String get deleteAccountGoogleNote =>
+      'To be sure it\'s you, you\'ll be asked to sign in once more.';
+
+  @override
+  String get deleteAccountPassword => 'Your password';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted';
+
+  @override
+  String get signInDifferentAccount =>
+      'That was a different account. Sign in with the account you want to delete.';
 }

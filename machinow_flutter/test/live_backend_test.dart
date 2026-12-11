@@ -19,6 +19,8 @@ class FakeAccount implements AccountService {
   String? provider;
   @override
   bool isAdmin = false;
+  @override
+  String get adminStatus => isAdmin ? 'team ✓' : 'not on the team list in the rules';
   SignInProblem? failWith;
 
   final _changes = StreamController<void>.broadcast();
@@ -34,6 +36,15 @@ class FakeAccount implements AccountService {
   }
 
   @override
+  bool offersApple = false;
+
+  @override
+  Future<void> signInWithApple() async {
+    if (failWith case final problem?) throw SignInException(problem);
+    _signIn('Apple', 'hidden@privaterelay.appleid.com');
+  }
+
+  @override
   Future<void> signInWithGoogle() async {
     if (failWith case final problem?) throw SignInException(problem);
     _signIn('Google', 'owner@example.com');
@@ -43,6 +54,17 @@ class FakeAccount implements AccountService {
   Future<void> signInWithEmail(String email, String password, {required bool createAccount}) async {
     if (failWith case final problem?) throw SignInException(problem);
     _signIn('email', email);
+  }
+
+  String? passwordUsed;
+  bool deleted = false;
+
+  @override
+  Future<void> deleteAccount({String? password}) async {
+    if (failWith case final problem?) throw SignInException(problem);
+    passwordUsed = password;
+    deleted = true;
+    await signOut();
   }
 
   @override
@@ -113,5 +135,47 @@ void main() {
     final account = FakeAccount()..isAdmin = true;
     final state = await makeState(account: account, isAdmin: false);
     expect(state.isAdmin, isTrue);
+  });
+
+  test('the team check is shown for signed-in accounts only', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    expect(state.adminStatus, isNull);
+    await state.signInWithGoogle(UserRole.owner);
+    expect(state.adminStatus, 'not on the team list in the rules');
+    account.isAdmin = true;
+    expect(state.adminStatus, 'team ✓');
+  });
+
+  test('deleting an account removes the sign-in and goes back to a guest', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    await state.signInWithEmail('o@example.com', 'secret12', UserRole.owner, createAccount: false);
+    await state.deleteAccount(password: 'secret12');
+    expect(account.deleted, isTrue);
+    expect(account.passwordUsed, 'secret12');
+    expect(state.isSignedIn, isFalse);
+    expect(state.role, isNull);
+  });
+
+  test('a failed identity check keeps the account', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    await state.signInWithGoogle(UserRole.owner);
+    account.failWith = SignInProblem.differentAccount;
+    await expectLater(state.deleteAccount(), throwsA(isA<SignInException>()));
+    expect(account.deleted, isFalse);
+    expect(state.isSignedIn, isTrue);
+  });
+
+  test('Apple sign-in is offered only where the account service offers it', () async {
+    final account = FakeAccount();
+    final state = await makeState(account: account);
+    expect(state.offersApple, isFalse);
+    account.offersApple = true;
+    expect(state.offersApple, isTrue);
+    await state.signInWithApple(UserRole.owner);
+    expect(state.accountProvider, 'Apple');
+    expect(state.role, UserRole.owner);
   });
 }

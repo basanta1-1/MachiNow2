@@ -321,10 +321,18 @@ void main() {
     expect(find.text('Header style'), findsNothing);
     expect(find.text('Seats-free alerts'), findsNothing);
     await tester.scrollUntilVisible(
+      find.text('Delete account'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.scrollUntilVisible(
       find.text('Help & FAQ'),
       200,
       scrollable: find.byType(Scrollable).last,
     );
+    // Scroll a bit more so the tile clears the bottom bar.
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Help & FAQ'));
     await tester.pumpAndSettle();
     expect(find.text("What's the fastest way to update?"), findsOneWidget);

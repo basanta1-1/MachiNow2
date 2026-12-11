@@ -1361,4 +1361,29 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get sendFailed => '送信できませんでした。接続を確認して、もう一度お試しください。';
+
+  @override
+  String get deleteAccount => 'アカウントを削除';
+
+  @override
+  String get deleteAccountSubtitle => 'ログイン情報、お店、写真、投稿、分析データを削除します';
+
+  @override
+  String get deleteAccountTitle => 'アカウントを削除しますか？';
+
+  @override
+  String get deleteAccountBody =>
+      'お店、写真、投稿、分析データを完全に削除し、その後ログイン情報も削除します。元に戻せません。MachiNow運営チームへ送ったメッセージは運営チームに残ります。';
+
+  @override
+  String get deleteAccountGoogleNote => 'ご本人確認のため、もう一度ログインしていただきます。';
+
+  @override
+  String get deleteAccountPassword => 'パスワード';
+
+  @override
+  String get deleteAccountDone => 'アカウントを削除しました';
+
+  @override
+  String get signInDifferentAccount => '別のアカウントでした。削除したいアカウントでログインしてください。';
 }

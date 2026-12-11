@@ -8,8 +8,8 @@ import '../../widgets/common.dart';
 
 /// Sign up / log in. In the preview the buttons don't contact anyone: they
 /// remember which one was tapped and carry on. In the live app they call
-/// Firebase Auth (Google, or email and password); Apple and LINE come with
-/// the phone apps.
+/// Firebase Auth: Google, email and password, and Apple in the iPhone and
+/// Mac apps. LINE is preview-only for now.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
@@ -45,6 +45,8 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       if (provider == 'Google') {
         await state.signInWithGoogle(widget.role);
+      } else if (provider == 'Apple') {
+        await state.signInWithApple(widget.role);
       } else {
         await state.signInPreview(provider, widget.role);
       }
@@ -96,7 +98,7 @@ class _AuthScreenState extends State<AuthScreen> {
           ),
           const SizedBox(height: Insets.xl),
           provider('Google', Icons.g_mobiledata_rounded, l10n.continueWithGoogle),
-          if (!widget.state.isLive) ...[
+          if (widget.state.offersApple)
             provider(
               'Apple',
               Icons.apple_rounded,
@@ -104,6 +106,7 @@ class _AuthScreenState extends State<AuthScreen> {
               color: palette.ink,
               text: palette.canvas,
             ),
+          if (!widget.state.isLive) ...[
             provider(
               'LINE',
               Icons.chat_bubble_rounded,
@@ -149,6 +152,7 @@ class _AuthScreenState extends State<AuthScreen> {
 /// (the person closed the window themselves).
 String? signInProblemText(AppLocalizations l10n, SignInProblem problem) => switch (problem) {
   SignInProblem.cancelled => null,
+  SignInProblem.differentAccount => l10n.signInDifferentAccount,
   SignInProblem.wrongPassword => l10n.signInWrongPassword,
   SignInProblem.emailInUse => l10n.signInEmailInUse,
   SignInProblem.weakPassword => l10n.signInWeakPassword,

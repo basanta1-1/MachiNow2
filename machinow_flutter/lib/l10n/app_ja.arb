@@ -409,5 +409,13 @@
   "noShopsYetTitle": "まだお店がありません",
   "noShopsYetBody": "MachiNowは始まったばかりです。参加したお店がここに表示されます。お店を経営している方は、設定からオーナーに切り替えてください。",
   "postNotApproved": "お店が承認されると投稿できます。",
-  "sendFailed": "送信できませんでした。接続を確認して、もう一度お試しください。"
+  "sendFailed": "送信できませんでした。接続を確認して、もう一度お試しください。",
+  "deleteAccount": "アカウントを削除",
+  "deleteAccountSubtitle": "ログイン情報、お店、写真、投稿、分析データを削除します",
+  "deleteAccountTitle": "アカウントを削除しますか？",
+  "deleteAccountBody": "お店、写真、投稿、分析データを完全に削除し、その後ログイン情報も削除します。元に戻せません。MachiNow運営チームへ送ったメッセージは運営チームに残ります。",
+  "deleteAccountGoogleNote": "ご本人確認のため、もう一度ログインしていただきます。",
+  "deleteAccountPassword": "パスワード",
+  "deleteAccountDone": "アカウントを削除しました",
+  "signInDifferentAccount": "別のアカウントでした。削除したいアカウントでログインしてください。"
 }
