@@ -100,6 +100,17 @@ await check('guest cannot edit a post', assertFails(updateDoc(doc(owner, 'posts/
 await check('fake admin cannot read support', assertFails(getDocs(query(collection(fakeAdmin, 'support'), limit(1)))));
 await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
 
+// Account deletion: everything the owner stored can be found and removed.
+await check('owner lists all own posts, even old ones', assertSucceeds(getDocs(query(collection(owner, 'posts'), where('restaurantId', '==', 'owner1')))));
+await check('other owner cannot list owner posts without the 24h filter', assertFails(getDocs(query(collection(other, 'posts'), where('restaurantId', '==', 'owner1')))));
+await check('owner lists own photos', assertSucceeds(getDocs(query(collection(owner, 'photos'), where('owner', '==', 'owner1')))));
+await check('other owner cannot delete check photos', assertFails(deleteDoc(doc(other, 'shopChecks/owner1'))));
+await check('owner deletes own check photos', assertSucceeds(deleteDoc(doc(owner, 'shopChecks/owner1'))));
+await check('guest cannot delete insights', assertFails(deleteDoc(doc(guest, 'insights/owner1/days/2026-12-11'))));
+await check('other owner cannot delete insights', assertFails(deleteDoc(doc(other, 'insights/owner1/days/2026-12-11'))));
+await check('owner deletes own insights', assertSucceeds(deleteDoc(doc(owner, 'insights/owner1/days/2026-12-11'))));
+await check('owner deletes own shop', assertSucceeds(deleteDoc(doc(owner, 'restaurants/owner1'))));
+
 console.log(`\n${n - bad}/${n} passed`);
 await env.cleanup();
 process.exit(bad ? 1 : 0);

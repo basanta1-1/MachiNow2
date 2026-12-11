@@ -12,6 +12,9 @@ abstract interface class RestaurantRepository {
   /// Adds a restaurant, or replaces the one with the same id.
   Future<void> upsert(Restaurant restaurant);
 
+  /// Removes a restaurant for good (account deletion).
+  Future<void> remove(String id);
+
   /// Puts the sample restaurants back. The restaurant with [keepId] (this
   /// phone's own shop) is kept as it is.
   Future<void> restoreSamples({String? keepId});

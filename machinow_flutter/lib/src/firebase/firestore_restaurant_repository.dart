@@ -104,6 +104,9 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   @override
   Future<void> upsert(Restaurant restaurant) => _shops.doc(restaurant.id).set(restaurant.toJson());
 
+  @override
+  Future<void> remove(String id) => _shops.doc(id).delete();
+
   /// The live app has no sample restaurants.
   @override
   Future<void> restoreSamples({String? keepId}) async {}

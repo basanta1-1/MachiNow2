@@ -157,11 +157,62 @@ class FirebaseAccountService implements AccountService {
     }
   }
 
+  @override
+  Future<void> deleteAccount({String? password}) => _guard(() async {
+    final user = _user;
+    if (user == null || user.isAnonymous) return;
+    final uid = user.uid;
+
+    // Firebase only deletes a sign-in that was used a moment ago, so check
+    // who this is first. It also stops someone else on an unlocked phone.
+    if (password != null && user.email != null) {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+    } else {
+      final google = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
+      if (kIsWeb) {
+        await user.reauthenticateWithPopup(google);
+      } else {
+        await user.reauthenticateWithProvider(google);
+      }
+    }
+
+    // Everything stored under this account, then the account itself.
+    final docs = <DocumentReference<Map<String, dynamic>>>[
+      ...(await _db.collection('posts').where('restaurantId', isEqualTo: uid).get()).docs.map(
+        (d) => d.reference,
+      ),
+      ...(await _db.collection('photos').where('owner', isEqualTo: uid).get()).docs.map(
+        (d) => d.reference,
+      ),
+      ...(await _db.collection('insights').doc(uid).collection('days').get()).docs.map(
+        (d) => d.reference,
+      ),
+      _db.collection('shopChecks').doc(uid),
+      _db.collection('restaurants').doc(uid),
+    ];
+    for (var start = 0; start < docs.length; start += 400) {
+      final batch = _db.batch();
+      for (final doc in docs.skip(start).take(400)) {
+        batch.delete(doc);
+      }
+      await batch.commit();
+    }
+    await user.delete();
+    try {
+      await _auth.signInAnonymously();
+    } on FirebaseAuthException catch (e) {
+      debugPrint('Anonymous sign-in failed: ${e.code}');
+    }
+  });
+
   Future<void> _guard(Future<void> Function() action) async {
     try {
       await action();
     } on FirebaseAuthException catch (e) {
       throw SignInException(switch (e.code) {
+        'user-mismatch' => SignInProblem.differentAccount,
         'popup-closed-by-user' ||
         'cancelled-popup-request' ||
         'web-context-canceled' => SignInProblem.cancelled,
@@ -175,6 +226,9 @@ class FirebaseAccountService implements AccountService {
         'network-request-failed' => SignInProblem.network,
         _ => SignInProblem.other,
       });
+    } on FirebaseException catch (e) {
+      debugPrint('Account step failed: ${e.code}');
+      throw SignInException(e.code == 'unavailable' ? SignInProblem.network : SignInProblem.other);
     }
   }
 }

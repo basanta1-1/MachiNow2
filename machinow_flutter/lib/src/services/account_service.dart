@@ -1,7 +1,16 @@
 import 'dart:async';
 
 /// Why a sign-in didn't work, in words the screen can show.
-enum SignInProblem { cancelled, wrongPassword, emailInUse, weakPassword, badEmail, network, other }
+enum SignInProblem {
+  cancelled,
+  differentAccount,
+  wrongPassword,
+  emailInUse,
+  weakPassword,
+  badEmail,
+  network,
+  other,
+}
 
 class SignInException implements Exception {
   const SignInException(this.problem);
@@ -42,4 +51,11 @@ abstract interface class AccountService {
 
   /// Back to being an anonymous guest.
   Future<void> signOut();
+
+  /// Deletes the signed-in account for good: its shop, shop photos, post
+  /// photos, posts, check photos and insights, then the sign-in itself, and
+  /// goes back to being a guest. Asks the person to confirm who they are first
+  /// ([password] for email accounts, a Google window otherwise).
+  /// Throws [SignInException] when that check fails.
+  Future<void> deleteAccount({String? password});
 }

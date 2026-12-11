@@ -2559,6 +2559,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send. Check your connection and try again.'**
   String get sendFailed;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removes your sign-in, your restaurant, its photos, posts and insights'**
+  String get deleteAccountSubtitle;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account?'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your restaurant, its photos, posts and insights are removed for good, then your sign-in. This can\'t be undone. Messages you sent to the MachiNow team stay with the team.'**
+  String get deleteAccountBody;
+
+  /// No description provided for @deleteAccountGoogleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'To be sure it\'s you, Google will ask you to sign in once more.'**
+  String get deleteAccountGoogleNote;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was deleted'**
+  String get deleteAccountDone;
+
+  /// No description provided for @signInDifferentAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'That was a different account. Sign in with the account you want to delete.'**
+  String get signInDifferentAccount;
 }
 
 class _AppLocalizationsDelegate

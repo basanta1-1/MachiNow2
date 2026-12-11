@@ -149,6 +149,7 @@ class _AuthScreenState extends State<AuthScreen> {
 /// (the person closed the window themselves).
 String? signInProblemText(AppLocalizations l10n, SignInProblem problem) => switch (problem) {
   SignInProblem.cancelled => null,
+  SignInProblem.differentAccount => l10n.signInDifferentAccount,
   SignInProblem.wrongPassword => l10n.signInWrongPassword,
   SignInProblem.emailInUse => l10n.signInEmailInUse,
   SignInProblem.weakPassword => l10n.signInWeakPassword,

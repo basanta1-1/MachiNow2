@@ -265,6 +265,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// "Delete account" for a signed-in owner or admin: removes the shop and
+  /// everything stored for it, then the sign-in, then this phone's data.
+  /// Throws [SignInException] when the identity check fails.
+  Future<void> deleteAccount({String? password}) async {
+    final account = _account;
+    if (account != null) {
+      await account.deleteAccount(password: password);
+    } else if (_session.myRestaurantId case final shopId?) {
+      await _repository.remove(shopId);
+      await _session.forgetMyRestaurant();
+    }
+    await deleteCustomerData();
+    await _session.setAccountProvider(null);
+    await _session.setRole(null);
+    notifyListeners();
+  }
+
   /// "Delete my data": name, saved restaurants, settings. Not the shop.
   Future<void> deleteCustomerData() async {
     for (final id in _session.followedIds) {

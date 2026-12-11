@@ -40,6 +40,11 @@ class LocalRestaurantRepository implements RestaurantRepository {
   }
 
   @override
+  Future<void> remove(String id) async {
+    await _save(_load().where((r) => r.id != id).toList());
+  }
+
+  @override
   Future<void> restoreSamples({String? keepId}) async {
     final own = _load().where((r) => r.id == keepId);
     await _save([...sampleRestaurants(_clock()), ...own]);

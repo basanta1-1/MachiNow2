@@ -1,3 +1,5 @@
+import '../../services/account_service.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
@@ -170,6 +172,16 @@ class SettingsView extends StatelessWidget {
               ),
               onTap: () => _confirmDelete(context),
             ),
+            if (state.isSignedIn)
+              ListTile(
+                leading: const Icon(Icons.person_remove_outlined, color: Color(0xFFD93025)),
+                title: Text(
+                  l10n.deleteAccount,
+                  style: _titleStyle.copyWith(color: const Color(0xFFD93025)),
+                ),
+                subtitle: Text(l10n.deleteAccountSubtitle),
+                onTap: () => _confirmDeleteAccount(context),
+              ),
           ],
         ),
         if (state.isAdmin)
@@ -309,6 +321,62 @@ class SettingsView extends StatelessWidget {
     Navigator.of(context).popUntil((route) => route.isFirst);
     await state.deleteCustomerData();
     messenger.showSnackBar(SnackBar(content: Text(l10n.dataDeleted)));
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final needsPassword = state.isLive && state.accountProvider == 'email';
+    final password = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.deleteAccountTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.deleteAccountBody),
+            if (state.isLive && !needsPassword) ...[
+              const SizedBox(height: Insets.md),
+              Text(l10n.deleteAccountGoogleNote),
+            ],
+            if (needsPassword) ...[
+              const SizedBox(height: Insets.md),
+              TextField(
+                controller: password,
+                obscureText: true,
+                autofillHints: const [AutofillHints.password],
+                decoration: InputDecoration(labelText: l10n.deleteAccountPassword),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93025)),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.delete),
+          ),
+        ],
+      ),
+    );
+    final typed = password.text;
+    password.dispose();
+    if (confirmed != true) return;
+    try {
+      await state.deleteAccount(password: needsPassword ? typed : null);
+    } on SignInException catch (e) {
+      final text = e.problem == SignInProblem.differentAccount
+          ? l10n.signInDifferentAccount
+          : signInProblemText(l10n, e.problem);
+      if (text != null) messenger.showSnackBar(SnackBar(content: Text(text)));
+      return;
+    }
+    navigator.popUntil((route) => route.isFirst);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
   }
 
   Future<void> _confirmRestore(BuildContext context) async {

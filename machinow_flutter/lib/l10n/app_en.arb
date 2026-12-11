@@ -751,5 +751,13 @@
   "noShopsYetTitle": "No restaurants yet",
   "noShopsYetBody": "MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.",
   "postNotApproved": "You can post once MachiNow has approved your shop.",
-  "sendFailed": "Couldn't send. Check your connection and try again."
+  "sendFailed": "Couldn't send. Check your connection and try again.",
+  "deleteAccount": "Delete account",
+  "deleteAccountSubtitle": "Removes your sign-in, your restaurant, its photos, posts and insights",
+  "deleteAccountTitle": "Delete your account?",
+  "deleteAccountBody": "Your restaurant, its photos, posts and insights are removed for good, then your sign-in. This can't be undone. Messages you sent to the MachiNow team stay with the team.",
+  "deleteAccountGoogleNote": "To be sure it's you, Google will ask you to sign in once more.",
+  "deleteAccountPassword": "Your password",
+  "deleteAccountDone": "Your account was deleted",
+  "signInDifferentAccount": "That was a different account. Sign in with the account you want to delete."
 }
