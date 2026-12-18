@@ -117,7 +117,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['permit', 'storefront'])
         && isText(request.resource.data.get('permit', ''), 500000)
         && isText(request.resource.data.get('storefront', ''), 500000);
-      allow delete: if isAdmin();
+      // The owner too, when they delete their account.
+      allow delete: if isAdmin() || (realAccount() && request.auth.uid == shopId);
     }
 
     // Cover photos (id = shop id) and post photos (id = "post-" + post id),
@@ -142,8 +143,10 @@ service cloud.firestore {
 
     // Feed posts: 140 characters, no links, gone after 24 hours.
     match /posts/{postId} {
-      allow read: if signedIn()
-        && resource.data.createdAt > request.time - duration.value(24, 'h');
+      allow read: if (signedIn()
+          && resource.data.createdAt > request.time - duration.value(24, 'h'))
+        // A shop sees all its own posts, so deleting the account removes them.
+        || (realAccount() && resource.data.restaurantId == request.auth.uid);
 
       allow create: if realAccount()
         && request.resource.data.keys().hasOnly(['restaurantId', 'kind', 'text', 'createdAt', 'hasPhoto'])
@@ -211,6 +214,8 @@ service cloud.firestore {
         && countUpByOne({});
       allow update: if signedIn() && request.auth.uid != shopId
         && countUpByOne(resource.data);
+      // The owner clears them when deleting the account.
+      allow delete: if isAdmin() || (realAccount() && request.auth.uid == shopId);
     }
 
     match /{everythingElse=**} {

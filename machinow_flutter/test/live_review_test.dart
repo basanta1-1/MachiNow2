@@ -21,6 +21,8 @@ class FakeRepo implements RestaurantRepository {
   @override
   Future<void> upsert(Restaurant r) async {}
   @override
+  Future<void> remove(String id) async {}
+  @override
   Future<void> restoreSamples({String? keepId}) async {}
   @override
   void dispose() {}

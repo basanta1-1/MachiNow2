@@ -92,4 +92,6 @@ class SessionStore {
   String? get myRestaurantId => _prefs.getString(_myRestaurantKey);
 
   Future<void> setMyRestaurantId(String id) => _prefs.setString(_myRestaurantKey, id);
+
+  Future<void> forgetMyRestaurant() => _prefs.remove(_myRestaurantKey);
 }

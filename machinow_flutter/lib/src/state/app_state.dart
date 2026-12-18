@@ -207,11 +207,28 @@ class AppState extends ChangeNotifier {
   /// The signed-in email in the live app; null for guests and in the preview.
   String? get accountEmail => _account?.email;
 
+  /// Live only, for a signed-in account: what the team check said.
+  String? get adminStatus {
+    final account = _account;
+    return account != null && account.provider != null ? account.adminStatus : null;
+  }
+
   /// Live sign-in with Google. Throws [SignInException] when it didn't work.
   Future<void> signInWithGoogle(UserRole role) async {
     final account = _account;
     if (account == null) return signInPreview('Google', role);
     await account.signInWithGoogle();
+    await setRole(role);
+  }
+
+  /// Whether to show "Continue with Apple". The preview shows it everywhere.
+  bool get offersApple => _account?.offersApple ?? true;
+
+  /// Live Sign in with Apple (iPhone and Mac apps). Throws [SignInException].
+  Future<void> signInWithApple(UserRole role) async {
+    final account = _account;
+    if (account == null) return signInPreview('Apple', role);
+    await account.signInWithApple();
     await setRole(role);
   }
 
@@ -256,6 +273,23 @@ class AppState extends ChangeNotifier {
 
   Future<void> setSeatAlertsOn(bool on) async {
     await _session.setSeatAlertsOn(on);
+    notifyListeners();
+  }
+
+  /// "Delete account" for a signed-in owner or admin: removes the shop and
+  /// everything stored for it, then the sign-in, then this phone's data.
+  /// Throws [SignInException] when the identity check fails.
+  Future<void> deleteAccount({String? password}) async {
+    final account = _account;
+    if (account != null) {
+      await account.deleteAccount(password: password);
+    } else if (_session.myRestaurantId case final shopId?) {
+      await _repository.remove(shopId);
+      await _session.forgetMyRestaurant();
+    }
+    await deleteCustomerData();
+    await _session.setAccountProvider(null);
+    await _session.setRole(null);
     notifyListeners();
   }
 
