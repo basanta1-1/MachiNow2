@@ -642,6 +642,8 @@
   "setupMissing": "Some required details are missing. Check the fields marked in red.",
   "photoRequired": "Required",
   "photoRequiredMissing": "Required: add a photo to send for review",
+  "postNeedsPhoto": "Add a photo to post. Every post on the Feed has one.",
+  "postPhotoRequired": "Required",
   "moreOptions": "More",
   "welcomeHeadline": "Live seats at Nepali and Indian spots near you",
   "roleHungry": "I'm hungry",

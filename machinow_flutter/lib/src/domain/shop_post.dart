@@ -4,7 +4,17 @@ import 'restaurant.dart';
 enum PostKind { special, offer, newDish, news }
 
 /// Why a post can't be published.
-enum PostProblem { empty, tooLong, hasLink, tooMany, noShop, notApproved, notSent }
+enum PostProblem {
+  empty,
+  tooLong,
+  hasLink,
+  noPhoto,
+  photoTooBig,
+  tooMany,
+  noShop,
+  notApproved,
+  notSent,
+}
 
 /// A short update a restaurant posts to the Feed, like today's special.
 ///

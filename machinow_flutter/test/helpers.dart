@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:machinow/src/data/local_restaurant_repository.dart';
@@ -79,5 +80,9 @@ class FakePicker extends PhotoPicker {
   const FakePicker();
 
   @override
-  Future<Uint8List?> pick() async => Uint8List.fromList(List.filled(64, 7));
+  Future<Uint8List?> pick() async => base64Decode(tinyPng);
 }
+
+/// A real 1x1 PNG, so photo previews decode in widget tests.
+const tinyPng =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO4GaIFAANhAVi2nTDqAAAAAElFTkSuQmCC';

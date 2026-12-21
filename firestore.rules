@@ -146,7 +146,7 @@ service cloud.firestore {
       allow delete: if isAdmin() || (realAccount() && resource.data.owner == request.auth.uid);
     }
 
-    // Feed posts: 140 characters, no links, gone after 24 hours.
+    // Feed posts: a photo, 140 characters, no links, gone after 24 hours.
     match /posts/{postId} {
       allow read: if (signedIn()
           && resource.data.createdAt > request.time - duration.value(24, 'h'))
@@ -162,7 +162,8 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && !request.resource.data.text.lower().matches('.*(https?:|www[.]|[.](com|jp|net|org|io|ly)(/|$| )).*')
         && request.resource.data.createdAt == request.time
-        && request.resource.data.get('hasPhoto', false) is bool;
+        // Every Feed post has a photo (uploaded to photos/post-<id> first).
+        && request.resource.data.get('hasPhoto', false) == true;
 
       allow delete: if isAdmin()
         || (realAccount() && resource.data.restaurantId == request.auth.uid);

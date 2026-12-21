@@ -55,11 +55,12 @@ await check('guest reports', assertSucceeds(addDoc(collection(guest, 'reports'),
 
 // posts: owner1 is pending now; approve again first
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
-await check('approved owner posts', assertSucceeds(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
-await check('post with link refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'offer', text: 'see www.scam.com', createdAt: serverTimestamp() })));
-await check('post too long refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'news', text: 'x'.repeat(141), createdAt: serverTimestamp() })));
-await check('pending owner cannot post', assertFails(addDoc(collection(other, 'posts'), { restaurantId: 'owner2', kind: 'news', text: 'hi', createdAt: serverTimestamp() })));
-await check('guest cannot post', assertFails(addDoc(collection(guest, 'posts'), { restaurantId: 'guest1', kind: 'news', text: 'hi', createdAt: serverTimestamp() })));
+await check('post without a photo refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
+await check('approved owner posts', assertSucceeds(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('post with link refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'offer', text: 'see www.scam.com', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('post too long refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'news', text: 'x'.repeat(141), createdAt: serverTimestamp(), hasPhoto: true })));
+await check('pending owner cannot post', assertFails(addDoc(collection(other, 'posts'), { restaurantId: 'owner2', kind: 'news', text: 'hi', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('guest cannot post', assertFails(addDoc(collection(guest, 'posts'), { restaurantId: 'guest1', kind: 'news', text: 'hi', createdAt: serverTimestamp(), hasPhoto: true })));
 const old = Timestamp.fromMillis(Date.now() - 25 * 3600 * 1000);
 await env.withSecurityRulesDisabled(async (c) => setDoc(doc(c.firestore(), 'posts/old'), { restaurantId: 'owner1', kind: 'news', text: 'old', createdAt: old }));
 await check('guest cannot read expired post', assertFails(getDoc(doc(guest, 'posts/old'))));

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app.dart';
+import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/domain/shop_post.dart';
 import 'package:machinow/src/features/feed/feed_view.dart';
@@ -114,6 +115,12 @@ void main() {
       await state.saveMyRestaurant(myShop());
       await pumpEventQueue();
       expect(await state.addMyPost(PostKind.special, 'see www.x.com'), PostProblem.hasLink);
+      expect(await state.addMyPost(PostKind.special, 'No photo'), PostProblem.noPhoto);
+      expect(
+        await state.addMyPost(PostKind.special, 'Huge', photo: Uint8List(PhotoStore.maxBytes + 1)),
+        PostProblem.photoTooBig,
+      );
+      expect(state.myLivePosts, isEmpty);
       expect(await state.addMyPost(PostKind.special, 'Momo ¥500', photo: Uint8List(10)), isNull);
       expect(state.myLivePosts.single.hasPhoto, isTrue);
       expect(state.feed().where((e) => e.restaurant.id == 'mine'), isEmpty);
@@ -124,9 +131,12 @@ void main() {
       expect(mine.single.post!.text, 'Momo ¥500');
       expect(state.postPhoto(mine.single.post!), isNotNull);
 
-      expect(await state.addMyPost(PostKind.offer, 'Two'), isNull);
-      expect(await state.addMyPost(PostKind.offer, 'Three'), isNull);
-      expect(await state.addMyPost(PostKind.offer, 'Four'), PostProblem.tooMany);
+      expect(await state.addMyPost(PostKind.offer, 'Two', photo: Uint8List(10)), isNull);
+      expect(await state.addMyPost(PostKind.offer, 'Three', photo: Uint8List(10)), isNull);
+      expect(
+        await state.addMyPost(PostKind.offer, 'Four', photo: Uint8List(10)),
+        PostProblem.tooMany,
+      );
 
       await state.deleteMyPost(state.myLivePosts.last.id);
       expect(state.myLivePosts, hasLength(2));
