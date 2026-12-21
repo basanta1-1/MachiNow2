@@ -103,6 +103,19 @@ class FirestorePhotoStore extends PhotoStore {
   }
 
   @override
+  Future<void> removeCheckPhotos(String shopId) async {
+    try {
+      await _db.collection('shopChecks').doc(shopId).delete();
+    } on FirebaseException catch (e) {
+      debugPrint('Check photos of $shopId not removed: ${e.code}');
+    }
+    for (final kind in _checkKinds) {
+      _photos['$kind-$shopId'] = null;
+    }
+    _changes.add(null);
+  }
+
+  @override
   Future<void> removePhoto(String key) async {
     final check = _checkKey(key);
     try {

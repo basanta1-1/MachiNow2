@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/report_store.dart';
+
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -37,6 +39,10 @@ class StaffView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
       children: [
+        if (state.myUnseenWarning case final warning?) ...[
+          _WarningBanner(warning: warning, onAcknowledge: state.acknowledgeMyWarning),
+          const SizedBox(height: Insets.lg),
+        ],
         if (state.showShortcutTip) ...[
           _ShortcutTip(onDismiss: state.dismissShortcutTip),
           const SizedBox(height: Insets.lg),
@@ -564,6 +570,65 @@ class _ShortcutTip extends StatelessWidget {
               tooltip: context.l10n.tipDismiss,
               onPressed: onDismiss,
               icon: Icon(Icons.close_rounded, color: context.palette.brandDark),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A warning from the MachiNow team, shown on top until the owner taps
+/// "Got it".
+class _WarningBanner extends StatelessWidget {
+  const _WarningBanner({required this.warning, required this.onAcknowledge});
+
+  final ShopWarning warning;
+  final Future<void> Function() onAcknowledge;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.errorContainer,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Corners.lg)),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.warning_amber_rounded, color: scheme.onErrorContainer),
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    l10n.ownerWarningTitle,
+                    style: TextStyle(
+                      color: scheme.onErrorContainer,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: Insets.sm),
+            // Plain text: the team's message is never turned into a link.
+            Text(warning.message, style: TextStyle(color: scheme.onErrorContainer, height: 1.4)),
+            const SizedBox(height: Insets.xs),
+            Text(
+              l10n.ownerWarningHelp,
+              style: TextStyle(color: scheme.onErrorContainer, fontSize: 12.5),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: scheme.onErrorContainer),
+                onPressed: onAcknowledge,
+                child: Text(l10n.ownerWarningOk),
+              ),
             ),
           ],
         ),

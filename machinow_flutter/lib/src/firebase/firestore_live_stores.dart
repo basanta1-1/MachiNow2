@@ -106,6 +106,9 @@ class FirestoreSupportStore extends SupportStore {
 
 /// Shop reports go to the `reports` collection (admin-only). This phone still
 /// remembers what it reported, so one phone reports a shop once.
+///
+/// Warnings live in `warnings/{shop}`: the admin sees all of them, an owner
+/// only their own.
 class FirestoreReportStore extends ReportStore {
   FirestoreReportStore(super.prefs, this._db, this._account) {
     _AdminFeed(
@@ -115,20 +118,56 @@ class FirestoreReportStore extends ReportStore {
         _inbox = [
           for (final doc in docs)
             (
+              id: doc.id,
               restaurantId: _text(doc.data()['targetId'], 64),
               reason: ReportReason.values.asNameMap()[doc.data()['reason']] ?? ReportReason.other,
+              note: _text(doc.data()['note'], ReportStore.maxNote),
               createdAt: _time(doc.data()['createdAt']),
             ),
         ];
         _changes.add(null);
       },
     ).start();
+    _AdminFeed(_account, _db.collection('warnings').limit(500), (docs) {
+      _adminWarnings = {for (final doc in docs) doc.id: _warning(doc.data())};
+      _changes.add(null);
+    }).start();
+    _account.changes.listen((_) => _watchOwnWarning());
+    _watchOwnWarning();
   }
 
   final FirebaseFirestore _db;
   final AccountService _account;
   final _changes = StreamController<void>.broadcast();
   List<ShopReport> _inbox = const [];
+  Map<String, ShopWarning> _adminWarnings = const {};
+  StreamSubscription<Object?>? _ownWarningDocs;
+  String? _ownWarningUid;
+  ShopWarning? _ownWarning;
+
+  static ShopWarning _warning(Map<String, dynamic> d) => (
+    message: _text(d['message'], ReportStore.maxNote),
+    count: d['count'] is int ? d['count'] as int : 1,
+    createdAt: _time(d['createdAt']),
+    seenAt: d['seenAt'] is Timestamp ? (d['seenAt'] as Timestamp).toDate() : null,
+  );
+
+  /// A signed-in owner watches their own warning; guests have none to read.
+  void _watchOwnWarning() {
+    final uid = _account.provider == null || _account.isAdmin ? null : _account.uid;
+    if (uid == _ownWarningUid) return;
+    _ownWarningUid = uid;
+    _ownWarningDocs?.cancel();
+    _ownWarningDocs = null;
+    _ownWarning = null;
+    _changes.add(null);
+    if (uid == null) return;
+    _ownWarningDocs = _db.collection('warnings').doc(uid).snapshots().listen((doc) {
+      final data = doc.data();
+      _ownWarning = data == null ? null : _warning(data);
+      _changes.add(null);
+    }, onError: (Object e) => debugPrint('Warning not readable: $e'));
+  }
 
   @override
   Stream<void> get changes => _changes.stream;
@@ -137,16 +176,66 @@ class FirestoreReportStore extends ReportStore {
   List<ShopReport> get inbox => _inbox;
 
   @override
-  Future<bool> report(String restaurantId, ReportReason reason) async {
+  ShopWarning? warningFor(String shopId) =>
+      shopId == _ownWarningUid ? _ownWarning : _adminWarnings[shopId];
+
+  @override
+  Future<bool> report(String restaurantId, ReportReason reason, {String note = ''}) async {
+    if (checkReportNote(reason, note) case final problem?) {
+      throw ArgumentError.value(problem, 'note');
+    }
     if (reportedIds.contains(restaurantId)) return false;
+    final cleaned = cleanReportNote(note);
     // Sent first, remembered after: a report that failed can be sent again.
     await _db.collection('reports').add({
       'reporterUid': _account.uid,
       'targetId': restaurantId,
       'reason': reason.name,
+      if (cleaned.isNotEmpty) 'note': cleaned,
       'createdAt': FieldValue.serverTimestamp(),
     });
-    return super.report(restaurantId, reason);
+    await rememberReported(restaurantId, reason);
+    return true;
+  }
+
+  @override
+  Future<void> dismissReports(String shopId) async {
+    final ids = [
+      for (final r in _inbox)
+        if (r.restaurantId == shopId) r.id,
+    ];
+    for (var start = 0; start < ids.length; start += 400) {
+      final batch = _db.batch();
+      for (final id in ids.skip(start).take(400)) {
+        batch.delete(_db.collection('reports').doc(id));
+      }
+      await batch.commit();
+    }
+  }
+
+  @override
+  Future<void> warn(String shopId, String message) async {
+    if (checkWarningMessage(message) case final problem?) {
+      throw ArgumentError.value(problem, 'message');
+    }
+    await _db.collection('warnings').doc(shopId).set({
+      'message': cleanReportNote(message),
+      'count': (_adminWarnings[shopId]?.count ?? 0) + 1,
+      'createdAt': FieldValue.serverTimestamp(),
+      'seenAt': null,
+    });
+  }
+
+  @override
+  Future<void> markWarningSeen(String shopId) async {
+    if (_ownWarning?.seenAt != null) return;
+    await _db.collection('warnings').doc(shopId).update({'seenAt': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> forgetShop(String shopId) async {
+    await dismissReports(shopId);
+    await _db.collection('warnings').doc(shopId).delete();
   }
 }
 

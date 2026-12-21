@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app_info.dart';
 import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/data/report_store.dart';
+import 'package:machinow/src/domain/areas.dart';
 import 'package:machinow/src/domain/cuisines.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/state/app_state.dart';
@@ -87,7 +88,7 @@ void main() {
   test('a phone can report a shop only once', () async {
     final state = await makeState();
     expect(await state.reportRestaurant('r1', ReportReason.fake), isTrue);
-    expect(await state.reportRestaurant('r1', ReportReason.other), isFalse);
+    expect(await state.reportRestaurant('r1', ReportReason.other, note: 'Closed'), isFalse);
     expect(state.hasReported('r1'), isTrue);
     expect(state.hasReported('r2'), isFalse);
     state.dispose();
@@ -190,6 +191,80 @@ void main() {
     expect(state.myRestaurant!.review, ReviewStatus.pending);
     expect(state.myRestaurant!.isVerified, isFalse);
     state.dispose();
+  });
+
+  test('"Something else" needs a note; notes refuse links and reach the inbox', () async {
+    final state = await makeState();
+    expect(() => state.reportRestaurant('r1', ReportReason.other), throwsArgumentError);
+    expect(
+      () => state.reportRestaurant('r1', ReportReason.other, note: 'see scam.example.com'),
+      throwsArgumentError,
+    );
+    expect(
+      () => state.reportRestaurant('r1', ReportReason.fake, note: 'x' * (ReportStore.maxNote + 1)),
+      throwsArgumentError,
+    );
+    expect(state.hasReported('r1'), isFalse);
+    expect(
+      await state.reportRestaurant('r1', ReportReason.other, note: '  Closed\n\n\n\nlast month  '),
+      isTrue,
+    );
+    final report = state.shopReports.single;
+    expect(report.note, 'Closed\n\nlast month');
+    expect(state.reportedShops.single.shopId, 'r1');
+    state.dispose();
+  });
+
+  test('cleanReportNote drops hidden control and direction characters', () {
+    expect(cleanReportNote('a\u202Eb\u0007c\r\nd'), 'abc\nd');
+    expect(checkReportNote(ReportReason.fake, ''), isNull);
+    expect(checkReportNote(ReportReason.other, '   '), ReportNoteProblem.missing);
+    expect(checkReportNote(ReportReason.other, 'go to www.bad'), ReportNoteProblem.hasLink);
+  });
+
+  test('admin can warn, dismiss and delete; the owner sees and clears a warning', () async {
+    final state = await makeState(prefs: {'role': 'owner'});
+    final shopId = state.nearbyRestaurants().first.id;
+    await state.reportRestaurant(shopId, ReportReason.wrongStatus);
+    expect(() => state.warnShop(shopId, 'visit https://x.io'), throwsArgumentError);
+
+    await state.warnShop(shopId, 'Please keep seats up to date.');
+    await state.warnShop(shopId, 'Second time: seats are still wrong.');
+    final warning = state.warningFor(shopId)!;
+    expect(warning.count, 2);
+    expect(warning.message, 'Second time: seats are still wrong.');
+    expect(warning.seenAt, isNull);
+
+    await state.dismissShopReports(shopId);
+    expect(state.shopReports, isEmpty);
+
+    await state.setCheckPhoto(shopId, CheckPhoto.permit, Uint8List.fromList([1, 2, 3]));
+    await state.deleteShop(shopId);
+    await Future<void>.delayed(Duration.zero);
+    expect(state.checkPhoto(shopId, CheckPhoto.permit), isNull);
+    expect(state.restaurantById(shopId), isNull);
+    expect(state.warningFor(shopId), isNull);
+    state.dispose();
+  });
+
+  test('only the admin can moderate', () async {
+    final state = await makeState(isAdmin: false);
+    final shopId = state.nearbyRestaurants().first.id;
+    await state.warnShop(shopId, 'Hi');
+    await state.deleteShop(shopId);
+    expect(state.warningFor(shopId), isNull);
+    expect(state.restaurantById(shopId), isNotNull);
+    state.dispose();
+  });
+
+  test('area suggestions match English, kanji and kana starts', () {
+    expect(suggestAreas('ita').map((a) => a.en), contains('Itabashi'));
+    expect(suggestAreas('ITA').first.en, 'Itabashi');
+    expect(suggestAreas('板').map((a) => a.en), contains('Itabashi'));
+    expect(suggestAreas('いた').map((a) => a.en), contains('Itabashi'));
+    expect(suggestAreas('shin okubo').map((a) => a.en), contains('Shin-Okubo'));
+    expect(suggestAreas(''), isEmpty);
+    expect(suggestAreas('s').length, lessThanOrEqualTo(6));
   });
 
   test('delete my data also forgets reports', () async {

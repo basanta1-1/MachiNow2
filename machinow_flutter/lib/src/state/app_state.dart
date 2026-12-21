@@ -310,8 +310,9 @@ class AppState extends ChangeNotifier {
 
   /// Customer reports a shop. False if this phone already reported it.
   /// Throws when the report could not be sent (no connection).
-  Future<bool> reportRestaurant(String restaurantId, ReportReason reason) =>
-      _reports.report(restaurantId, reason);
+  /// [note] is the customer's own words, required for "Something else".
+  Future<bool> reportRestaurant(String restaurantId, ReportReason reason, {String note = ''}) =>
+      _reports.report(restaurantId, reason, note: note);
 
   bool hasReported(String restaurantId) => _reports.reportedIds.contains(restaurantId);
 
@@ -760,8 +761,78 @@ class AppState extends ChangeNotifier {
   /// Admin inbox, newest first.
   List<SupportMessage> get supportInbox => _support.all;
 
-  /// Shop reports from customers, newest first (live app only).
+  /// Shop reports from customers, newest first.
   List<ShopReport> get shopReports => _reports.inbox;
+
+  /// Reports grouped by shop, the most-reported shop first (newest breaks ties).
+  List<({String shopId, List<ShopReport> reports})> get reportedShops {
+    final byShop = <String, List<ShopReport>>{};
+    for (final r in _reports.inbox) {
+      (byShop[r.restaurantId] ??= []).add(r);
+    }
+    final groups = [
+      for (final MapEntry(:key, :value) in byShop.entries) (shopId: key, reports: value),
+    ];
+    groups.sort((a, b) {
+      final byCount = b.reports.length.compareTo(a.reports.length);
+      if (byCount != 0) return byCount;
+      return b.reports.first.createdAt.compareTo(a.reports.first.createdAt);
+    });
+    return groups;
+  }
+
+  /// The team's latest warning to [shopId], for the admin.
+  ShopWarning? warningFor(String shopId) => _reports.warningFor(shopId);
+
+  /// The warning the owner still has to read, if any.
+  ShopWarning? get myUnseenWarning {
+    final id = _myShopId;
+    if (id == null) return null;
+    final w = _reports.warningFor(id);
+    return w == null || w.seenAt != null ? null : w;
+  }
+
+  Future<void> acknowledgeMyWarning() async {
+    final id = _myShopId;
+    if (id == null) return;
+    await _reports.markWarningSeen(id);
+    notifyListeners();
+  }
+
+  /// Admin: warns a shop's owner. Throws [ArgumentError] for a bad message.
+  Future<void> warnShop(String shopId, String message) async {
+    if (!isAdmin) return;
+    await _reports.warn(shopId, message);
+    notifyListeners();
+  }
+
+  /// Admin: clears the reports about a shop that turned out fine.
+  Future<void> dismissShopReports(String shopId) async {
+    if (!isAdmin) return;
+    await _reports.dismissReports(shopId);
+    notifyListeners();
+  }
+
+  /// Admin: takes a shop off the app until it passes review again.
+  Future<void> hideShop(String shopId) async {
+    if (!isAdmin) return;
+    await rejectShop(shopId);
+  }
+
+  /// Admin: deletes a shop for good, with its cover and permit photos,
+  /// reports and warnings. The owner's sign-in stays; a new sign-up goes to review.
+  Future<void> deleteShop(String shopId) async {
+    if (!isAdmin) return;
+    await _repository.remove(shopId);
+    try {
+      await _photos.removePhoto(shopId);
+      await _photos.removeCheckPhotos(shopId);
+    } on Exception {
+      // Best effort: leftover photos are never shown without their shop.
+    }
+    await _reports.forgetShop(shopId);
+    notifyListeners();
+  }
 
   /// Owner tip about the app-icon shortcuts, until dismissed.
   bool get showShortcutTip => !_session.shortcutTipDismissed;

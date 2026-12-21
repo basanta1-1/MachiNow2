@@ -84,8 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restore => 'Restore';
 
   @override
-  String get previewNote =>
-      'Preview version: restaurants and numbers are samples.';
+  String get previewNote => 'Preview version: restaurants and numbers are samples.';
 
   @override
   String get restoreSamples => 'Restore sample restaurants';
@@ -172,8 +171,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countSeatsTitle => 'Count seats exactly';
 
   @override
-  String get countSeatsSubtitle =>
-      'Optional. Use − / + instead of the three buttons.';
+  String get countSeatsSubtitle => 'Optional. Use − / + instead of the three buttons.';
 
   @override
   String get undo => 'Undo last tap';
@@ -189,15 +187,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.';
 
   @override
-  String get welcomePoint1 =>
-      'One tap to update, from any phone at the counter';
+  String get welcomePoint1 => 'One tap to update, from any phone at the counter';
 
   @override
   String get welcomePoint2 => 'Only your staff can change your status';
 
   @override
-  String get welcomePoint3 =>
-      'Post a wait time so people know before they walk over';
+  String get welcomePoint3 => 'Post a wait time so people know before they walk over';
 
   @override
   String get setUpRestaurant => 'Set up your restaurant';
@@ -341,8 +337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get notPinned =>
-      'Not pinned yet. Stand inside your restaurant and tap the button.';
+  String get notPinned => 'Not pinned yet. Stand inside your restaurant and tap the button.';
 
   @override
   String get pinnedSample =>
@@ -369,19 +364,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useSampleSpot => 'Testing? Use Shibuya Station instead';
 
   @override
-  String get locServiceOff =>
-      'Location is turned off on this phone. Turn it on and try again.';
+  String get locServiceOff => 'Location is turned off on this phone. Turn it on and try again.';
 
   @override
-  String get locDenied =>
-      'MachiNow needs location permission to pin your restaurant.';
+  String get locDenied => 'MachiNow needs location permission to pin your restaurant.';
 
   @override
   String get locDeniedForever => 'Location permission is blocked for MachiNow.';
 
   @override
-  String get locUnavailable =>
-      'Couldn\'t get a location. Try again near a window.';
+  String get locUnavailable => 'Couldn\'t get a location. Try again near a window.';
 
   @override
   String get statusSeatsFree => 'Seats free';
@@ -559,8 +551,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share today\'s special or a deal. Nearby customers see it for 24 hours.';
 
   @override
-  String get postPanelPending =>
-      'Customers see your posts once your shop is approved.';
+  String get postPanelPending => 'Customers see your posts once your shop is approved.';
 
   @override
   String get postNew => 'New post';
@@ -628,7 +619,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checkPhotosPrivate =>
-      'Only the MachiNow team sees these photos. They help us approve you faster.';
+      'Only the MachiNow team sees these photos. Both are needed before we can review your shop.';
 
   @override
   String get flagNone => 'No red flags';
@@ -686,8 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permitNumber => 'Business permit number (optional)';
 
   @override
-  String get permitHint =>
-      'From your 飲食店営業許可証. Only the MachiNow team sees it.';
+  String get permitHint => 'From your 飲食店営業許可証. Only the MachiNow team sees it.';
 
   @override
   String get permitInvalid => 'Just the number, please.';
@@ -768,8 +758,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpWhatHappened => 'What happened?';
 
   @override
-  String get helpWhatHappenedHint =>
-      'e.g. I tapped Full but customers still see Seats free';
+  String get helpWhatHappenedHint => 'e.g. I tapped Full but customers still see Seats free';
 
   @override
   String get helpEmpty => 'Please write what happened.';
@@ -778,8 +767,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpContactLabel => 'Email or LINE ID (optional)';
 
   @override
-  String get helpContactHelper =>
-      'Only if you\'d like a reply. Only the MachiNow team sees it.';
+  String get helpContactHelper => 'Only if you\'d like a reply. Only the MachiNow team sees it.';
 
   @override
   String helpAttached(String role) {
@@ -946,12 +934,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopied => 'Copied! Paste it in LINE, Messenger or anywhere.';
 
   @override
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  ) {
+  String shareRestaurantText(String area, String link, String name, String status) {
     return '$name on MachiNow: $status right now ($area).\nDirections: $link';
   }
 
@@ -988,8 +971,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRemove => 'Remove photo';
 
   @override
-  String get photoHint =>
-      'A bright photo of your food or shop front. It shows on your card.';
+  String get photoHint => 'A bright photo of your food or shop front. It shows on your card.';
 
   @override
   String get photoTooBig => 'That photo is too big. Try another one.';
@@ -1113,11 +1095,163 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAlready => 'You already reported this shop.';
 
   @override
+  String get reportPrivate => 'Reports are anonymous. The shop never sees who sent one.';
+
+  @override
+  String get reportNoteRequired => 'Tell us what\'s wrong';
+
+  @override
+  String get reportNoteOptional => 'Add details (optional)';
+
+  @override
+  String get reportNoteHint =>
+      'For example: it closed last month, or the photos are from another shop';
+
+  @override
+  String get reportNoteMissing => 'Please tell us what\'s wrong.';
+
+  @override
+  String get reportNoteTooLong => 'Please keep it under 300 characters.';
+
+  @override
+  String get reportNoteHasLink => 'Please remove links. Describe the problem in words.';
+
+  @override
+  String get modWarnOwner => 'Warn the owner';
+
+  @override
+  String get modWarnHelp =>
+      'The owner sees this at the top of their shop screen until they tap Got it.';
+
+  @override
+  String get modWarnLabel => 'Message to the owner';
+
+  @override
+  String get modWarnEmpty => 'Write a message for the owner.';
+
+  @override
+  String get modWarnSend => 'Send warning';
+
+  @override
+  String get modWarnSent => 'Warning sent to the owner.';
+
+  @override
+  String get modHide => 'Hide from customers';
+
+  @override
+  String modHideTitle(String name) {
+    return 'Hide $name?';
+  }
+
+  @override
+  String get modHideBody =>
+      'Customers won\'t see this shop until you approve it again in Shop review.';
+
+  @override
+  String get modHidden => 'Shop hidden. It\'s back in Shop review.';
+
+  @override
+  String get modHiddenTag => 'Hidden';
+
+  @override
+  String get modDismiss => 'Shop is fine: dismiss reports';
+
+  @override
+  String get modDismissed => 'Reports dismissed.';
+
+  @override
+  String get modDelete => 'Delete shop';
+
+  @override
+  String modDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get modDeleteBody =>
+      'The shop, its photo, reports and warnings are removed for good. This can\'t be undone.';
+
+  @override
+  String get modDeleted => 'Shop deleted.';
+
+  @override
+  String modReportCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modReportsLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reports',
+      one: '1 report',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String modWarnedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Warned $count times',
+      one: 'Warned once',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get modWarningSeen => 'Seen';
+
+  @override
+  String get modWarningUnseen => 'Not seen yet';
+
+  @override
+  String get modSuggestFake =>
+      'Customers told us your shop may not be real or may have closed. Please check your details are correct, or your shop may be removed from MachiNow.';
+
+  @override
+  String get modSuggestWrongPlace =>
+      'Customers told us your location or details are wrong. Please fix them in your shop settings.';
+
+  @override
+  String get modSuggestWrongStatus =>
+      'Customers told us your seat status is often wrong. Please keep it up to date so people aren\'t turned away.';
+
+  @override
+  String get modSuggestOther =>
+      'We received reports about your shop. Please check your details and service. Repeated reports may lead to your shop being hidden.';
+
+  @override
+  String get ownerWarningTitle => 'Message from the MachiNow team';
+
+  @override
+  String get ownerWarningHelp => 'Questions? Write to us from Help > Report a problem.';
+
+  @override
+  String get ownerWarningOk => 'Got it';
+
+  @override
+  String get setupMissing => 'Some required details are missing. Check the fields marked in red.';
+
+  @override
+  String get photoRequired => 'Required';
+
+  @override
+  String get photoRequiredMissing => 'Required: add a photo to send for review';
+
+  @override
   String get moreOptions => 'More';
 
   @override
-  String get welcomeHeadline =>
-      'Live seats at Nepali and Indian spots near you';
+  String get welcomeHeadline => 'Live seats at Nepali and Indian spots near you';
 
   @override
   String get roleHungry => 'I\'m hungry';
@@ -1175,8 +1309,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapsLinkInvalid => 'Paste a Google Maps link';
 
   @override
-  String get sentForReview =>
-      'Sent for review. You\'ll go live once we check it.';
+  String get sentForReview => 'Sent for review. You\'ll go live once we check it.';
 
   @override
   String get pendingBody =>
@@ -1196,8 +1329,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReview => 'Review new shops';
 
   @override
-  String get adminReviewBody =>
-      'Preview only. At launch only your admin account sees this.';
+  String get adminReviewBody => 'Preview only. At launch only your admin account sees this.';
 
   @override
   String get adminEmpty => 'No shops waiting. New sign-ups show up here.';
@@ -1273,8 +1405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerLogIn => 'I already have an account: log in';
 
   @override
-  String get ownerAccountWhy =>
-      'Owners sign in so only you can change your shop\'s status.';
+  String get ownerAccountWhy => 'Owners sign in so only you can change your shop\'s status.';
 
   @override
   String get back => 'Back';
@@ -1363,8 +1494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInWrongPassword => 'Email or password is wrong.';
 
   @override
-  String get signInEmailInUse =>
-      'That email already has an account. Log in instead.';
+  String get signInEmailInUse => 'That email already has an account. Log in instead.';
 
   @override
   String get signInWeakPassword => 'Use at least 8 characters.';
@@ -1405,12 +1535,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxUnknownShop => 'A shop that\'s no longer listed';
 
   @override
-  String get insightsLiveNote =>
-      'Counts from every customer, updated about once a minute.';
+  String get insightsLiveNote => 'Counts from every customer, updated about once a minute.';
 
   @override
-  String get settingsSeatAlertsBodyLive =>
-      'For restaurants you saved, while MachiNow is open.';
+  String get settingsSeatAlertsBodyLive => 'For restaurants you saved, while MachiNow is open.';
 
   @override
   String get noShopsYetTitle => 'No restaurants yet';
@@ -1420,12 +1548,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.';
 
   @override
-  String get postNotApproved =>
-      'You can post once MachiNow has approved your shop.';
+  String get postNotApproved => 'You can post once MachiNow has approved your shop.';
 
   @override
-  String get sendFailed =>
-      'Couldn\'t send. Check your connection and try again.';
+  String get sendFailed => 'Couldn\'t send. Check your connection and try again.';
 
   @override
   String get deleteAccount => 'Delete account';

@@ -99,6 +99,24 @@ await check('guest cannot delete a post', assertFails(deleteDoc(doc(guest, 'post
 await check('guest cannot edit a post', assertFails(updateDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { text: 'changed' })));
 await check('fake admin cannot read support', assertFails(getDocs(query(collection(fakeAdmin, 'support'), limit(1)))));
 await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
+await check('guest reports with a note', assertSucceeds(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'Closed since May', createdAt: serverTimestamp() })));
+await check('report note cannot hold a link', assertFails(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'see\nscam.example.com/x', createdAt: serverTimestamp() })));
+await check('report note over 500 refused', assertFails(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'x'.repeat(501), createdAt: serverTimestamp() })));
+const warning = (extra = {}) => ({ message: 'Please keep seats up to date.', count: 1, createdAt: serverTimestamp(), seenAt: null, ...extra });
+await check('owner cannot warn self', assertFails(setDoc(doc(owner, 'warnings/owner1'), warning())));
+await check('guest cannot warn', assertFails(setDoc(doc(guest, 'warnings/owner1'), warning())));
+await check('admin warning with a link refused', assertFails(setDoc(doc(admin, 'warnings/owner1'), warning({ message: 'go to https://x.io' }))));
+await check('admin warning extra field refused', assertFails(setDoc(doc(admin, 'warnings/owner1'), warning({ hack: 1 }))));
+await check('admin warns owner', assertSucceeds(setDoc(doc(admin, 'warnings/owner1'), warning())));
+await check('owner reads own warning', assertSucceeds(getDoc(doc(owner, 'warnings/owner1'))));
+await check('other owner cannot read warning', assertFails(getDoc(doc(other, 'warnings/owner1'))));
+await check('guest cannot read warning', assertFails(getDoc(doc(guest, 'warnings/owner1'))));
+await check('owner cannot change the message', assertFails(updateDoc(doc(owner, 'warnings/owner1'), { message: 'nothing', seenAt: serverTimestamp() })));
+await check('owner cannot reset the count', assertFails(updateDoc(doc(owner, 'warnings/owner1'), { count: 0 })));
+await check('owner marks warning seen', assertSucceeds(updateDoc(doc(owner, 'warnings/owner1'), { seenAt: serverTimestamp() })));
+await check('admin warns again', assertSucceeds(setDoc(doc(admin, 'warnings/owner1'), warning({ count: 2 }))));
+await check('admin lists warnings', assertSucceeds(getDocs(collection(admin, 'warnings'))));
+await check('admin dismisses a report', assertSucceeds(getDocs(collection(admin, 'reports')).then((s) => deleteDoc(doc(admin, 'reports', s.docs[0].id)))));
 
 // Account deletion: everything the owner stored can be found and removed.
 await check('owner lists all own posts, even old ones', assertSucceeds(getDocs(query(collection(owner, 'posts'), where('restaurantId', '==', 'owner1')))));
@@ -109,6 +127,8 @@ await check('owner deletes own check photos', assertSucceeds(deleteDoc(doc(owner
 await check('guest cannot delete insights', assertFails(deleteDoc(doc(guest, 'insights/owner1/days/2026-12-11'))));
 await check('other owner cannot delete insights', assertFails(deleteDoc(doc(other, 'insights/owner1/days/2026-12-11'))));
 await check('owner deletes own insights', assertSucceeds(deleteDoc(doc(owner, 'insights/owner1/days/2026-12-11'))));
+await check('other owner cannot delete warning', assertFails(deleteDoc(doc(other, 'warnings/owner1'))));
+await check('owner deletes own warning', assertSucceeds(deleteDoc(doc(owner, 'warnings/owner1'))));
 await check('owner deletes own shop', assertSucceeds(deleteDoc(doc(owner, 'restaurants/owner1'))));
 
 console.log(`\n${n - bad}/${n} passed`);

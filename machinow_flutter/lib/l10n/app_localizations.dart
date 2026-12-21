@@ -62,8 +62,7 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale)
-    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -71,8 +70,7 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate =
-      _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -84,16 +82,10 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[
-        delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ];
+      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[
-    Locale('en'),
-    Locale('ja'),
-  ];
+  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
 
   /// No description provided for @appTagPreview.
   ///
@@ -1142,7 +1134,7 @@ abstract class AppLocalizations {
   /// No description provided for @checkPhotosPrivate.
   ///
   /// In en, this message translates to:
-  /// **'Only the MachiNow team sees these photos. They help us approve you faster.'**
+  /// **'Only the MachiNow team sees these photos. Both are needed before we can review your shop.'**
   String get checkPhotosPrivate;
 
   /// No description provided for @flagNone.
@@ -1713,12 +1705,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(
-    String area,
-    String link,
-    String name,
-    String status,
-  );
+  String shareRestaurantText(String area, String link, String name, String status);
 
   /// No description provided for @inviteTitle.
   ///
@@ -2013,6 +2000,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You already reported this shop.'**
   String get reportAlready;
+
+  /// No description provided for @reportPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are anonymous. The shop never sees who sent one.'**
+  String get reportPrivate;
+
+  /// No description provided for @reportNoteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what\'s wrong'**
+  String get reportNoteRequired;
+
+  /// No description provided for @reportNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Add details (optional)'**
+  String get reportNoteOptional;
+
+  /// No description provided for @reportNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: it closed last month, or the photos are from another shop'**
+  String get reportNoteHint;
+
+  /// No description provided for @reportNoteMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Please tell us what\'s wrong.'**
+  String get reportNoteMissing;
+
+  /// No description provided for @reportNoteTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Please keep it under 300 characters.'**
+  String get reportNoteTooLong;
+
+  /// No description provided for @reportNoteHasLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Please remove links. Describe the problem in words.'**
+  String get reportNoteHasLink;
+
+  /// No description provided for @modWarnOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn the owner'**
+  String get modWarnOwner;
+
+  /// No description provided for @modWarnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner sees this at the top of their shop screen until they tap Got it.'**
+  String get modWarnHelp;
+
+  /// No description provided for @modWarnLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Message to the owner'**
+  String get modWarnLabel;
+
+  /// No description provided for @modWarnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message for the owner.'**
+  String get modWarnEmpty;
+
+  /// No description provided for @modWarnSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send warning'**
+  String get modWarnSend;
+
+  /// No description provided for @modWarnSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Warning sent to the owner.'**
+  String get modWarnSent;
+
+  /// No description provided for @modHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from customers'**
+  String get modHide;
+
+  /// No description provided for @modHideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide {name}?'**
+  String modHideTitle(String name);
+
+  /// No description provided for @modHideBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers won\'t see this shop until you approve it again in Shop review.'**
+  String get modHideBody;
+
+  /// No description provided for @modHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop hidden. It\'s back in Shop review.'**
+  String get modHidden;
+
+  /// No description provided for @modHiddenTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get modHiddenTag;
+
+  /// No description provided for @modDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop is fine: dismiss reports'**
+  String get modDismiss;
+
+  /// No description provided for @modDismissed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports dismissed.'**
+  String get modDismissed;
+
+  /// No description provided for @modDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete shop'**
+  String get modDelete;
+
+  /// No description provided for @modDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String modDeleteTitle(String name);
+
+  /// No description provided for @modDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop, its photo, reports and warnings are removed for good. This can\'t be undone.'**
+  String get modDeleteBody;
+
+  /// No description provided for @modDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop deleted.'**
+  String get modDeleted;
+
+  /// No description provided for @modReportCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String modReportCount(int count);
+
+  /// No description provided for @modReportsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 report} other{{count} reports}}'**
+  String modReportsLabel(int count);
+
+  /// No description provided for @modWarnedTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Warned once} other{Warned {count} times}}'**
+  String modWarnedTimes(int count);
+
+  /// No description provided for @modWarningSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get modWarningSeen;
+
+  /// No description provided for @modWarningUnseen.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seen yet'**
+  String get modWarningUnseen;
+
+  /// No description provided for @modSuggestFake.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers told us your shop may not be real or may have closed. Please check your details are correct, or your shop may be removed from MachiNow.'**
+  String get modSuggestFake;
+
+  /// No description provided for @modSuggestWrongPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers told us your location or details are wrong. Please fix them in your shop settings.'**
+  String get modSuggestWrongPlace;
+
+  /// No description provided for @modSuggestWrongStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers told us your seat status is often wrong. Please keep it up to date so people aren\'t turned away.'**
+  String get modSuggestWrongStatus;
+
+  /// No description provided for @modSuggestOther.
+  ///
+  /// In en, this message translates to:
+  /// **'We received reports about your shop. Please check your details and service. Repeated reports may lead to your shop being hidden.'**
+  String get modSuggestOther;
+
+  /// No description provided for @ownerWarningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Message from the MachiNow team'**
+  String get ownerWarningTitle;
+
+  /// No description provided for @ownerWarningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions? Write to us from Help > Report a problem.'**
+  String get ownerWarningHelp;
+
+  /// No description provided for @ownerWarningOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get ownerWarningOk;
+
+  /// No description provided for @setupMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Some required details are missing. Check the fields marked in red.'**
+  String get setupMissing;
+
+  /// No description provided for @photoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get photoRequired;
+
+  /// No description provided for @photoRequiredMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Required: add a photo to send for review'**
+  String get photoRequiredMissing;
 
   /// No description provided for @moreOptions.
   ///
@@ -2609,8 +2830,7 @@ abstract class AppLocalizations {
   String get signInDifferentAccount;
 }
 
-class _AppLocalizationsDelegate
-    extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2619,8 +2839,7 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
