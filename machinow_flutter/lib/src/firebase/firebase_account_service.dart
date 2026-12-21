@@ -199,6 +199,14 @@ class FirebaseAccountService implements AccountService {
       }
     }
 
+    // Apart, so an older copy of the rules (without warnings) can't block
+    // the rest of the deletion.
+    try {
+      await _db.collection('warnings').doc(uid).delete();
+    } on FirebaseException catch (e) {
+      debugPrint('Warning not deleted: ${e.code}');
+    }
+
     // Everything stored under this account, then the account itself.
     final docs = <DocumentReference<Map<String, dynamic>>>[
       ...(await _db.collection('posts').where('restaurantId', isEqualTo: uid).get()).docs.map(

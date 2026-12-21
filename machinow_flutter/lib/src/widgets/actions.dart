@@ -7,6 +7,7 @@ import '../services/maps_links.dart';
 import '../services/share_service.dart';
 import '../state/app_state.dart';
 import '../text/texts.dart';
+import '../theme/app_theme.dart';
 
 /// Actions used from more than one screen, with their snackbars.
 abstract final class RestaurantActions {
@@ -56,15 +57,16 @@ abstract final class RestaurantActions {
       messenger.showSnackBar(SnackBar(content: Text(l10n.reportAlready)));
       return;
     }
-    final reason = await showModalBottomSheet<ReportReason>(
+    final picked = await showModalBottomSheet<({ReportReason reason, String note})>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => _ReportSheet(restaurantName: r.name),
     );
-    if (reason == null) return;
+    if (picked == null) return;
     String message;
     try {
-      final filed = await state.reportRestaurant(r.id, reason);
+      final filed = await state.reportRestaurant(r.id, picked.reason, note: picked.note);
       message = filed ? l10n.reportThanks : l10n.reportAlready;
     } on Exception {
       message = l10n.sendFailed;
@@ -75,6 +77,8 @@ abstract final class RestaurantActions {
   }
 }
 
+/// Bottom sheet: pick a reason, optionally say more. "Something else" needs
+/// a note, so the admin knows what to check.
 class _ReportSheet extends StatefulWidget {
   const _ReportSheet({required this.restaurantName});
 
@@ -85,49 +89,227 @@ class _ReportSheet extends StatefulWidget {
 }
 
 class _ReportSheetState extends State<_ReportSheet> {
+  final _note = TextEditingController();
+  final _noteFocus = FocusNode();
   ReportReason? _reason;
+  ReportNoteProblem? _problem;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    _noteFocus.dispose();
+    super.dispose();
+  }
+
+  void _pick(ReportReason reason) {
+    setState(() {
+      _reason = reason;
+      _problem = null;
+    });
+    if (reason.needsNote) _noteFocus.requestFocus();
+  }
+
+  void _send() {
+    final reason = _reason;
+    if (reason == null) return;
+    final problem = checkReportNote(reason, _note.text);
+    if (problem != null) {
+      setState(() => _problem = problem);
+      _noteFocus.requestFocus();
+      return;
+    }
+    Navigator.pop(context, (reason: reason, note: cleanReportNote(_note.text)));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final labels = {
-      ReportReason.fake: l10n.reportFake,
-      ReportReason.wrongPlace: l10n.reportWrongPlace,
-      ReportReason.wrongStatus: l10n.reportWrongStatus,
-      ReportReason.other: l10n.reportOther,
+    final palette = context.palette;
+    final reason = _reason;
+    final error = switch (_problem) {
+      ReportNoteProblem.missing => l10n.reportNoteMissing,
+      ReportNoteProblem.tooLong => l10n.reportNoteTooLong,
+      ReportNoteProblem.hasLink => l10n.reportNoteHasLink,
+      null => null,
     };
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.reportTitle, style: Theme.of(context).textTheme.titleLarge),
-            Text(widget.restaurantName),
-            const SizedBox(height: 8),
-            RadioGroup<ReportReason>(
-              groupValue: _reason,
-              onChanged: (value) => setState(() => _reason = value),
-              child: Column(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
                 children: [
-                  for (final entry in labels.entries)
-                    RadioListTile<ReportReason>(
-                      contentPadding: EdgeInsets.zero,
-                      value: entry.key,
-                      title: Text(entry.value),
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: palette.brandSoft,
+                    child: const Icon(Icons.flag_rounded, color: AppColors.brand),
+                  ),
+                  const SizedBox(width: Insets.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.reportTitle,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        Text(
+                          widget.restaurantName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: palette.inkMuted),
+                        ),
+                      ],
                     ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 8),
-            FilledButton(
-              onPressed: _reason == null ? null : () => Navigator.pop(context, _reason),
-              child: Text(l10n.reportSend),
-            ),
-          ],
+              const SizedBox(height: Insets.lg),
+              for (final option in ReportReason.values) ...[
+                _ReasonTile(
+                  icon: reportReasonIcon(option),
+                  label: reportReasonLabel(l10n, option),
+                  selected: option == reason,
+                  onTap: () => _pick(option),
+                ),
+                const SizedBox(height: Insets.sm),
+              ],
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: reason == null
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(top: Insets.sm),
+                        child: TextField(
+                          controller: _note,
+                          focusNode: _noteFocus,
+                          maxLength: ReportStore.maxNote,
+                          minLines: 3,
+                          maxLines: 5,
+                          keyboardType: TextInputType.multiline,
+                          textCapitalization: TextCapitalization.sentences,
+                          onChanged: (_) {
+                            if (_problem != null) setState(() => _problem = null);
+                          },
+                          decoration: InputDecoration(
+                            labelText: reason.needsNote
+                                ? l10n.reportNoteRequired
+                                : l10n.reportNoteOptional,
+                            hintText: l10n.reportNoteHint,
+                            hintMaxLines: 2,
+                            alignLabelWithHint: true,
+                            errorText: error,
+                          ),
+                        ),
+                      ),
+              ),
+              const SizedBox(height: Insets.sm),
+              Row(
+                children: [
+                  Icon(Icons.lock_outline_rounded, size: 16, color: palette.inkFaint),
+                  const SizedBox(width: Insets.xs + 2),
+                  Expanded(
+                    child: Text(
+                      l10n.reportPrivate,
+                      style: TextStyle(color: palette.inkFaint, fontSize: 12.5),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Insets.lg),
+              FilledButton.icon(
+                onPressed: reason == null ? null : _send,
+                icon: const Icon(Icons.send_rounded),
+                label: Text(l10n.reportSend),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// One reason, as a tappable card that fills in brand colors when picked.
+class _ReasonTile extends StatelessWidget {
+  const _ReasonTile({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final accent = selected ? palette.brandDark : palette.inkMuted;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? palette.brandSoft : palette.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Corners.md),
+          side: BorderSide(
+            color: selected ? AppColors.brand : palette.line,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md + 2),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: accent),
+                const SizedBox(width: Insets.md),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: palette.ink,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Icon(
+                  selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  size: 22,
+                  color: selected ? AppColors.brand : palette.line,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+IconData reportReasonIcon(ReportReason reason) => switch (reason) {
+  ReportReason.fake => Icons.storefront_rounded,
+  ReportReason.wrongPlace => Icons.wrong_location_rounded,
+  ReportReason.wrongStatus => Icons.event_seat_rounded,
+  ReportReason.other => Icons.edit_note_rounded,
+};
+
+String reportReasonLabel(AppLocalizations l10n, ReportReason reason) => switch (reason) {
+  ReportReason.fake => l10n.reportFake,
+  ReportReason.wrongPlace => l10n.reportWrongPlace,
+  ReportReason.wrongStatus => l10n.reportWrongStatus,
+  ReportReason.other => l10n.reportOther,
+};

@@ -4,9 +4,11 @@ import 'package:url_launcher/link.dart';
 import '../../app_info.dart';
 import '../../data/report_store.dart';
 import '../../data/support_store.dart';
+import '../admin/reported_shop_screen.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 
 /// Help & FAQ: answers for the user's side of the app, and a way to reach
@@ -245,8 +247,8 @@ class SupportInboxScreen extends StatelessWidget {
             children: [
               if (reports.isNotEmpty) ...[
                 SectionLabel(l10n.inboxShopReports),
-                for (final r in reports) ...[
-                  _ReportRow(state: state, report: r),
+                for (final group in state.reportedShops) ...[
+                  _ReportedShopRow(state: state, shopId: group.shopId, reports: group.reports),
                   const SizedBox(height: Insets.sm),
                 ],
                 const SizedBox(height: Insets.lg),
@@ -320,44 +322,86 @@ class _MessageCard extends StatelessWidget {
   }
 }
 
-class _ReportRow extends StatelessWidget {
-  const _ReportRow({required this.state, required this.report});
+/// One reported shop in the admin inbox: how many reports, the latest
+/// reason and note. Opens the shop's reports and the moderation actions.
+class _ReportedShopRow extends StatelessWidget {
+  const _ReportedShopRow({required this.state, required this.shopId, required this.reports});
 
   final AppState state;
-  final ShopReport report;
+  final String shopId;
+  final List<ShopReport> reports;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final shop = state.restaurantById(report.restaurantId);
-    final reason = switch (report.reason) {
-      ReportReason.fake => l10n.reportFake,
-      ReportReason.wrongPlace => l10n.reportWrongPlace,
-      ReportReason.wrongStatus => l10n.reportWrongStatus,
-      ReportReason.other => l10n.reportOther,
-    };
+    final palette = context.palette;
+    final shop = state.restaurantById(shopId);
+    final latest = reports.first;
+    final flagged = reports.length >= reportsToFlag;
+    final warning = state.warningFor(shopId);
+    final error = Theme.of(context).colorScheme.error;
     return Panel(
-      child: Row(
-        children: [
-          Icon(Icons.flag_rounded, color: Theme.of(context).colorScheme.error),
-          const SizedBox(width: Insets.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  shop?.name ?? l10n.inboxUnknownShop,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ReportedShopScreen(state: state, shopId: shopId),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Insets.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.flag_rounded, color: flagged ? error : palette.inkFaint),
+              const SizedBox(width: Insets.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      shop?.name ?? l10n.inboxUnknownShop,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    Text(
+                      reportReasonLabel(l10n, latest.reason),
+                      style: TextStyle(color: palette.inkMuted),
+                    ),
+                    if (latest.note.isNotEmpty)
+                      Text(
+                        latest.note,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: palette.ink, height: 1.35),
+                      ),
+                    const SizedBox(height: Insets.sm),
+                    Wrap(
+                      spacing: Insets.sm,
+                      runSpacing: Insets.xs,
+                      children: [
+                        Tag(
+                          l10n.modReportCount(reports.length),
+                          color: flagged ? error : null,
+                          background: flagged ? Theme.of(context).colorScheme.errorContainer : null,
+                        ),
+                        if (warning != null)
+                          Tag(
+                            l10n.modWarnedTimes(warning.count),
+                            icon: Icons.warning_amber_rounded,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-                Text(reason, style: TextStyle(color: context.palette.inkMuted)),
-              ],
-            ),
+              ),
+              const SizedBox(width: Insets.sm),
+              Text(
+                formatAgo(l10n, latest.createdAt, state.now),
+                style: TextStyle(color: palette.inkFaint, fontSize: 12.5),
+              ),
+            ],
           ),
-          Text(
-            formatAgo(l10n, report.createdAt, state.now),
-            style: TextStyle(color: context.palette.inkFaint, fontSize: 12.5),
-          ),
-        ],
+        ),
       ),
     );
   }

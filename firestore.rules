@@ -34,6 +34,11 @@ service cloud.firestore {
       return value is string && value.size() <= maxLength;
     }
 
+    // Web links, on any line. Free text that others read must not carry them.
+    function hasLink(text) {
+      return text.lower().matches('(?s).*(https?:|www[.]|://|[.](com|net|org|jp|xyz|io|app|ly)([^a-z0-9]|$)).*');
+    }
+
     function isCount(value, max) {
       return value is number && value >= 0 && value <= max;
     }
@@ -172,7 +177,29 @@ service cloud.firestore {
         && isText(request.resource.data.targetId, 64)
         && isText(request.resource.data.reason, 40)
         && isText(request.resource.data.get('note', ''), 500)
+        && !hasLink(request.resource.data.get('note', ''))
         && request.resource.data.createdAt == request.time;
+    }
+
+    // Admin warnings to a shop owner (id = shop id). The owner reads theirs
+    // and can only mark it seen ("Got it").
+    match /warnings/{shopId} {
+      allow read: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['message', 'count', 'createdAt', 'seenAt'])
+        && isText(request.resource.data.message, 300)
+        && request.resource.data.message.size() > 0
+        && !hasLink(request.resource.data.message)
+        && request.resource.data.count is int
+        && request.resource.data.count >= 1 && request.resource.data.count <= 1000
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.seenAt == null;
+      allow update: if realAccount()
+        && request.auth.uid == shopId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seenAt'])
+        && request.resource.data.seenAt == request.time;
+      // The owner too, when they delete their account.
+      allow delete: if isAdmin() || (realAccount() && request.auth.uid == shopId);
     }
 
     // Help > Report a problem.

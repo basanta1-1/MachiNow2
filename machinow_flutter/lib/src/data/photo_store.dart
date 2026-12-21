@@ -43,4 +43,12 @@ class PhotoStore {
     await _prefs.remove('$_prefix$key');
     _cache[key] = null;
   }
+
+  /// Removes a shop's private check photos (permit, shop front). Used when
+  /// the admin deletes the shop.
+  Future<void> removeCheckPhotos(String shopId) async {
+    for (final kind in const ['permit', 'storefront']) {
+      await removePhoto('$kind-$shopId');
+    }
+  }
 }

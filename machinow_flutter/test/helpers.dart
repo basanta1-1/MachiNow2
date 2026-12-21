@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:machinow/src/data/local_restaurant_repository.dart';
 import 'package:machinow/src/data/insights_store.dart';
 import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/data/post_store.dart';
 import 'package:machinow/src/data/report_store.dart';
+import 'package:machinow/src/services/photo_picker.dart';
 import 'package:machinow/src/data/restaurant_repository.dart';
 import 'package:machinow/src/data/session_store.dart';
 import 'package:machinow/src/data/support_store.dart';
@@ -34,6 +37,7 @@ Future<AppState> makeState({
   bool isAdmin = true,
   AccountService? account,
   RestaurantRepository? repository,
+  PhotoPicker picker = const FakePicker(),
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final sharedPrefs = await SharedPreferences.getInstance();
@@ -47,6 +51,7 @@ Future<AppState> makeState({
     support: SupportStore(sharedPrefs),
     location: location,
     share: share,
+    picker: picker,
     isAdmin: isAdmin,
     account: account,
     clock: () => testNow,
@@ -67,4 +72,12 @@ class FakeShare extends ShareService {
     sent.add(text);
     return ShareOutcome.shared;
   }
+}
+
+/// "Picks" a tiny photo instead of opening the gallery.
+class FakePicker extends PhotoPicker {
+  const FakePicker();
+
+  @override
+  Future<Uint8List?> pick() async => Uint8List.fromList(List.filled(64, 7));
 }

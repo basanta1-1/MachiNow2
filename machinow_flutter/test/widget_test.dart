@@ -95,6 +95,27 @@ void main() {
     await tapInSetup(tester, 'Momo');
     await tapInSetup(tester, 'Pin at my current location');
     await tester.pumpAndSettle();
+    // Without the permit and shop-front photos the shop can't go to review.
+    await tapInSetup(tester, 'Save and go live');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Some required details are missing'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Photo of your shop front'),
+      -200,
+      scrollable: setupScrollable(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Required: add a photo to send for review'), findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      await tester.ensureVisible(find.text('Add').first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Add').first);
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Required: add a photo to send for review'), findsNothing);
+    // Let the "missing details" message slide away from the Save button.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tapInSetup(tester, 'Save and go live');
     await tester.pumpAndSettle();
 
@@ -220,13 +241,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Report this shop'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text("It's fake or doesn't exist"));
+    // "Something else" asks what is wrong before it can be sent.
+    await tester.tap(find.text('Something else'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send report'));
+    await tester.pumpAndSettle();
+    expect(find.text("Please tell us what's wrong."), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'They closed in November.');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Send report'));
     await tester.pumpAndSettle();
     expect(find.text("Thanks. We'll check this shop."), findsOneWidget);
     final id = state.nearbyRestaurants(query: 'Spice Garden').single.id;
     expect(state.hasReported(id), isTrue);
+    expect(state.shopReports.single.note, 'They closed in November.');
     await finish(tester, state);
   });
 

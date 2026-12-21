@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/areas.dart';
 import '../../domain/cuisines.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_checks.dart';
@@ -33,7 +34,6 @@ class _SetupScreenState extends State<SetupScreen> {
   late final TextEditingController _phone;
   late final TextEditingController _mapsUrl;
   late final TextEditingController _specialDish;
-  late final TextEditingController _permit;
   Uint8List? _permitPhoto;
   Uint8List? _storefrontPhoto;
   late final Set<String> _cuisines;
@@ -47,6 +47,8 @@ class _SetupScreenState extends State<SetupScreen> {
   LocationProblem? _locationProblem;
   bool _showCuisineError = false;
   bool _showPinError = false;
+  bool _showPhotoErrors = false;
+  final _areaFocus = FocusNode();
 
   bool get _isNew => widget.existing == null;
 
@@ -60,7 +62,6 @@ class _SetupScreenState extends State<SetupScreen> {
     _phone = TextEditingController(text: r?.phone ?? '');
     _mapsUrl = TextEditingController(text: r?.mapsUrl ?? '');
     _specialDish = TextEditingController(text: r?.specialDish ?? '');
-    _permit = TextEditingController(text: r?.permitNumber ?? '');
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
     _priceLevel = r?.priceLevel ?? 0;
@@ -94,11 +95,11 @@ class _SetupScreenState extends State<SetupScreen> {
   void dispose() {
     _name.dispose();
     _area.dispose();
+    _areaFocus.dispose();
     _seats.dispose();
     _phone.dispose();
     _mapsUrl.dispose();
     _specialDish.dispose();
-    _permit.dispose();
     super.dispose();
   }
 
@@ -129,12 +130,22 @@ class _SetupScreenState extends State<SetupScreen> {
   Future<void> _save() async {
     if (_saving) return;
     final formOk = _formKey.currentState!.validate();
+    // Photos sent before may still be loading from the server.
+    _permitPhoto ??= widget.state.checkPhoto(_id, CheckPhoto.permit);
+    _storefrontPhoto ??= widget.state.checkPhoto(_id, CheckPhoto.storefront);
+    final photosOk = _permitPhoto != null && _storefrontPhoto != null;
     setState(() {
       _showCuisineError = _cuisines.isEmpty;
       _showPinError = _pin == null;
+      _showPhotoErrors = !photosOk;
     });
     final pin = _pin;
-    if (!formOk || _cuisines.isEmpty || pin == null) return;
+    if (!formOk || _cuisines.isEmpty || pin == null || !photosOk) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.setupMissing)));
+      return;
+    }
 
     final base =
         widget.existing ??
@@ -151,7 +162,6 @@ class _SetupScreenState extends State<SetupScreen> {
       phone: _phone.text.trim(),
       mapsUrl: compactMapsLink(_mapsUrl.text),
       specialDish: _specialDish.text.trim(),
-      permitNumber: _permit.text.trim(),
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
@@ -195,19 +205,7 @@ class _SetupScreenState extends State<SetupScreen> {
                         : null,
                   ),
                   const SizedBox(height: Insets.sm),
-                  TextFormField(
-                    controller: _area,
-                    maxLength: Restaurant.maxAreaLength,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.area,
-                      hintText: context.l10n.areaHint,
-                      counterText: '',
-                    ),
-                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
-                        ? context.l10n.enterArea
-                        : null,
-                  ),
+                  _AreaField(controller: _area, focusNode: _areaFocus),
                   const SizedBox(height: Insets.sm),
                   TextFormField(
                     controller: _seats,
@@ -275,27 +273,17 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ),
                   const SizedBox(height: Insets.md),
-                  TextFormField(
-                    controller: _permit,
-                    maxLength: Restaurant.maxPermitLength,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.permitNumber,
-                      helperText: context.l10n.permitHint,
-                      helperMaxLines: 2,
-                      counterText: '',
-                    ),
-                    validator: (v) => containsLink(v ?? '') ? context.l10n.permitInvalid : null,
-                  ),
-                  const SizedBox(height: Insets.md),
                   _CheckPhotoRow(
                     label: context.l10n.permitPhoto,
                     photo: _permitPhoto,
+                    missing: _showPhotoErrors && _permitPhoto == null,
                     onPick: () => _pickCheckPhoto(CheckPhoto.permit),
                   ),
                   const SizedBox(height: Insets.sm),
                   _CheckPhotoRow(
                     label: context.l10n.storefrontPhoto,
                     photo: _storefrontPhoto,
+                    missing: _showPhotoErrors && _storefrontPhoto == null,
                     onPick: () => _pickCheckPhoto(CheckPhoto.storefront),
                   ),
                   const SizedBox(height: Insets.sm),
@@ -491,11 +479,19 @@ class _ErrorText extends StatelessWidget {
 
 /// "Add permit photo" with a small preview once one is picked.
 class _CheckPhotoRow extends StatelessWidget {
-  const _CheckPhotoRow({required this.label, required this.photo, required this.onPick});
+  const _CheckPhotoRow({
+    required this.label,
+    required this.photo,
+    required this.onPick,
+    this.missing = false,
+  });
 
   final String label;
   final Uint8List? photo;
   final VoidCallback onPick;
+
+  /// Shown in red: the shop can't be sent for review without this photo.
+  final bool missing;
 
   @override
   Widget build(BuildContext context) {
@@ -515,11 +511,29 @@ class _CheckPhotoRow extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
           ),
+          foregroundDecoration: missing
+              ? BoxDecoration(
+                  borderRadius: const BorderRadius.all(Corners.sm),
+                  border: Border.all(color: Theme.of(context).colorScheme.error, width: 1.5),
+                )
+              : null,
           child: bytes == null ? Icon(Icons.image_outlined, color: context.palette.inkFaint) : null,
         ),
         const SizedBox(width: Insets.md),
         Expanded(
-          child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(
+                missing ? context.l10n.photoRequiredMissing : context.l10n.photoRequired,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: missing ? Theme.of(context).colorScheme.error : context.palette.inkFaint,
+                ),
+              ),
+            ],
+          ),
         ),
         TextButton.icon(
           onPressed: onPick,
@@ -527,6 +541,82 @@ class _CheckPhotoRow extends StatelessWidget {
           label: Text(bytes == null ? context.l10n.addPhoto : context.l10n.changePhoto),
         ),
       ],
+    );
+  }
+}
+
+/// Area text field that suggests known places as the owner types ("ita"
+/// offers Itabashi). Any other place can still be typed.
+class _AreaField extends StatelessWidget {
+  const _AreaField({required this.controller, required this.focusNode});
+
+  final TextEditingController controller;
+  final FocusNode focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final japanese = context.isJapanese;
+    String nameOf(AreaName a) => japanese ? a.ja : a.en;
+    return RawAutocomplete<AreaName>(
+      textEditingController: controller,
+      focusNode: focusNode,
+      displayStringForOption: nameOf,
+      optionsBuilder: (value) {
+        final options = suggestAreas(value.text);
+        // Nothing to suggest once the field already says exactly that place.
+        if (options.length == 1 && nameOf(options.single) == value.text.trim()) return const [];
+        return options;
+      },
+      fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextFormField(
+        controller: controller,
+        focusNode: focusNode,
+        maxLength: Restaurant.maxAreaLength,
+        textCapitalization: TextCapitalization.words,
+        onFieldSubmitted: (_) => onSubmitted(),
+        decoration: InputDecoration(
+          labelText: context.l10n.area,
+          hintText: context.l10n.areaHint,
+          counterText: '',
+          suffixIcon: const Icon(Icons.place_outlined),
+        ),
+        validator: (v) =>
+            (v ?? '').trim().isEmpty || containsLink(v ?? '') ? context.l10n.enterArea : null,
+      ),
+      optionsViewBuilder: (context, onSelected, options) => Align(
+        alignment: AlignmentDirectional.topStart,
+        child: Padding(
+          padding: const EdgeInsets.only(top: Insets.xs),
+          child: Material(
+            elevation: 6,
+            color: context.palette.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: const BorderRadius.all(Corners.md),
+              side: BorderSide(color: context.palette.line),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 280, maxWidth: 360),
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: Insets.xs),
+                shrinkWrap: true,
+                children: [
+                  for (final area in options)
+                    ListTile(
+                      dense: true,
+                      leading: Icon(Icons.place_outlined, color: context.palette.inkMuted),
+                      title: Text(
+                        nameOf(area),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(japanese ? area.en : area.ja),
+                      onTap: () => onSelected(area),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
