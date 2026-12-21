@@ -1182,6 +1182,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoRequiredMissing => '必須：審査に送るには写真を追加してください';
 
   @override
+  String get postNeedsPhoto => '投稿するには写真を追加してください。フィードの投稿には写真が必要です。';
+
+  @override
+  String get postPhotoRequired => '必須';
+
+  @override
   String get moreOptions => 'その他の操作';
 
   @override

@@ -358,6 +358,8 @@
   "setupMissing": "必須の項目が足りません。赤く表示された項目を確認してください。",
   "photoRequired": "必須",
   "photoRequiredMissing": "必須：審査に送るには写真を追加してください",
+  "postNeedsPhoto": "投稿するには写真を追加してください。フィードの投稿には写真が必要です。",
+  "postPhotoRequired": "必須",
   "moreOptions": "その他の操作",
   "welcomeHeadline": "近くのネパール・インド料理店の空席がリアルタイムでわかる",
   "roleHungry": "お腹すいた！",

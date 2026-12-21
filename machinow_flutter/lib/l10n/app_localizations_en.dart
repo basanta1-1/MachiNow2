@@ -1248,6 +1248,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRequiredMissing => 'Required: add a photo to send for review';
 
   @override
+  String get postNeedsPhoto => 'Add a photo to post. Every post on the Feed has one.';
+
+  @override
+  String get postPhotoRequired => 'Required';
+
+  @override
   String get moreOptions => 'More';
 
   @override

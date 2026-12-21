@@ -105,7 +105,7 @@ class _MyPost extends StatelessWidget {
   }
 }
 
-/// Full-screen form for a new post: kind, text, optional photo.
+/// Full-screen form for a new post: kind, text and a photo (required).
 class PostComposer extends StatefulWidget {
   const PostComposer({super.key, required this.state});
 
@@ -145,6 +145,8 @@ class _PostComposerState extends State<PostComposer> {
       PostProblem.empty => l10n.postEmpty,
       PostProblem.tooLong => l10n.postTooLong,
       PostProblem.hasLink => l10n.postHasLink,
+      PostProblem.noPhoto => l10n.postNeedsPhoto,
+      PostProblem.photoTooBig => l10n.photoTooBig,
       PostProblem.tooMany => l10n.postLimit(ShopPost.maxLivePerShop),
       PostProblem.noShop => l10n.postNoShop,
       PostProblem.notApproved => l10n.postNotApproved,
@@ -188,42 +190,115 @@ class _PostComposerState extends State<PostComposer> {
             decoration: InputDecoration(hintText: l10n.postHint),
           ),
           const SizedBox(height: Insets.md),
-          if (photo != null) ...[
-            AspectRatio(
-              aspectRatio: 1,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Corners.md),
-                  image: DecorationImage(image: MemoryImage(photo), fit: BoxFit.cover),
-                ),
-              ),
-            ),
-            const SizedBox(height: Insets.sm),
-          ],
-          Wrap(
-            spacing: Insets.sm,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _pickPhoto,
-                icon: const Icon(Icons.add_a_photo_rounded),
-                label: Text(l10n.postAddPhoto),
-              ),
-              if (photo != null)
-                OutlinedButton.icon(
-                  onPressed: () => setState(() => _photo = null),
-                  icon: const Icon(Icons.close_rounded),
-                  label: Text(l10n.postRemovePhoto),
-                ),
-            ],
+          _PhotoPicker(
+            photo: photo,
+            onPick: _pickPhoto,
+            onRemove: () => setState(() => _photo = null),
           ),
           const SizedBox(height: Insets.xl),
+          if (photo == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Insets.sm),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.info_outline_rounded, size: 16, color: context.palette.inkMuted),
+                  const SizedBox(width: Insets.xs + 2),
+                  Flexible(
+                    child: Text(
+                      l10n.postNeedsPhoto,
+                      style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           FilledButton.icon(
-            onPressed: _sending ? null : _send,
+            onPressed: _sending || photo == null ? null : _send,
             icon: const Icon(Icons.send_rounded),
             label: Text(l10n.postSend),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The post's photo: a big "add a photo" area until one is picked, then the
+/// photo with change and remove buttons.
+class _PhotoPicker extends StatelessWidget {
+  const _PhotoPicker({required this.photo, required this.onPick, required this.onRemove});
+
+  final Uint8List? photo;
+  final VoidCallback onPick;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final palette = context.palette;
+    final bytes = photo;
+    if (bytes == null) {
+      return Material(
+        color: palette.brandSoft,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.all(Corners.md),
+          side: BorderSide(color: AppColors.brand.withValues(alpha: 0.45), width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPick,
+          child: SizedBox(
+            height: 180,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.add_a_photo_rounded, size: 36, color: AppColors.brand),
+                const SizedBox(height: Insets.sm),
+                Text(
+                  l10n.postAddPhoto,
+                  style: TextStyle(color: palette.brandDark, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.postPhotoRequired,
+                  style: TextStyle(color: palette.inkMuted, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Corners.md),
+              image: DecorationImage(image: MemoryImage(bytes), fit: BoxFit.cover),
+            ),
+          ),
+        ),
+        const SizedBox(height: Insets.sm),
+        Wrap(
+          spacing: Insets.sm,
+          children: [
+            OutlinedButton.icon(
+              onPressed: onPick,
+              icon: const Icon(Icons.photo_library_outlined),
+              label: Text(l10n.changePhoto),
+            ),
+            OutlinedButton.icon(
+              onPressed: onRemove,
+              icon: const Icon(Icons.close_rounded),
+              label: Text(l10n.postRemovePhoto),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

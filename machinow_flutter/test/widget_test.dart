@@ -152,6 +152,16 @@ void main() {
     await tester.tap(find.text('New post'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Momo set ¥900 today');
+    await tester.pumpAndSettle();
+    // No photo yet: Post is off and the screen says why.
+    expect(find.text('Add a photo to post. Every post on the Feed has one.'), findsOneWidget);
+    await tester.tap(find.text('Post'));
+    await tester.pumpAndSettle();
+    expect(state.myLivePosts, isEmpty);
+    await tester.tap(find.text('Add photo'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Post'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Post'));
     await tester.pumpAndSettle();
     expect(state.myLivePosts.single.text, 'Momo set ¥900 today');

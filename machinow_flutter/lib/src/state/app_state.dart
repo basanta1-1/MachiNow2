@@ -504,7 +504,8 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Publishes a post for this phone's shop. Null when it worked.
+  /// Publishes a post for this phone's shop. Null when it worked. A photo
+  /// is required.
   Future<PostProblem?> addMyPost(PostKind kind, String text, {Uint8List? photo}) async {
     final shopId = _myShopId;
     final shop = myRestaurant;
@@ -513,9 +514,12 @@ class AppState extends ChangeNotifier {
     if (isLive && !shop.isApproved) return PostProblem.notApproved;
     final problem = checkPostText(text);
     if (problem != null) return problem;
+    // Every post has a photo: the Feed is a photo feed.
+    if (photo == null || photo.isEmpty) return PostProblem.noPhoto;
     if (myLivePosts.length >= ShopPost.maxLivePerShop) return PostProblem.tooMany;
     final id = newRestaurantId();
-    final hasPhoto = photo != null && await _photos.setPhoto(_postPhotoKey(id), photo);
+    if (!await _photos.setPhoto(_postPhotoKey(id), photo)) return PostProblem.photoTooBig;
+    const hasPhoto = true;
     await _removeExpiredPostPhotos();
     try {
       await _posts.add(
@@ -530,7 +534,7 @@ class AppState extends ChangeNotifier {
       );
     } on Exception catch (e) {
       debugPrint('Post not sent: $e');
-      if (hasPhoto) await _photos.removePhoto(_postPhotoKey(id));
+      await _photos.removePhoto(_postPhotoKey(id));
       return PostProblem.notSent;
     }
     notifyListeners();

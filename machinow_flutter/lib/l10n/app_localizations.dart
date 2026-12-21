@@ -2235,6 +2235,18 @@ abstract class AppLocalizations {
   /// **'Required: add a photo to send for review'**
   String get photoRequiredMissing;
 
+  /// No description provided for @postNeedsPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo to post. Every post on the Feed has one.'**
+  String get postNeedsPhoto;
+
+  /// No description provided for @postPhotoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get postPhotoRequired;
+
   /// No description provided for @moreOptions.
   ///
   /// In en, this message translates to:
