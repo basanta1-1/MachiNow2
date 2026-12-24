@@ -368,7 +368,7 @@
   "switchToCustomer": "お客様モードに切り替え",
   "ownerHomeTitle": "MachiNow 飲食店向け",
   "verifyPanelTitle": "お店の確認のために",
-  "verifyPanelBody": "MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。",
+  "verifyPanelBody": "MachiNow運営がお店の確認に使います。電話番号は、表示を選ばない限り公開されません。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。",
   "shopPhone": "お店の電話番号",
   "enterPhone": "連絡可能な電話番号を入力してください",
   "mapsLinkLabel": "GoogleマップのURL（任意）",

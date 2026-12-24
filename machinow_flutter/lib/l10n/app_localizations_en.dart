@@ -1297,7 +1297,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verifyPanelBody =>
-      'Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.';
+      'The MachiNow team uses these to check your shop. Your phone number stays private unless you choose to show it. We call once or match your Google Maps listing, then your shop goes live.';
 
   @override
   String get shopPhone => 'Shop phone number';
