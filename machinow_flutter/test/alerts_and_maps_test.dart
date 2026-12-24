@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/services/maps_links.dart';
 import 'package:machinow/src/state/app_state.dart';
@@ -60,7 +61,7 @@ void main() {
       await pumpEventQueue();
       expect(alerts, isEmpty, reason: 'not followed yet');
 
-      await state.setFollowing('mine', follow: true);
+      await state.setNotify('mine', on: true);
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.full));
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
       await pumpEventQueue();
@@ -70,7 +71,7 @@ void main() {
     test('the Saved badge counts shops that freed up, and clears when Saved is opened', () async {
       await state.saveMyRestaurant(shop());
       await state.approveShop('mine');
-      await state.setFollowing('mine', follow: true);
+      await state.setSaved('mine', on: true);
       await pumpEventQueue();
       expect(state.savedBadgeCount, 0, reason: 'saving alone is not news');
 
@@ -88,7 +89,7 @@ void main() {
       final alerts = <String>[];
       state.seatAlerts.listen((r) => alerts.add(r.name));
       await state.saveMyRestaurant(shop());
-      await state.setFollowing('mine', follow: true);
+      await state.setNotify('mine', on: true);
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.full));
       await state.updateMyRestaurant((r) => r.withLevel(QuickLevel.seatsFree));
       await pumpEventQueue();
@@ -96,17 +97,17 @@ void main() {
       expect(alerts, isEmpty);
     });
 
-    test('Following filter shows only followed restaurants', () async {
-      await state.setFollowing('sample-2', follow: true);
-      expect(state.nearbyRestaurants(followedOnly: true).map((r) => r.id), ['sample-2']);
-      await state.setFollowing('sample-2', follow: false);
-      expect(state.nearbyRestaurants(followedOnly: true), isEmpty);
+    test('Saved filter shows only saved restaurants', () async {
+      await state.setSaved('sample-2', on: true);
+      expect(state.nearbyRestaurants(filters: {PlaceFilter.saved}).map((r) => r.id), ['sample-2']);
+      await state.setSaved('sample-2', on: false);
+      expect(state.nearbyRestaurants(filters: {PlaceFilter.saved}), isEmpty);
     });
   });
 
   group('map links', () {
     test('Google Maps walking directions', () {
-      final uri = MapsLinks.googleDirections(35.66, 139.7);
+      final uri = MapsLinks.googleDirections(35.66, 139.7, walking: true);
       expect(
         uri.toString(),
         'https://www.google.com/maps/dir/?api=1&destination=35.66%2C139.7&travelmode=walking',

@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
@@ -15,6 +14,7 @@ class RestaurantCard extends StatelessWidget {
     super.key,
     required this.restaurant,
     required this.distanceMeters,
+    required this.fromCustomer,
     required this.now,
     required this.onTap,
     required this.saved,
@@ -22,12 +22,16 @@ class RestaurantCard extends StatelessWidget {
     this.photo,
     this.onOpenStory,
     this.storySeen = false,
+    this.matched = const {},
   });
 
   static const coverHeight = 136.0;
 
   final Restaurant restaurant;
   final double distanceMeters;
+
+  /// Measured from the customer, not from the Shibuya Station fallback.
+  final bool fromCustomer;
   final DateTime now;
   final VoidCallback onTap;
   final bool saved;
@@ -40,11 +44,20 @@ class RestaurantCard extends StatelessWidget {
   /// All of today's posts were watched: grey ring.
   final bool storySeen;
 
+  /// Tags the current search or filters hit: shown first and highlighted.
+  final Set<String> matched;
+
+  static const _maxTags = 6;
+
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
     final palette = context.palette;
     final status = r.statusAt(now);
+    final tags = [
+      ...r.cuisines.where(matched.contains),
+      ...r.cuisines.where((c) => !matched.contains(c)),
+    ];
     final highlight = status == LiveStatus.seatsFree;
 
     return Material(
@@ -84,8 +97,15 @@ class RestaurantCard extends StatelessWidget {
                   ),
                   Positioned(
                     left: Insets.md,
+                    // Leaves room for the story picture.
+                    right: onOpenStory == null ? Insets.md : 76,
                     bottom: Insets.md,
-                    child: _DistanceBadge(meters: distanceMeters),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _DistanceBadge(
+                        distanceText(context.l10n, distanceMeters, fromCustomer: fromCustomer),
+                      ),
+                    ),
                   ),
                   if (onOpenStory case final openStory?)
                     Positioned(
@@ -133,6 +153,7 @@ class RestaurantCard extends StatelessWidget {
                           spacing: 6,
                           runSpacing: 6,
                           children: [
+                            if (r.isDemo) const DemoTag(),
                             if (r.specialDish.isNotEmpty)
                               Tag(
                                 r.specialDish,
@@ -140,8 +161,18 @@ class RestaurantCard extends StatelessWidget {
                                 color: palette.brandDark,
                                 background: palette.brandSoft,
                               ),
-                            for (final c in r.cuisines.take(r.specialDish.isEmpty ? 3 : 2))
-                              Tag(cuisineName(context, c)),
+                            for (final c in tags.take(_maxTags))
+                              if (matched.contains(c))
+                                Tag(
+                                  cuisineName(context, c),
+                                  icon: Icons.check_rounded,
+                                  color: palette.brandDark,
+                                  background: palette.brandSoft,
+                                )
+                              else
+                                Tag(cuisineName(context, c)),
+                            if (tags.length > _maxTags)
+                              Tag(context.l10n.moreTags(tags.length - _maxTags)),
                           ],
                         ),
                       ),
@@ -192,9 +223,9 @@ class _StatusOnCover extends StatelessWidget {
 }
 
 class _DistanceBadge extends StatelessWidget {
-  const _DistanceBadge({required this.meters});
+  const _DistanceBadge(this.text);
 
-  final double meters;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -209,9 +240,19 @@ class _DistanceBadge extends StatelessWidget {
         children: [
           const Icon(Icons.near_me_rounded, size: 14, color: Colors.white),
           const SizedBox(width: 4),
-          Text(
-            context.l10n.distanceWalk(formatDistance(meters), walkMinutes(meters)),
-            style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700),
+          Flexible(
+            // Shrinks a little rather than cutting off where it is measured from.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                text,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
         ],
       ),

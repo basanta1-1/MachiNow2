@@ -20,17 +20,9 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="See how busy Indian and Nepali restaurants nearby are before you go.">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- For the loading screen; Flutter puts its own in place when it starts. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#D9542A">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,18 +33,102 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <!-- Firebase loads its scripts from here a moment later. -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+
   <title>MachiNow</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Shown at once, while the app itself (a few MB) downloads. -->
+  <style>
+    html, body { margin: 0; height: 100%; background: #D9542A; }
+    #splash {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; box-sizing: border-box; text-align: center; color: #fff;
+      font: 600 16px/1.5 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: linear-gradient(135deg, #FFA43A 0%, #D9542A 55%, #FF4D7E 100%);
+      transition: opacity .25s;
+    }
+    #splash.done { opacity: 0; pointer-events: none; }
+    #splash img { width: 88px; height: 88px; border-radius: 24px; }
+    #splash .name { margin: 16px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
+    #splash .bar {
+      width: 140px; height: 4px; margin: 24px 0 16px; border-radius: 4px;
+      overflow: hidden; background: rgba(255, 255, 255, .3);
+    }
+    #splash .bar i {
+      display: block; width: 40%; height: 100%; border-radius: 4px; background: #fff;
+      animation: slide 1.2s ease-in-out infinite;
+    }
+    #splash p { margin: 0; min-height: 3em; max-width: 320px; }
+    #splash button {
+      margin-top: 8px; padding: 12px 24px; border: 0; border-radius: 16px;
+      font: inherit; font-weight: 700; color: #9A3D1C; background: #fff; cursor: pointer;
+    }
+    #splash [hidden] { display: none; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+    @media (prefers-reduced-motion: reduce) {
+      #splash { transition: none; }
+      #splash .bar i { width: 100%; animation: pulse 2s ease-in-out infinite; }
+      @keyframes pulse { 50% { opacity: .4; } }
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="splash" role="status">
+    <img src="icons/Icon-192.png" alt="">
+    <div class="name">MachiNow</div>
+    <div class="bar"><i></i></div>
+    <p id="splash-text"></p>
+    <button id="splash-retry" type="button" hidden></button>
+    <noscript>MachiNow needs JavaScript. / JavaScriptを有効にしてください。</noscript>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('splash');
+      var text = document.getElementById('splash-text');
+      var retry = document.getElementById('splash-retry');
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+      // The language picked in the app, else the browser's.
+      var language = navigator.language || 'en';
+      try {
+        language = JSON.parse(localStorage.getItem('flutter.language_code')) || language;
+      } catch (e) { /* Storage is blocked: the browser's language is fine. */ }
+      var words = language.indexOf('ja') === 0
+        ? {
+            loading: '空席のあるお店を探しています…',
+            slow: '通信に時間がかかっています。もう少しお待ちください。',
+            failed: '読み込めませんでした。通信状況を確認してください。',
+            retry: '再読み込み'
+          }
+        : {
+            loading: 'Finding you a seat…',
+            slow: 'Your connection is slow. Almost there…',
+            failed: "MachiNow couldn't load. Check your connection.",
+            retry: 'Try again'
+          };
+
+      function giveUp() {
+        text.textContent = words.failed;
+        retry.hidden = false;
+      }
+
+      text.textContent = words.loading;
+      retry.textContent = words.retry;
+      retry.onclick = function () { location.reload(); };
+      var slow = setTimeout(function () { text.textContent = words.slow; }, 10000);
+      var stuck = setTimeout(giveUp, 40000);
+
+      window.addEventListener('flutter-first-frame', function () {
+        clearTimeout(slow);
+        clearTimeout(stuck);
+        splash.classList.add('done');
+        setTimeout(function () { splash.remove(); }, 300);
+      }, { once: true });
+      window.splashFailed = function () { clearTimeout(slow); clearTimeout(stuck); giveUp(); };
+    })();
+  </script>
+  <script src="flutter_bootstrap.js" async onerror="splashFailed()"></script>
 </body>
 </html>

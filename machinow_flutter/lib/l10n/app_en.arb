@@ -14,8 +14,7 @@
   "clearSearch": "Clear search",
   "filterAll": "All",
   "filterSeatsFree": "Seats free",
-  "filterFollowing": "Following",
-  "resultsCount": "{count, plural, =1{1 restaurant nearby} other{{count} restaurants nearby}}",
+  "resultsCount": "{count, plural, =1{1 restaurant} other{{count} restaurants}}",
   "@resultsCount": {
     "placeholders": {
       "count": {
@@ -26,36 +25,15 @@
   "sortTooltip": "Sort",
   "sortNearest": "Nearest first",
   "sortSeatsFree": "Seats free first",
-  "distancesFromYou": "Distances from your location",
-  "distancesFromShibuya": "Distances from Shibuya Station",
   "useMyLocation": "Use my location",
   "noResultsTitle": "No restaurants match",
-  "noResultsBody": "Try another dish or clear the filter.",
+  "noResultsBody": "Try another dish, or show everything again.",
   "restoreTitle": "Restore sample restaurants?",
   "restoreBody": "The made-up sample restaurants go back to how they started. Your own restaurant, if you set one up on this phone, is kept.",
   "cancel": "Cancel",
   "restore": "Restore",
   "previewNote": "Preview version: restaurants and numbers are samples.",
   "restoreSamples": "Restore sample restaurants",
-  "distanceWalk": "{distance} · {minutes} min",
-  "@distanceWalk": {
-    "placeholders": {
-      "distance": {
-        "type": "String"
-      },
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
-  "aboutWalk": "about {minutes} min walk",
-  "@aboutWalk": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "updatedAgo": "Updated {ago}",
   "@updatedAgo": {
     "placeholders": {
@@ -68,15 +46,7 @@
   "noLongerListed": "This restaurant is no longer listed.",
   "directions": "Directions",
   "notifyMe": "Notify me",
-  "stoppedFollowing": "Stopped following {name}",
-  "@stoppedFollowing": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "willNotify": "We'll tell you when {name} has seats free",
+  "willNotify": "While MachiNow is open, we'll tell you when {name} has seats free.",
   "@willNotify": {
     "placeholders": {
       "name": {
@@ -345,7 +315,7 @@
   "feedFromSaved": "From your saved spots",
   "feedNearby": "Near you",
   "feedEmptyTitle": "Nothing posted yet",
-  "feedEmptyBody": "When restaurants near you post today's special or get free seats, it shows up here.",
+  "feedEmptyBody": "The Feed is where restaurants post today's specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.",
   "feedSeatsFreeCaption": "Seats free right now. Walk over!",
   "feedLike": "Like",
   "postKindSpecial": "Today's special",
@@ -474,7 +444,7 @@
   "faqCustomerQ1": "Is \"Seats free\" real-time?",
   "faqCustomerA1": "Yes. Only the restaurant's own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.",
   "faqCustomerQ2": "How do I get told when a place frees up?",
-  "faqCustomerA2": "Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.",
+  "faqCustomerA2": "Open the restaurant and tap Notify me. While MachiNow is open, we show a message when it turns to Seats free. Alerts don't reach you when the app is closed yet. The heart only saves a place to your list.",
   "faqCustomerQ3": "Do I need an account?",
   "faqCustomerA3": "No. Browsing, saving, alerts and sharing all work without one. You'll only need one to reserve a seat, once that arrives.",
   "faqCustomerQ4": "A shop looks fake or the info is wrong",
@@ -503,12 +473,12 @@
       }
     }
   },
-  "saveTooltip": "Save and get seat alerts",
+  "saveTooltip": "Save",
   "unsaveTooltip": "Remove from saved",
   "savedTitle": "Saved spots",
-  "savedSubtitle": "We'll tell you when these have seats free.",
+  "savedSubtitle": "Places you hearted. For a seats-free alert, open one and tap Notify me.",
   "savedEmptyTitle": "Nothing saved yet",
-  "savedEmptyBody": "Tap the heart on a restaurant and we'll tell you when it has seats free.",
+  "savedEmptyBody": "Tap the heart on a restaurant to keep it here.",
   "savedExplore": "Find places",
   "share": "Share",
   "shareCopied": "Copied! Paste it in LINE, Messenger or anywhere.",
@@ -570,7 +540,7 @@
   "settingsLanguage": "Language",
   "settingsNotifications": "Notifications",
   "settingsSeatAlerts": "Seats-free alerts",
-  "settingsSeatAlertsBody": "For restaurants you saved. Phone push comes with the full launch.",
+  "settingsSeatAlertsBody": "For restaurants where you tapped Notify me, while MachiNow is open.",
   "settingsLocation": "Location",
   "settingsLocationOn": "Using your location",
   "settingsLocationOff": "Using Shibuya Station",
@@ -613,7 +583,13 @@
   "modWarnSent": "Warning sent to the owner.",
   "modHide": "Hide from customers",
   "modHideTitle": "Hide {name}?",
-  "@modHideTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@modHideTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "modHideBody": "Customers won't see this shop until you approve it again in Shop review.",
   "modHidden": "Shop hidden. It's back in Shop review.",
   "modHiddenTag": "Hidden",
@@ -621,15 +597,39 @@
   "modDismissed": "Reports dismissed.",
   "modDelete": "Delete shop",
   "modDeleteTitle": "Delete {name}?",
-  "@modDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@modDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "modDeleteBody": "The shop, its photo, reports and warnings are removed for good. This can't be undone.",
   "modDeleted": "Shop deleted.",
   "modReportCount": "{count, plural, =1{1 report} other{{count} reports}}",
-  "@modReportCount": {"placeholders": {"count": {"type": "int"}}},
+  "@modReportCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "modReportsLabel": "{count, plural, =1{1 report} other{{count} reports}}",
-  "@modReportsLabel": {"placeholders": {"count": {"type": "int"}}},
+  "@modReportsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "modWarnedTimes": "{count, plural, =1{Warned once} other{Warned {count} times}}",
-  "@modWarnedTimes": {"placeholders": {"count": {"type": "int"}}},
+  "@modWarnedTimes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "modWarningSeen": "Seen",
   "modWarningUnseen": "Not seen yet",
   "modSuggestFake": "Customers told us your shop may not be real or may have closed. Please check your details are correct, or your shop may be removed from MachiNow.",
@@ -793,7 +793,6 @@
   },
   "inboxUnknownShop": "A shop that's no longer listed",
   "insightsLiveNote": "Counts from every customer, updated about once a minute.",
-  "settingsSeatAlertsBodyLive": "For restaurants you saved, while MachiNow is open.",
   "noShopsYetTitle": "No restaurants yet",
   "noShopsYetBody": "MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.",
   "postNotApproved": "You can post once MachiNow has approved your shop.",
@@ -805,5 +804,187 @@
   "deleteAccountGoogleNote": "To be sure it's you, you'll be asked to sign in once more.",
   "deleteAccountPassword": "Your password",
   "deleteAccountDone": "Your account was deleted",
-  "signInDifferentAccount": "That was a different account. Sign in with the account you want to delete."
+  "signInDifferentAccount": "That was a different account. Sign in with the account you want to delete.",
+  "resultsNearestYou": "Nearest to you first",
+  "resultsNearestShibuya": "Nearest to Shibuya first",
+  "resultsFreeFirst": "Seats free first, then nearest",
+  "clearFilters": "{count, plural, =1{Clear filter} other{Clear {count} filters}}",
+  "@clearFilters": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filterUnder1000": "Under ¥1,000",
+  "filterLateNight": "Late night",
+  "filterNoMatch": "No restaurant matches this yet",
+  "moreTags": "+{count}",
+  "@moreTags": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locating": "Finding you…",
+  "youAreNear": "You're near {area}",
+  "@youAreNear": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "updateLocation": "Update",
+  "locationFound": "Distances are now measured from you.",
+  "locationFoundNear": "Distances are now measured from you, near {area}.",
+  "@locationFoundNear": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "locationDenied": "Location wasn't allowed, so distances are still from Shibuya Station.",
+  "locationBlockedWeb": "Your browser blocks location for MachiNow. Allow it in the site settings next to the address bar, then try again.",
+  "locationBlockedApp": "Location is blocked for MachiNow. Allow it in your phone's settings, then try again.",
+  "locationNotFound": "Couldn't find your location. Distances are still from Shibuya Station.",
+  "locationNotUpdated": "Couldn't update your location. Using the last one.",
+  "distanceFromYou": "{distance} from you",
+  "@distanceFromYou": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceFromYouWalk": "{distance} · {minutes} min walk from you",
+  "@distanceFromYouWalk": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "distanceFromShibuya": "{distance} from Shibuya",
+  "@distanceFromShibuya": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceFromShibuyaWalk": "{distance} · {minutes} min walk from Shibuya",
+  "@distanceFromShibuyaWalk": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "directionsNote": "Opens Google Maps in a new tab.",
+  "directionsNoteApp": "Opens your maps app.",
+  "directionsNoteShibuya": "The route starts from where you are, not from Shibuya.",
+  "notifyOn": "Alert on",
+  "savedToast": "{name} saved",
+  "@savedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unsavedToast": "{name} removed from saved",
+  "@unsavedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "stoppedNotifying": "Alert off for {name}",
+  "@stoppedNotifying": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifyButOff": "Seats-free alerts are turned off in Settings.",
+  "turnOn": "Turn on",
+  "notifyNote": "Alerts only reach you while MachiNow is open.",
+  "savedAlertsOnly": "Alerts on, not saved",
+  "infoTitle": "Before you go",
+  "infoAddress": "Address",
+  "infoHours": "Hours",
+  "infoPhone": "Phone",
+  "infoPrice": "Price per person",
+  "infoMenu": "Menu",
+  "infoClosedOn": "Closed {days}",
+  "@infoClosedOn": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "infoClosedToday": "Closed today",
+  "infoMissing": "Not added by the restaurant yet: {items}.",
+  "@infoMissing": {
+    "placeholders": {
+      "items": {
+        "type": "String"
+      }
+    }
+  },
+  "infoMenuNote": "Prices are set by the restaurant and may change.",
+  "busyLegendBusy": "Usually busy",
+  "busyLegendQuiet": "Usually quieter",
+  "busyLegendNow": "Now",
+  "busyLegendSource": "Hours the restaurant told us are busy, not live numbers.",
+  "demoTag": "Demo",
+  "demoNote": "This is a made-up restaurant used to show how MachiNow works.",
+  "adminMarkDemo": "Mark as demo",
+  "adminUnmarkDemo": "Remove demo label",
+  "feedRefresh": "Refresh",
+  "feedUpToDate": "The Feed is up to date.",
+  "feedRefreshFailed": "Couldn't refresh. Check your connection and try again.",
+  "ownerIntroFree": "Free for restaurants. No card needed.",
+  "ownerIntroHow": "How to get your shop on MachiNow",
+  "ownerIntroStep1": "Create an account, so only you can change your shop",
+  "ownerIntroStep2": "Add your shop, with photos of your business permit and shop front",
+  "ownerIntroStep3": "We check it's really yours, usually within 1–2 days",
+  "ownerIntroStep4": "Go live and update your seats with one tap",
+  "setupCustomerInfo": "For your shop's page (optional)",
+  "setupCustomerInfoBody": "Customers see this before they decide to come.",
+  "setupAddress": "Street address",
+  "setupAddressHint": "e.g. 1-2-3 Oyamacho, Itabashi-ku",
+  "setupNoLinks": "Words only, no links please.",
+  "setupOpens": "Opens",
+  "setupCloses": "Closes",
+  "setupBreak": "We close between lunch and dinner",
+  "setupBreakStarts": "Break starts",
+  "setupBreakEnds": "Break ends",
+  "setupHoursInvalid": "Check the hours: each time must be later than the one before.",
+  "setupClosedOn": "Closed on",
+  "setupMenu": "Short menu, one dish per line",
+  "setupMenuHint": "Chicken momo ¥800\nThali set ¥1,200",
+  "setupMenuTooLong": "Up to {lines} dishes, please.",
+  "@setupMenuTooLong": {
+    "placeholders": {
+      "lines": {
+        "type": "int"
+      }
+    }
+  },
+  "setupShowPhone": "Show our phone number to customers",
+  "setupNotSaved": "Couldn't save. Check your connection and try again.",
+  "notSetTime": "Not set"
 }

@@ -11,12 +11,16 @@ import '../data/restaurant_repository.dart';
 import '../data/session_store.dart';
 import '../data/support_store.dart';
 import '../app_info.dart';
+import '../domain/areas.dart';
+import '../domain/formatters.dart';
+import '../domain/place_filters.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
 import '../theme/header_styles.dart';
 import '../services/account_service.dart';
 import '../services/location_service.dart';
+import '../services/maps_links.dart';
 import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
 import '../services/share_service.dart';
@@ -128,6 +132,8 @@ class AppState extends ChangeNotifier {
   AppTab tab = AppTab.explore;
   GeoPoint _customerPosition = shibuyaStation;
   bool _usingRealLocation = false;
+  Future<LocationProblem?>? _locating;
+  bool _disposed = false;
   final List<Restaurant> _undoStack = [];
 
   DateTime get now => _clock();
@@ -295,7 +301,7 @@ class AppState extends ChangeNotifier {
 
   /// "Delete my data": name, saved restaurants, settings. Not the shop.
   Future<void> deleteCustomerData() async {
-    for (final id in _session.followedIds) {
+    for (final id in _session.notifyIds) {
       await _push.unfollow(id);
     }
     await _session.clearCustomerData();
@@ -318,23 +324,17 @@ class AppState extends ChangeNotifier {
 
   // Customer side
 
-  /// Restaurants matching the search text and filter, nearest first.
+  /// Restaurants matching the search text and every filter, nearest first.
   List<Restaurant> nearbyRestaurants({
     String query = '',
-    bool seatsFreeOnly = false,
-    bool followedOnly = false,
-    String? cuisine,
+    Set<PlaceFilter> filters = const {},
     SortOrder sort = SortOrder.nearest,
   }) {
-    final followed = followedOnly ? _session.followedIds : const <String>{};
+    final saved = _session.savedIds;
     final at = now;
     final matches = _restaurants.where((r) {
       if (!r.isApproved) return false;
-      if (!r.matchesSearch(query)) return false;
-      if (cuisine != null && !r.servesCuisine(cuisine)) return false;
-      if (seatsFreeOnly && r.statusAt(at) != LiveStatus.seatsFree) return false;
-      if (followedOnly && !followed.contains(r.id)) return false;
-      return true;
+      return r.matchesSearch(query) && matchesFilters(r, filters, now: at, savedIds: saved);
     }).toList();
     double distance(Restaurant r) =>
         r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
@@ -353,7 +353,35 @@ class AppState extends ChangeNotifier {
 
   /// Saved restaurants, the ones with seats free first.
   List<Restaurant> savedRestaurants() =>
-      nearbyRestaurants(followedOnly: true, sort: SortOrder.seatsFreeFirst);
+      nearbyRestaurants(filters: const {PlaceFilter.saved}, sort: SortOrder.seatsFreeFirst);
+
+  /// Restaurants with alerts on that are not saved, so they can be found and
+  /// turned off again.
+  List<Restaurant> alertOnlyRestaurants() {
+    final saved = _session.savedIds;
+    final notify = _session.notifyIds;
+    return nearbyRestaurants(sort: SortOrder.seatsFreeFirst)
+        .where((r) => notify.contains(r.id) && !saved.contains(r.id))
+        .toList();
+  }
+
+  /// Filters that at least one listed shop matches. The others are greyed out.
+  Set<PlaceFilter> get usefulFilters {
+    final saved = _session.savedIds;
+    final at = now;
+    final listed = _restaurants.where((r) => r.isApproved);
+    return {
+      for (final f in PlaceFilter.values)
+        if (listed.any((r) => f.matches(r, now: at, savedIds: saved))) f,
+    };
+  }
+
+  SortOrder get sortOrder => SortOrder.values.asNameMap()[_session.sortOrder] ?? SortOrder.nearest;
+
+  Future<void> setSortOrder(SortOrder order) async {
+    await _session.setSortOrder(order.name);
+    notifyListeners();
+  }
 
   int get seatsFreeCount {
     final at = now;
@@ -373,14 +401,44 @@ class AppState extends ChangeNotifier {
     await locateCustomer();
   }
 
-  Future<void> locateCustomer() async {
-    final result = await _location.currentPosition(precise: false);
-    final point = result.point;
-    if (point == null) return;
-    _customerPosition = point;
-    _usingRealLocation = true;
-    notifyListeners();
+  /// True while waiting for the phone or browser to say where we are.
+  bool get isLocating => _locating != null;
+
+  /// Measures distances from where the customer is. Returns why it didn't
+  /// work, or null when it did. A second call while one is running waits for
+  /// the same answer.
+  Future<LocationProblem?> locateCustomer() => _locating ??= _locate();
+
+  Future<LocationProblem?> _locate() async {
+    // Lets [_locating] be set before the screens redraw.
+    await Future<void>.value();
+    if (!_disposed) notifyListeners();
+    final LocationResult result;
+    try {
+      result = await _location.currentPosition(precise: false);
+    } finally {
+      _locating = null;
+    }
+    if (result.point case final point?) {
+      _customerPosition = point;
+      _usingRealLocation = true;
+    }
+    if (!_disposed) notifyListeners();
+    return result.point == null ? result.problem ?? LocationProblem.unavailable : null;
   }
+
+  /// The area the customer seems to be in, or null when not known.
+  AreaName? get customerArea => _usingRealLocation
+      ? nearestArea(_customerPosition.latitude, _customerPosition.longitude)
+      : null;
+
+  /// Opens the map app. It always starts from the phone's real position, so
+  /// walking is only asked for when we know that is close enough.
+  Uri directionsTo(Restaurant r) => MapsLinks.directions(
+    r.latitude,
+    r.longitude,
+    walking: _usingRealLocation && sensibleWalkMinutes(distanceTo(r)) != null,
+  );
 
   Future<void> restoreSampleRestaurants() async {
     await _repository.restoreSamples(keepId: _myShopId);
@@ -398,7 +456,7 @@ class AppState extends ChangeNotifier {
   /// someone who saved nothing still sees what's happening close by.
   List<FeedEntry> feed() {
     final at = now;
-    final saved = _session.followedIds;
+    final saved = _session.savedIds;
     final visible = {
       for (final r in _restaurants)
         if (r.isApproved) r.id: r,
@@ -432,6 +490,12 @@ class AppState extends ChangeNotifier {
     return [...top, ...rest];
   }
 
+  /// Asks the server for posts again. Throws when it can't be reached.
+  Future<void> refreshFeed() async {
+    await _posts.refresh();
+    notifyListeners();
+  }
+
   /// A shop's posts from the last 24 hours, oldest first (story order).
   /// Empty for shops customers can't see.
   List<ShopPost> todaysPostsOf(String restaurantId) {
@@ -451,7 +515,7 @@ class AppState extends ChangeNotifier {
       for (final p in _posts.all)
         if (p.isLiveAt(at)) p.restaurantId,
     };
-    final saved = _session.followedIds.toList();
+    final saved = _session.savedIds.toList();
     final list = nearbyRestaurants().where((r) => posting.contains(r.id)).toList();
     final savedShops = [for (final id in saved) ...list.where((r) => r.id == id)];
     final others = list.where((r) => !saved.contains(r.id));
@@ -558,18 +622,26 @@ class AppState extends ChangeNotifier {
 
   // Seats-free alerts
 
-  /// Followed restaurants that just turned to Seats free. The home screen
+  /// Restaurants with alerts on that just turned to Seats free. The home screen
   /// shows each one as an in-app alert.
   Stream<Restaurant> get seatAlerts => _seatAlerts.stream;
 
-  bool isFollowing(String restaurantId) => _session.followedIds.contains(restaurantId);
+  bool isSaved(String restaurantId) => _session.savedIds.contains(restaurantId);
 
-  Set<String> get followedIds => _session.followedIds;
+  Set<String> get savedIds => _session.savedIds;
 
-  Future<void> setFollowing(String restaurantId, {required bool follow}) async {
-    await _session.setFollowed(restaurantId, follow: follow);
-    await (follow ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
-    if (follow) await recordInsight(restaurantId, InsightKind.save);
+  Future<void> setSaved(String restaurantId, {required bool on}) async {
+    await _session.setSaved(restaurantId, on: on);
+    if (on) await recordInsight(restaurantId, InsightKind.save);
+    notifyListeners();
+  }
+
+  bool isNotifying(String restaurantId) => _session.notifyIds.contains(restaurantId);
+
+  /// Turns "tell me when seats are free" on or off. Separate from saving.
+  Future<void> setNotify(String restaurantId, {required bool on}) async {
+    await _session.setNotify(restaurantId, on: on);
+    await (on ? _push.follow(restaurantId) : _push.unfollow(restaurantId));
     notifyListeners();
   }
 
@@ -577,25 +649,28 @@ class AppState extends ChangeNotifier {
   /// number on the tab. Cleared when the tab is opened.
   final Set<String> _freshSaved = {};
 
-  int get savedBadgeCount => _freshSaved.where(_session.followedIds.contains).length;
+  int get savedBadgeCount => _freshSaved.where(_session.savedIds.contains).length;
 
   void _announceSeatsFree(List<Restaurant> before, List<Restaurant> after) {
-    final followed = _session.followedIds;
-    if (followed.isEmpty) return;
+    final saved = _session.savedIds;
+    final notify = _session.notifyIds;
+    if (saved.isEmpty && notify.isEmpty) return;
     final previous = {for (final r in before) r.id: r};
     final at = now;
     for (final r in after) {
       if (!r.isApproved) continue;
-      if (followed.contains(r.id) && becameSeatsFree(previous[r.id], r, at)) {
-        if (tab != AppTab.saved) _freshSaved.add(r.id);
-        if (_session.seatAlertsOn) _seatAlerts.add(r);
-      }
+      if (!saved.contains(r.id) && !notify.contains(r.id)) continue;
+      if (!becameSeatsFree(previous[r.id], r, at)) continue;
+      if (saved.contains(r.id) && tab != AppTab.saved) _freshSaved.add(r.id);
+      if (notify.contains(r.id) && _session.seatAlertsOn) _seatAlerts.add(r);
     }
   }
 
   // Staff side
 
   Future<LocationResult> pinHere() => _location.currentPosition(precise: true);
+
+  bool get canOpenLocationSettings => _location.canOpenSettings;
 
   Future<void> openLocationSettings() => _location.openSettings();
 
@@ -657,6 +732,13 @@ class AppState extends ChangeNotifier {
     final r = restaurantById(id);
     if (r == null) return;
     await _repository.upsert(r.copyWith(review: ReviewStatus.approved, isVerified: true));
+  }
+
+  /// Admin: labels a made-up shop, so nobody mistakes it for a real one.
+  Future<void> setDemo(String id, {required bool on}) async {
+    final r = restaurantById(id);
+    if (!isAdmin || r == null) return;
+    await _repository.upsert(r.copyWith(isDemo: on));
   }
 
   Future<void> rejectShop(String id) async {
@@ -854,6 +936,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _ticker.cancel();
     _subscription.cancel();
     _accountChanges?.cancel();

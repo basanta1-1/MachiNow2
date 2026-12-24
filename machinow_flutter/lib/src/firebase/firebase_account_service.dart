@@ -28,17 +28,22 @@ class FirebaseAccountService implements AccountService {
   String _adminStatus = 'guest';
   String? _checkedUid;
 
-  /// Makes sure someone is signed in (an anonymous guest at least).
-  static Future<FirebaseAccountService> start(FirebaseAuth auth, FirebaseFirestore db) async {
-    if (auth.currentUser == null) {
-      try {
-        await auth.signInAnonymously();
-      } on FirebaseAuthException catch (e) {
-        // Offline at start-up: the app still opens and Firestore retries later.
-        debugPrint('Anonymous sign-in failed: ${e.code}');
-      }
+  /// Done once someone is signed in (an anonymous guest at least), or after
+  /// a few seconds without an answer. The app draws its first screen without
+  /// waiting for this; the stores wait, because the rules only show photos and
+  /// posts to signed-in phones.
+  late final Future<void> ready = _signInGuest();
+
+  Future<void> _signInGuest() async {
+    if (_auth.currentUser != null) return;
+    try {
+      await _auth.signInAnonymously().timeout(const Duration(seconds: 20));
+    } on FirebaseAuthException catch (e) {
+      // Offline at start-up: the app still opens and Firestore retries later.
+      debugPrint('Anonymous sign-in failed: ${e.code}');
+    } on TimeoutException {
+      debugPrint('Anonymous sign-in is slow');
     }
-    return FirebaseAccountService(auth, db);
   }
 
   Future<void> _refresh() async {

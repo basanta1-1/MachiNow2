@@ -1,9 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
-import '../../services/maps_links.dart';
 import '../../data/insights_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -11,6 +11,7 @@ import '../../widgets/actions.dart';
 import '../../domain/shop_post.dart';
 import '../../widgets/common.dart';
 import '../../widgets/shop_avatar.dart';
+import 'restaurant_info.dart';
 import '../feed/story_viewer.dart';
 import '../../text/texts.dart';
 
@@ -48,12 +49,21 @@ class _DetailBody extends StatelessWidget {
   final Restaurant restaurant;
   final AppState state;
 
+  Future<void> _setDemo(BuildContext context, {required bool on}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.setupNotSaved;
+    try {
+      await state.setDemo(restaurant.id, on: on);
+    } on Exception {
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
     final now = state.now;
     final status = r.statusAt(now);
-    final meters = state.distanceTo(r);
     final textTheme = Theme.of(context).textTheme;
     final todaysPosts = state.todaysPostsOf(r.id);
     final palette = context.palette;
@@ -99,7 +109,7 @@ class _DetailBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: SaveButton(
-                saved: state.isFollowing(r.id),
+                saved: state.isSaved(r.id),
                 onPressed: () => RestaurantActions.toggleSave(context, state, r),
               ),
             ),
@@ -121,6 +131,17 @@ class _DetailBody extends StatelessWidget {
                       title: Text(context.l10n.reportShop),
                     ),
                   ),
+                  if (state.isAdmin)
+                    PopupMenuItem(
+                      onTap: () => _setDemo(context, on: !r.isDemo),
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.science_outlined),
+                        title: Text(
+                          r.isDemo ? context.l10n.adminUnmarkDemo : context.l10n.adminMarkDemo,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -179,8 +200,11 @@ class _DetailBody extends StatelessWidget {
                       [
                         r.area,
                         if (r.priceLevel > 0) priceDescription(context.l10n, r.priceLevel),
-                        formatDistance(meters),
-                        context.l10n.aboutWalk(walkMinutes(meters)),
+                        distanceText(
+                          context.l10n,
+                          state.distanceTo(r),
+                          fromCustomer: state.usingRealLocation,
+                        ),
                       ].join(' · '),
                       style: TextStyle(color: palette.inkMuted),
                     ),
@@ -188,6 +212,21 @@ class _DetailBody extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Insets.lg),
+              if (r.isDemo) ...[
+                Row(
+                  children: [
+                    const DemoTag(),
+                    const SizedBox(width: Insets.sm),
+                    Expanded(
+                      child: Text(
+                        context.l10n.demoNote,
+                        style: TextStyle(color: palette.inkMuted, fontSize: 13),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Insets.lg),
+              ],
               _Actions(restaurant: r, state: state),
               const SizedBox(height: Insets.xl),
               if (todaysPosts.isNotEmpty) ...[
@@ -201,6 +240,8 @@ class _DetailBody extends StatelessWidget {
               Panel(
                 child: _LiveSection(restaurant: r, status: status),
               ),
+              const SizedBox(height: Insets.lg),
+              RestaurantInfo(restaurant: r, now: now),
               if (r.busyHours.isNotEmpty) ...[
                 const SizedBox(height: Insets.lg),
                 Panel(
@@ -266,7 +307,7 @@ class _InviteCard extends StatelessWidget {
   }
 }
 
-/// "Directions" opens the phone's map app; "Notify me" follows the restaurant.
+/// "Directions" opens the phone's map app; "Notify me" turns on its alert.
 class _Actions extends StatelessWidget {
   const _Actions({required this.restaurant, required this.state});
 
@@ -276,21 +317,21 @@ class _Actions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
-    final following = state.isFollowing(r.id);
-    return Row(
+    final notifying = state.isNotifying(r.id);
+    final buttons = Row(
       children: [
         Expanded(
           // A real link (an <a> tag on the web), so it opens the map app or a
           // new tab everywhere, even where pop-ups are blocked.
           child: Link(
-            uri: MapsLinks.directions(r.latitude, r.longitude),
+            uri: state.directionsTo(r),
             target: LinkTarget.blank,
             builder: (context, followLink) => FilledButton.icon(
               onPressed: () {
                 state.recordInsight(r.id, InsightKind.directions);
                 followLink?.call();
               },
-              icon: const Icon(Icons.directions_walk_rounded),
+              icon: const Icon(Icons.directions_rounded),
               label: Text(context.l10n.directions),
             ),
           ),
@@ -299,8 +340,8 @@ class _Actions extends StatelessWidget {
           const SizedBox(width: Insets.md),
           Expanded(
             child: OutlinedButton.icon(
-              onPressed: () => RestaurantActions.toggleSave(context, state, r),
-              style: following
+              onPressed: () => RestaurantActions.toggleNotify(context, state, r),
+              style: notifying
                   ? OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 52),
                       backgroundColor: context.palette.brandSoft,
@@ -309,12 +350,36 @@ class _Actions extends StatelessWidget {
                     )
                   : OutlinedButton.styleFrom(minimumSize: const Size(0, 52)),
               icon: Icon(
-                following ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
+                notifying ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
               ),
-              label: Text(following ? context.l10n.filterFollowing : context.l10n.notifyMe),
+              label: Text(notifying ? context.l10n.notifyOn : context.l10n.notifyMe),
             ),
           ),
         ],
+      ],
+    );
+    final l10n = context.l10n;
+    final small = TextStyle(color: context.palette.inkMuted, fontSize: 13, height: 1.4);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        buttons,
+        const SizedBox(height: Insets.sm),
+        Text(
+          [
+            kIsWeb ? l10n.directionsNote : l10n.directionsNoteApp,
+            if (!state.usingRealLocation) l10n.directionsNoteShibuya,
+            if (notifying) l10n.notifyNote,
+          ].join(' '),
+          style: small,
+        ),
+        if (!state.usingRealLocation)
+          TextButton.icon(
+            onPressed: state.isLocating ? null : () => RestaurantActions.locate(context, state),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            icon: const Icon(Icons.my_location_rounded, size: 18),
+            label: Text(state.isLocating ? l10n.locating : l10n.useMyLocation),
+          ),
       ],
     );
   }
@@ -473,6 +538,54 @@ class _BusyHours extends StatelessWidget {
                 ),
               ),
           ],
+        ),
+        const SizedBox(height: Insets.sm),
+        Wrap(
+          spacing: Insets.lg,
+          runSpacing: Insets.xs,
+          children: [
+            _Legend(context.l10n.busyLegendBusy, height: 14, color: AppColors.saffron),
+            _Legend(context.l10n.busyLegendQuiet, height: 8, color: context.palette.fill),
+            if (currentHour >= _firstHour && currentHour <= _lastHour)
+              _Legend(context.l10n.busyLegendNow, height: 14, outlined: true),
+          ],
+        ),
+        const SizedBox(height: Insets.xs),
+        Text(
+          context.l10n.busyLegendSource,
+          style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
+        ),
+      ],
+    );
+  }
+}
+
+/// One line of the chart's key: a small bar and what it means.
+class _Legend extends StatelessWidget {
+  const _Legend(this.label, {required this.height, this.color, this.outlined = false});
+
+  final String label;
+  final double height;
+  final Color? color;
+  final bool outlined;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 14,
+          height: height,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.all(Radius.circular(3)),
+            border: outlined ? Border.all(color: context.palette.ink, width: 1.5) : null,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(label, style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5)),
         ),
       ],
     );

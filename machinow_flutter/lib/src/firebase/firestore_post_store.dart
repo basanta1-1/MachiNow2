@@ -11,13 +11,11 @@ import '../domain/shop_post.dart';
 /// The rules only let anyone read posts younger than 24 hours, so the query
 /// asks for exactly that (a minute less, to allow for a slow phone clock).
 class FirestorePostStore extends PostStore {
-  FirestorePostStore(super.prefs, this._db, {super.clock}) : _now = clock ?? DateTime.now {
-    final since = _now().subtract(ShopPost.lifetime - const Duration(minutes: 1));
-    _subscription = _db
-        .collection(collection)
-        .where('createdAt', isGreaterThan: Timestamp.fromDate(since))
-        .snapshots()
-        .listen(_onSnapshot, onError: (Object e) => debugPrint('Posts could not be read: $e'));
+  FirestorePostStore(super.prefs, this._db, {required Future<void> ready, super.clock})
+    : _now = clock ?? DateTime.now {
+    ready.then((_) {
+      if (!_changes.isClosed) _listen();
+    });
   }
 
   static const collection = 'posts';
@@ -25,11 +23,32 @@ class FirestorePostStore extends PostStore {
   final FirebaseFirestore _db;
   final DateTime Function() _now;
   final _changes = StreamController<void>.broadcast();
-  late final StreamSubscription<Object?> _subscription;
+  StreamSubscription<Object?>? _subscription;
   List<ShopPost> _live = const [];
 
   @override
   Stream<void> get changes => _changes.stream;
+
+  Query<Map<String, dynamic>> get _recent {
+    final since = _now().subtract(ShopPost.lifetime - const Duration(minutes: 1));
+    return _db.collection(collection).where('createdAt', isGreaterThan: Timestamp.fromDate(since));
+  }
+
+  void _listen() {
+    _subscription = _recent.snapshots().listen(
+      _onSnapshot,
+      onError: (Object e) => debugPrint('Posts could not be read: $e'),
+    );
+  }
+
+  @override
+  Future<void> refresh() async {
+    _onSnapshot(
+      await _recent
+          .get(const GetOptions(source: Source.server))
+          .timeout(const Duration(seconds: 10)),
+    );
+  }
 
   @override
   List<ShopPost> get all => _live;
@@ -72,7 +91,7 @@ class FirestorePostStore extends PostStore {
   Future<void> restoreSamples({String? keepRestaurantId}) async {}
 
   void dispose() {
-    _subscription.cancel();
+    _subscription?.cancel();
     _changes.close();
   }
 }

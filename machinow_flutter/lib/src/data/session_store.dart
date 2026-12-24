@@ -11,26 +11,49 @@ class SessionStore {
   static const _customerNameKey = 'customer_name';
   static const _myRestaurantKey = 'my_restaurant_id';
   static const _languageKey = 'language_code';
-  static const _followedKey = 'followed_restaurant_ids';
+  static const _savedKey = 'followed_restaurant_ids';
+  static const _notifyKey = 'notify_restaurant_ids';
+  static const _sortKey = 'sort_order';
   static const _themeKey = 'theme';
   static const _seatAlertsKey = 'seat_alerts';
   static const _roleKey = 'role';
   static const _accountKey = 'account_provider';
   static const _headerStyleKey = 'header_style';
   static const _shortcutTipKey = 'tip_shortcuts_dismissed';
-  static const maxFollowed = 50;
+  static const maxSaved = 50;
 
   final SharedPreferences _prefs;
 
-  /// Restaurants the customer wants a "seats free" alert for.
-  Set<String> get followedIds => {...?_prefs.getStringList(_followedKey)};
+  /// Restaurants the customer hearted.
+  Set<String> get savedIds => {...?_prefs.getStringList(_savedKey)};
 
-  Future<void> setFollowed(String id, {required bool follow}) {
-    final ids = followedIds;
-    follow ? ids.add(id) : ids.remove(id);
-    final limited = ids.length > maxFollowed ? ids.skip(ids.length - maxFollowed) : ids;
-    return _prefs.setStringList(_followedKey, limited.toList());
+  /// Restaurants the customer wants a "seats free" alert for.
+  ///
+  /// Up to 0.8 saving and alerts were one list. Until this one is written for
+  /// the first time, everything saved back then keeps its alerts.
+  Set<String> get notifyIds => {
+    ...?_prefs.getStringList(_notifyKey) ?? _prefs.getStringList(_savedKey),
+  };
+
+  Future<void> setSaved(String id, {required bool on}) async {
+    if (!_prefs.containsKey(_notifyKey)) {
+      await _prefs.setStringList(_notifyKey, notifyIds.toList());
+    }
+    await _prefs.setStringList(_savedKey, _changed(savedIds, id, on: on));
   }
+
+  Future<void> setNotify(String id, {required bool on}) =>
+      _prefs.setStringList(_notifyKey, _changed(notifyIds, id, on: on));
+
+  static List<String> _changed(Set<String> ids, String id, {required bool on}) {
+    on ? ids.add(id) : ids.remove(id);
+    return ids.skip(ids.length > maxSaved ? ids.length - maxSaved : 0).toList();
+  }
+
+  /// How the Explore list is ordered, or null for the default.
+  String? get sortOrder => _prefs.getString(_sortKey);
+
+  Future<void> setSortOrder(String order) => _prefs.setString(_sortKey, order);
 
   /// 'en' or 'ja' when the user picked a language; null = follow the phone.
   String? get languageCode => _prefs.getString(_languageKey);
@@ -77,7 +100,9 @@ class SessionStore {
   Future<void> clearCustomerData() async {
     for (final key in [
       _customerNameKey,
-      _followedKey,
+      _savedKey,
+      _notifyKey,
+      _sortKey,
       _languageKey,
       _themeKey,
       _seatAlertsKey,

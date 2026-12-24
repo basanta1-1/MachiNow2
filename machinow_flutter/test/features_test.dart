@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/domain/best_time.dart';
 import 'package:machinow/src/domain/restaurant.dart';
+import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/state/app_state.dart';
 
 import 'helpers.dart';
@@ -68,7 +69,7 @@ void main() {
 
   test('Halal filter finds halal restaurants', () async {
     final state = await makeState();
-    final names = state.nearbyRestaurants(cuisine: 'Halal').map((r) => r.name).toSet();
+    final names = state.nearbyRestaurants(filters: {PlaceFilter.halal}).map((r) => r.name).toSet();
     expect(names, {'Biryani Palace', 'Kathmandu Dining'});
     state.dispose();
   });

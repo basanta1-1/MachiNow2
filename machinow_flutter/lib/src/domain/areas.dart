@@ -1,3 +1,5 @@
+import 'shop_checks.dart' show metersBetween;
+
 /// Tokyo-area places owners pick from when they type their shop's area.
 /// Owners can still type any other place.
 typedef AreaName = ({String en, String ja, String kana});
@@ -94,4 +96,91 @@ List<AreaName> suggestAreas(String typed, {int limit = 6}) {
       ? const <AreaName>[]
       : knownAreas.where((a) => !starts(a) && contains(a));
   return [...first, ...rest].take(limit).toList();
+}
+
+/// Rough centers (main station) of the known areas, used to tell people where
+/// the app thinks they are. Worked out on the phone, so the location is
+/// never sent to a geocoding service.
+const _areaCenters = <String, (double, double)>{
+  'Itabashi': (35.751, 139.709),
+  'Adachi': (35.775, 139.804),
+  'Arakawa': (35.736, 139.783),
+  'Bunkyo': (35.708, 139.752),
+  'Edogawa': (35.707, 139.868),
+  'Katsushika': (35.743, 139.847),
+  'Kita': (35.753, 139.734),
+  'Koto': (35.673, 139.817),
+  'Meguro': (35.641, 139.698),
+  'Nakano': (35.706, 139.666),
+  'Nerima': (35.736, 139.652),
+  'Setagaya': (35.646, 139.653),
+  'Shibuya': (35.658, 139.702),
+  'Shinagawa': (35.609, 139.730),
+  'Shinjuku': (35.690, 139.700),
+  'Sumida': (35.711, 139.801),
+  'Akabane': (35.778, 139.721),
+  'Akihabara': (35.698, 139.773),
+  'Asagaya': (35.705, 139.636),
+  'Asakusa': (35.712, 139.797),
+  'Ebisu': (35.647, 139.710),
+  'Gotanda': (35.626, 139.724),
+  'Ginza': (35.671, 139.765),
+  'Iidabashi': (35.702, 139.745),
+  'Ikebukuro': (35.729, 139.711),
+  'Kagurazaka': (35.704, 139.735),
+  'Kamata': (35.562, 139.716),
+  'Kanda': (35.692, 139.771),
+  'Kasai': (35.664, 139.873),
+  'Kichijoji': (35.703, 139.580),
+  'Kinshicho': (35.697, 139.814),
+  'Kita-Senju': (35.749, 139.805),
+  'Koenji': (35.705, 139.650),
+  'Nippori': (35.728, 139.771),
+  'Narimasu': (35.777, 139.632),
+  'Nishi-Kasai': (35.665, 139.859),
+  'Ochanomizu': (35.700, 139.764),
+  'Ogikubo': (35.704, 139.620),
+  'Oyama': (35.748, 139.702),
+  'Roppongi': (35.663, 139.731),
+  'Sangenjaya': (35.643, 139.670),
+  'Shimbashi': (35.666, 139.758),
+  'Shimokitazawa': (35.661, 139.667),
+  'Shin-Okubo': (35.701, 139.700),
+  'Takadanobaba': (35.713, 139.704),
+  'Tamachi': (35.646, 139.748),
+  'Tokyo Station': (35.681, 139.767),
+  'Ueno': (35.714, 139.777),
+  'Yurakucho': (35.675, 139.763),
+  'Chofu': (35.652, 139.544),
+  'Fuchu': (35.672, 139.480),
+  'Hachioji': (35.656, 139.339),
+  'Machida': (35.542, 139.446),
+  'Mitaka': (35.703, 139.561),
+  'Tachikawa': (35.698, 139.414),
+  'Chiba': (35.613, 140.113),
+  'Funabashi': (35.702, 139.985),
+  'Kawaguchi': (35.802, 139.718),
+  'Kawasaki': (35.531, 139.697),
+  'Omiya': (35.906, 139.624),
+  'Warabi': (35.828, 139.690),
+  'Yokohama': (35.466, 139.622),
+};
+
+/// The known area closest to a point, or null when none is within 4 km.
+AreaName? nearestArea(double latitude, double longitude) {
+  AreaName? best;
+  var bestMeters = 4000.0;
+  for (final area in knownAreas) {
+    final center = _areaCenters[area.en];
+    if (center == null) continue;
+    final meters = metersBetween(
+      (latitude: latitude, longitude: longitude),
+      (latitude: center.$1, longitude: center.$2),
+    );
+    if (meters < bestMeters) {
+      bestMeters = meters;
+      best = area;
+    }
+  }
+  return best;
 }

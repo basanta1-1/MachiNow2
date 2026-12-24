@@ -111,6 +111,19 @@ class Tag extends StatelessWidget {
   }
 }
 
+/// Marks a made-up shop.
+class DemoTag extends StatelessWidget {
+  const DemoTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => Tag(
+    context.l10n.demoTag,
+    icon: Icons.science_outlined,
+    color: context.palette.canvas,
+    background: context.palette.inkMuted,
+  );
+}
+
 /// White rounded panel with a hairline border. A [Material], so list tiles
 /// and ink splashes inside it draw correctly.
 class Panel extends StatelessWidget {
@@ -246,7 +259,7 @@ class _Blob extends StatelessWidget {
   }
 }
 
-/// Heart that saves a restaurant (and turns on its seats-free alerts).
+/// Heart that saves a restaurant to the Saved tab.
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.saved, required this.onPressed, this.size = 40});
 

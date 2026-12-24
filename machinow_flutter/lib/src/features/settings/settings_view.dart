@@ -13,6 +13,7 @@ import '../../widgets/common.dart';
 import '../admin/admin_review_screen.dart';
 import '../help/help_screen.dart';
 import '../welcome/auth_screen.dart';
+import '../welcome/owner_intro_screen.dart';
 
 /// Settings tab: profile, look, alerts, location, privacy, about.
 class SettingsView extends StatelessWidget {
@@ -128,9 +129,7 @@ class SettingsView extends StatelessWidget {
               SwitchListTile(
                 secondary: const Icon(Icons.notifications_active_outlined),
                 title: Text(l10n.settingsSeatAlerts, style: _titleStyle),
-                subtitle: Text(
-                  state.isLive ? l10n.settingsSeatAlertsBodyLive : l10n.settingsSeatAlertsBody,
-                ),
+                subtitle: Text(l10n.settingsSeatAlertsBody),
                 value: state.seatAlertsOn,
                 onChanged: state.setSeatAlertsOn,
               ),
@@ -140,16 +139,24 @@ class SettingsView extends StatelessWidget {
             title: l10n.settingsLocation,
             children: [
               ListTile(
-                leading: Icon(
-                  state.usingRealLocation ? Icons.my_location_rounded : Icons.place_outlined,
-                ),
+                leading: state.isLocating
+                    ? const SizedBox.square(
+                        dimension: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : Icon(
+                        state.usingRealLocation ? Icons.my_location_rounded : Icons.place_outlined,
+                      ),
                 title: Text(
-                  state.usingRealLocation ? l10n.settingsLocationOn : l10n.settingsLocationOff,
+                  state.isLocating ? l10n.locating : locationLabel(context, state),
                   style: _titleStyle,
                 ),
-                trailing: state.usingRealLocation
-                    ? null
-                    : TextButton(onPressed: state.locateCustomer, child: Text(l10n.useMyLocation)),
+                trailing: TextButton(
+                  onPressed: state.isLocating
+                      ? null
+                      : () => RestaurantActions.locate(context, state),
+                  child: Text(state.usingRealLocation ? l10n.updateLocation : l10n.useMyLocation),
+                ),
               ),
             ],
           ),
@@ -287,11 +294,8 @@ class SettingsView extends StatelessWidget {
     final next = state.role == UserRole.owner ? UserRole.customer : UserRole.owner;
     // Owners need an account: guests sign in first.
     if (next == UserRole.owner && !state.isSignedIn) {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => AuthScreen(state: state, role: UserRole.owner, startWithSignUp: true),
-        ),
-      );
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => OwnerIntroScreen(state: state)));
       return;
     }
     // Settings may be a pushed page (owner side): go back to the new home.

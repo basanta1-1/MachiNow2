@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/areas.dart';
@@ -11,6 +10,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../text/texts.dart';
+import 'hours_editor.dart';
 
 /// Restaurant setup: filled in once, editable from the shop screen.
 class SetupScreen extends StatefulWidget {
@@ -34,6 +34,10 @@ class _SetupScreenState extends State<SetupScreen> {
   late final TextEditingController _phone;
   late final TextEditingController _mapsUrl;
   late final TextEditingController _specialDish;
+  late final TextEditingController _address;
+  late final TextEditingController _menu;
+  late ShopHours _hours;
+  late bool _showPhone;
   Uint8List? _permitPhoto;
   Uint8List? _storefrontPhoto;
   late final Set<String> _cuisines;
@@ -62,6 +66,10 @@ class _SetupScreenState extends State<SetupScreen> {
     _phone = TextEditingController(text: r?.phone ?? '');
     _mapsUrl = TextEditingController(text: r?.mapsUrl ?? '');
     _specialDish = TextEditingController(text: r?.specialDish ?? '');
+    _address = TextEditingController(text: r?.address ?? '');
+    _menu = TextEditingController(text: r?.menu ?? '');
+    _hours = ShopHours.of(r);
+    _showPhone = r?.showPhone ?? false;
     _cuisines = {...?r?.cuisines};
     _busyHours = {...?r?.busyHours};
     _priceLevel = r?.priceLevel ?? 0;
@@ -100,6 +108,8 @@ class _SetupScreenState extends State<SetupScreen> {
     _phone.dispose();
     _mapsUrl.dispose();
     _specialDish.dispose();
+    _address.dispose();
+    _menu.dispose();
     super.dispose();
   }
 
@@ -140,7 +150,10 @@ class _SetupScreenState extends State<SetupScreen> {
       _showPhotoErrors = !photosOk;
     });
     final pin = _pin;
-    if (!formOk || _cuisines.isEmpty || pin == null || !photosOk) {
+    // Checked here too: the form skips fields that are scrolled away.
+    final infoOk =
+        _hours.minutes != null && !containsLink(_address.text) && _menuProblem(_menu.text) == null;
+    if (!formOk || _cuisines.isEmpty || pin == null || !photosOk || !infoOk) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(context.l10n.setupMissing)));
@@ -162,11 +175,24 @@ class _SetupScreenState extends State<SetupScreen> {
       phone: _phone.text.trim(),
       mapsUrl: compactMapsLink(_mapsUrl.text),
       specialDish: _specialDish.text.trim(),
+      address: _address.text.trim(),
+      openHours: _hours.minutes,
+      closedDays: _hours.closedDays.toList()..sort(),
+      menu: _menu.text.trim(),
+      showPhone: _showPhone,
     );
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
-    await widget.state.saveMyRestaurant(updated);
+    final notSaved = context.l10n.setupNotSaved;
+    try {
+      await widget.state.saveMyRestaurant(updated);
+    } on Exception catch (e) {
+      debugPrint('Shop not saved: $e');
+      if (mounted) setState(() => _saving = false);
+      messenger.showSnackBar(SnackBar(content: Text(notSaved)));
+      return;
+    }
     final permit = _permitPhoto;
     final storefront = _storefrontPhoto;
     if (permit != null) await widget.state.setCheckPhoto(_id, CheckPhoto.permit, permit);
@@ -374,6 +400,8 @@ class _SetupScreenState extends State<SetupScreen> {
               ),
             ),
             const SizedBox(height: Insets.lg),
+            Panel(child: _customerInfoSection()),
+            const SizedBox(height: Insets.lg),
             Panel(child: _locationSection()),
             const SizedBox(height: Insets.xl),
             FilledButton(
@@ -384,6 +412,65 @@ class _SetupScreenState extends State<SetupScreen> {
         ),
       ),
     );
+  }
+
+  /// Address, hours, menu and phone: what customers see on the shop's page.
+  Widget _customerInfoSection() {
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel(l10n.setupCustomerInfo),
+        Text(
+          l10n.setupCustomerInfoBody,
+          style: TextStyle(color: context.palette.inkMuted, height: 1.35),
+        ),
+        const SizedBox(height: Insets.md),
+        TextFormField(
+          controller: _address,
+          maxLength: Restaurant.maxAddressLength,
+          decoration: InputDecoration(
+            labelText: l10n.setupAddress,
+            hintText: l10n.setupAddressHint,
+            counterText: '',
+          ),
+          validator: (v) => containsLink(v ?? '') ? l10n.setupNoLinks : null,
+        ),
+        const SizedBox(height: Insets.md),
+        HoursEditor(value: _hours, onChanged: (hours) => setState(() => _hours = hours)),
+        const SizedBox(height: Insets.md),
+        TextFormField(
+          controller: _menu,
+          minLines: 3,
+          maxLines: Restaurant.maxMenuLines,
+          maxLength: Restaurant.maxMenuLength,
+          keyboardType: TextInputType.multiline,
+          textCapitalization: TextCapitalization.sentences,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          decoration: InputDecoration(
+            labelText: l10n.setupMenu,
+            hintText: l10n.setupMenuHint,
+            hintMaxLines: 2,
+            alignLabelWithHint: true,
+          ),
+          validator: (v) => _menuProblem(v ?? ''),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.setupShowPhone),
+          value: _showPhone,
+          onChanged: (on) => setState(() => _showPhone = on),
+        ),
+      ],
+    );
+  }
+
+  String? _menuProblem(String text) {
+    if (containsLink(text)) return context.l10n.setupNoLinks;
+    final lines = text.split('\n').where((line) => line.trim().isNotEmpty).length;
+    return lines > Restaurant.maxMenuLines
+        ? context.l10n.setupMenuTooLong(Restaurant.maxMenuLines)
+        : null;
   }
 
   String? _validateSeats(String? value) {
@@ -444,7 +531,8 @@ class _SetupScreenState extends State<SetupScreen> {
               : const Icon(Icons.my_location_rounded),
           label: Text(pin == null || _pinIsSample ? context.l10n.pinHere : context.l10n.pinAgain),
         ),
-        if (_locationProblem == LocationProblem.deniedForever)
+        if (_locationProblem == LocationProblem.deniedForever &&
+            widget.state.canOpenLocationSettings)
           TextButton(
             onPressed: widget.state.openLocationSettings,
             child: Text(context.l10n.openSettings),

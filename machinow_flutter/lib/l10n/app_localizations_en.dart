@@ -33,15 +33,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterSeatsFree => 'Seats free';
 
   @override
-  String get filterFollowing => 'Following';
-
-  @override
   String resultsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count restaurants nearby',
-      one: '1 restaurant nearby',
+      other: '$count restaurants',
+      one: '1 restaurant',
     );
     return '$_temp0';
   }
@@ -56,19 +53,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sortSeatsFree => 'Seats free first';
 
   @override
-  String get distancesFromYou => 'Distances from your location';
-
-  @override
-  String get distancesFromShibuya => 'Distances from Shibuya Station';
-
-  @override
   String get useMyLocation => 'Use my location';
 
   @override
   String get noResultsTitle => 'No restaurants match';
 
   @override
-  String get noResultsBody => 'Try another dish or clear the filter.';
+  String get noResultsBody => 'Try another dish, or show everything again.';
 
   @override
   String get restoreTitle => 'Restore sample restaurants?';
@@ -84,20 +75,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restore => 'Restore';
 
   @override
-  String get previewNote => 'Preview version: restaurants and numbers are samples.';
+  String get previewNote =>
+      'Preview version: restaurants and numbers are samples.';
 
   @override
   String get restoreSamples => 'Restore sample restaurants';
-
-  @override
-  String distanceWalk(String distance, int minutes) {
-    return '$distance · $minutes min';
-  }
-
-  @override
-  String aboutWalk(int minutes) {
-    return 'about $minutes min walk';
-  }
 
   @override
   String updatedAgo(String ago) {
@@ -117,13 +99,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifyMe => 'Notify me';
 
   @override
-  String stoppedFollowing(String name) {
-    return 'Stopped following $name';
-  }
-
-  @override
   String willNotify(String name) {
-    return 'We\'ll tell you when $name has seats free';
+    return 'While MachiNow is open, we\'ll tell you when $name has seats free.';
   }
 
   @override
@@ -171,7 +148,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get countSeatsTitle => 'Count seats exactly';
 
   @override
-  String get countSeatsSubtitle => 'Optional. Use − / + instead of the three buttons.';
+  String get countSeatsSubtitle =>
+      'Optional. Use − / + instead of the three buttons.';
 
   @override
   String get undo => 'Undo last tap';
@@ -187,13 +165,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up once, then a single tap tells nearby customers if you have seats free, are getting busy or are full.';
 
   @override
-  String get welcomePoint1 => 'One tap to update, from any phone at the counter';
+  String get welcomePoint1 =>
+      'One tap to update, from any phone at the counter';
 
   @override
   String get welcomePoint2 => 'Only your staff can change your status';
 
   @override
-  String get welcomePoint3 => 'Post a wait time so people know before they walk over';
+  String get welcomePoint3 =>
+      'Post a wait time so people know before they walk over';
 
   @override
   String get setUpRestaurant => 'Set up your restaurant';
@@ -337,7 +317,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get location => 'Location';
 
   @override
-  String get notPinned => 'Not pinned yet. Stand inside your restaurant and tap the button.';
+  String get notPinned =>
+      'Not pinned yet. Stand inside your restaurant and tap the button.';
 
   @override
   String get pinnedSample =>
@@ -364,16 +345,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get useSampleSpot => 'Testing? Use Shibuya Station instead';
 
   @override
-  String get locServiceOff => 'Location is turned off on this phone. Turn it on and try again.';
+  String get locServiceOff =>
+      'Location is turned off on this phone. Turn it on and try again.';
 
   @override
-  String get locDenied => 'MachiNow needs location permission to pin your restaurant.';
+  String get locDenied =>
+      'MachiNow needs location permission to pin your restaurant.';
 
   @override
   String get locDeniedForever => 'Location permission is blocked for MachiNow.';
 
   @override
-  String get locUnavailable => 'Couldn\'t get a location. Try again near a window.';
+  String get locUnavailable =>
+      'Couldn\'t get a location. Try again near a window.';
 
   @override
   String get statusSeatsFree => 'Seats free';
@@ -523,7 +507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedEmptyBody =>
-      'When restaurants near you post today\'s special or get free seats, it shows up here.';
+      'The Feed is where restaurants post today\'s specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.';
 
   @override
   String get feedSeatsFreeCaption => 'Seats free right now. Walk over!';
@@ -551,7 +535,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share today\'s special or a deal. Nearby customers see it for 24 hours.';
 
   @override
-  String get postPanelPending => 'Customers see your posts once your shop is approved.';
+  String get postPanelPending =>
+      'Customers see your posts once your shop is approved.';
 
   @override
   String get postNew => 'New post';
@@ -677,7 +662,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permitNumber => 'Business permit number (optional)';
 
   @override
-  String get permitHint => 'From your 飲食店営業許可証. Only the MachiNow team sees it.';
+  String get permitHint =>
+      'From your 飲食店営業許可証. Only the MachiNow team sees it.';
 
   @override
   String get permitInvalid => 'Just the number, please.';
@@ -758,7 +744,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpWhatHappened => 'What happened?';
 
   @override
-  String get helpWhatHappenedHint => 'e.g. I tapped Full but customers still see Seats free';
+  String get helpWhatHappenedHint =>
+      'e.g. I tapped Full but customers still see Seats free';
 
   @override
   String get helpEmpty => 'Please write what happened.';
@@ -767,7 +754,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpContactLabel => 'Email or LINE ID (optional)';
 
   @override
-  String get helpContactHelper => 'Only if you\'d like a reply. Only the MachiNow team sees it.';
+  String get helpContactHelper =>
+      'Only if you\'d like a reply. Only the MachiNow team sees it.';
 
   @override
   String helpAttached(String role) {
@@ -823,7 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqCustomerA2 =>
-      'Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.';
+      'Open the restaurant and tap Notify me. While MachiNow is open, we show a message when it turns to Seats free. Alerts don\'t reach you when the app is closed yet. The heart only saves a place to your list.';
 
   @override
   String get faqCustomerQ3 => 'Do I need an account?';
@@ -906,7 +894,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get saveTooltip => 'Save and get seat alerts';
+  String get saveTooltip => 'Save';
 
   @override
   String get unsaveTooltip => 'Remove from saved';
@@ -915,14 +903,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedTitle => 'Saved spots';
 
   @override
-  String get savedSubtitle => 'We\'ll tell you when these have seats free.';
+  String get savedSubtitle =>
+      'Places you hearted. For a seats-free alert, open one and tap Notify me.';
 
   @override
   String get savedEmptyTitle => 'Nothing saved yet';
 
   @override
-  String get savedEmptyBody =>
-      'Tap the heart on a restaurant and we\'ll tell you when it has seats free.';
+  String get savedEmptyBody => 'Tap the heart on a restaurant to keep it here.';
 
   @override
   String get savedExplore => 'Find places';
@@ -934,7 +922,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCopied => 'Copied! Paste it in LINE, Messenger or anywhere.';
 
   @override
-  String shareRestaurantText(String area, String link, String name, String status) {
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  ) {
     return '$name on MachiNow: $status right now ($area).\nDirections: $link';
   }
 
@@ -971,7 +964,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRemove => 'Remove photo';
 
   @override
-  String get photoHint => 'A bright photo of your food or shop front. It shows on your card.';
+  String get photoHint =>
+      'A bright photo of your food or shop front. It shows on your card.';
 
   @override
   String get photoTooBig => 'That photo is too big. Try another one.';
@@ -1008,7 +1002,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSeatAlertsBody =>
-      'For restaurants you saved. Phone push comes with the full launch.';
+      'For restaurants where you tapped Notify me, while MachiNow is open.';
 
   @override
   String get settingsLocation => 'Location';
@@ -1095,7 +1089,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportAlready => 'You already reported this shop.';
 
   @override
-  String get reportPrivate => 'Reports are anonymous. The shop never sees who sent one.';
+  String get reportPrivate =>
+      'Reports are anonymous. The shop never sees who sent one.';
 
   @override
   String get reportNoteRequired => 'Tell us what\'s wrong';
@@ -1114,7 +1109,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportNoteTooLong => 'Please keep it under 300 characters.';
 
   @override
-  String get reportNoteHasLink => 'Please remove links. Describe the problem in words.';
+  String get reportNoteHasLink =>
+      'Please remove links. Describe the problem in words.';
 
   @override
   String get modWarnOwner => 'Warn the owner';
@@ -1233,13 +1229,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerWarningTitle => 'Message from the MachiNow team';
 
   @override
-  String get ownerWarningHelp => 'Questions? Write to us from Help > Report a problem.';
+  String get ownerWarningHelp =>
+      'Questions? Write to us from Help > Report a problem.';
 
   @override
   String get ownerWarningOk => 'Got it';
 
   @override
-  String get setupMissing => 'Some required details are missing. Check the fields marked in red.';
+  String get setupMissing =>
+      'Some required details are missing. Check the fields marked in red.';
 
   @override
   String get photoRequired => 'Required';
@@ -1248,7 +1246,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get photoRequiredMissing => 'Required: add a photo to send for review';
 
   @override
-  String get postNeedsPhoto => 'Add a photo to post. Every post on the Feed has one.';
+  String get postNeedsPhoto =>
+      'Add a photo to post. Every post on the Feed has one.';
 
   @override
   String get postPhotoRequired => 'Required';
@@ -1257,7 +1256,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More';
 
   @override
-  String get welcomeHeadline => 'Live seats at Nepali and Indian spots near you';
+  String get welcomeHeadline =>
+      'Live seats at Nepali and Indian spots near you';
 
   @override
   String get roleHungry => 'I\'m hungry';
@@ -1315,7 +1315,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mapsLinkInvalid => 'Paste a Google Maps link';
 
   @override
-  String get sentForReview => 'Sent for review. You\'ll go live once we check it.';
+  String get sentForReview =>
+      'Sent for review. You\'ll go live once we check it.';
 
   @override
   String get pendingBody =>
@@ -1335,7 +1336,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminReview => 'Review new shops';
 
   @override
-  String get adminReviewBody => 'Preview only. At launch only your admin account sees this.';
+  String get adminReviewBody =>
+      'Preview only. At launch only your admin account sees this.';
 
   @override
   String get adminEmpty => 'No shops waiting. New sign-ups show up here.';
@@ -1411,7 +1413,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerLogIn => 'I already have an account: log in';
 
   @override
-  String get ownerAccountWhy => 'Owners sign in so only you can change your shop\'s status.';
+  String get ownerAccountWhy =>
+      'Owners sign in so only you can change your shop\'s status.';
 
   @override
   String get back => 'Back';
@@ -1500,7 +1503,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInWrongPassword => 'Email or password is wrong.';
 
   @override
-  String get signInEmailInUse => 'That email already has an account. Log in instead.';
+  String get signInEmailInUse =>
+      'That email already has an account. Log in instead.';
 
   @override
   String get signInWeakPassword => 'Use at least 8 characters.';
@@ -1541,10 +1545,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inboxUnknownShop => 'A shop that\'s no longer listed';
 
   @override
-  String get insightsLiveNote => 'Counts from every customer, updated about once a minute.';
-
-  @override
-  String get settingsSeatAlertsBodyLive => 'For restaurants you saved, while MachiNow is open.';
+  String get insightsLiveNote =>
+      'Counts from every customer, updated about once a minute.';
 
   @override
   String get noShopsYetTitle => 'No restaurants yet';
@@ -1554,10 +1556,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'MachiNow is just starting. Shops appear here as they join. Run a restaurant? Switch to owner in Settings.';
 
   @override
-  String get postNotApproved => 'You can post once MachiNow has approved your shop.';
+  String get postNotApproved =>
+      'You can post once MachiNow has approved your shop.';
 
   @override
-  String get sendFailed => 'Couldn\'t send. Check your connection and try again.';
+  String get sendFailed =>
+      'Couldn\'t send. Check your connection and try again.';
 
   @override
   String get deleteAccount => 'Delete account';
@@ -1586,4 +1590,287 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get signInDifferentAccount =>
       'That was a different account. Sign in with the account you want to delete.';
+
+  @override
+  String get resultsNearestYou => 'Nearest to you first';
+
+  @override
+  String get resultsNearestShibuya => 'Nearest to Shibuya first';
+
+  @override
+  String get resultsFreeFirst => 'Seats free first, then nearest';
+
+  @override
+  String clearFilters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Clear $count filters',
+      one: 'Clear filter',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filterUnder1000 => 'Under ¥1,000';
+
+  @override
+  String get filterLateNight => 'Late night';
+
+  @override
+  String get filterNoMatch => 'No restaurant matches this yet';
+
+  @override
+  String moreTags(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get locating => 'Finding you…';
+
+  @override
+  String youAreNear(String area) {
+    return 'You\'re near $area';
+  }
+
+  @override
+  String get updateLocation => 'Update';
+
+  @override
+  String get locationFound => 'Distances are now measured from you.';
+
+  @override
+  String locationFoundNear(String area) {
+    return 'Distances are now measured from you, near $area.';
+  }
+
+  @override
+  String get locationDenied =>
+      'Location wasn\'t allowed, so distances are still from Shibuya Station.';
+
+  @override
+  String get locationBlockedWeb =>
+      'Your browser blocks location for MachiNow. Allow it in the site settings next to the address bar, then try again.';
+
+  @override
+  String get locationBlockedApp =>
+      'Location is blocked for MachiNow. Allow it in your phone\'s settings, then try again.';
+
+  @override
+  String get locationNotFound =>
+      'Couldn\'t find your location. Distances are still from Shibuya Station.';
+
+  @override
+  String get locationNotUpdated =>
+      'Couldn\'t update your location. Using the last one.';
+
+  @override
+  String distanceFromYou(String distance) {
+    return '$distance from you';
+  }
+
+  @override
+  String distanceFromYouWalk(String distance, int minutes) {
+    return '$distance · $minutes min walk from you';
+  }
+
+  @override
+  String distanceFromShibuya(String distance) {
+    return '$distance from Shibuya';
+  }
+
+  @override
+  String distanceFromShibuyaWalk(String distance, int minutes) {
+    return '$distance · $minutes min walk from Shibuya';
+  }
+
+  @override
+  String get directionsNote => 'Opens Google Maps in a new tab.';
+
+  @override
+  String get directionsNoteApp => 'Opens your maps app.';
+
+  @override
+  String get directionsNoteShibuya =>
+      'The route starts from where you are, not from Shibuya.';
+
+  @override
+  String get notifyOn => 'Alert on';
+
+  @override
+  String savedToast(String name) {
+    return '$name saved';
+  }
+
+  @override
+  String unsavedToast(String name) {
+    return '$name removed from saved';
+  }
+
+  @override
+  String stoppedNotifying(String name) {
+    return 'Alert off for $name';
+  }
+
+  @override
+  String get notifyButOff => 'Seats-free alerts are turned off in Settings.';
+
+  @override
+  String get turnOn => 'Turn on';
+
+  @override
+  String get notifyNote => 'Alerts only reach you while MachiNow is open.';
+
+  @override
+  String get savedAlertsOnly => 'Alerts on, not saved';
+
+  @override
+  String get infoTitle => 'Before you go';
+
+  @override
+  String get infoAddress => 'Address';
+
+  @override
+  String get infoHours => 'Hours';
+
+  @override
+  String get infoPhone => 'Phone';
+
+  @override
+  String get infoPrice => 'Price per person';
+
+  @override
+  String get infoMenu => 'Menu';
+
+  @override
+  String infoClosedOn(String days) {
+    return 'Closed $days';
+  }
+
+  @override
+  String get infoClosedToday => 'Closed today';
+
+  @override
+  String infoMissing(String items) {
+    return 'Not added by the restaurant yet: $items.';
+  }
+
+  @override
+  String get infoMenuNote => 'Prices are set by the restaurant and may change.';
+
+  @override
+  String get busyLegendBusy => 'Usually busy';
+
+  @override
+  String get busyLegendQuiet => 'Usually quieter';
+
+  @override
+  String get busyLegendNow => 'Now';
+
+  @override
+  String get busyLegendSource =>
+      'Hours the restaurant told us are busy, not live numbers.';
+
+  @override
+  String get demoTag => 'Demo';
+
+  @override
+  String get demoNote =>
+      'This is a made-up restaurant used to show how MachiNow works.';
+
+  @override
+  String get adminMarkDemo => 'Mark as demo';
+
+  @override
+  String get adminUnmarkDemo => 'Remove demo label';
+
+  @override
+  String get feedRefresh => 'Refresh';
+
+  @override
+  String get feedUpToDate => 'The Feed is up to date.';
+
+  @override
+  String get feedRefreshFailed =>
+      'Couldn\'t refresh. Check your connection and try again.';
+
+  @override
+  String get ownerIntroFree => 'Free for restaurants. No card needed.';
+
+  @override
+  String get ownerIntroHow => 'How to get your shop on MachiNow';
+
+  @override
+  String get ownerIntroStep1 =>
+      'Create an account, so only you can change your shop';
+
+  @override
+  String get ownerIntroStep2 =>
+      'Add your shop, with photos of your business permit and shop front';
+
+  @override
+  String get ownerIntroStep3 =>
+      'We check it\'s really yours, usually within 1–2 days';
+
+  @override
+  String get ownerIntroStep4 => 'Go live and update your seats with one tap';
+
+  @override
+  String get setupCustomerInfo => 'For your shop\'s page (optional)';
+
+  @override
+  String get setupCustomerInfoBody =>
+      'Customers see this before they decide to come.';
+
+  @override
+  String get setupAddress => 'Street address';
+
+  @override
+  String get setupAddressHint => 'e.g. 1-2-3 Oyamacho, Itabashi-ku';
+
+  @override
+  String get setupNoLinks => 'Words only, no links please.';
+
+  @override
+  String get setupOpens => 'Opens';
+
+  @override
+  String get setupCloses => 'Closes';
+
+  @override
+  String get setupBreak => 'We close between lunch and dinner';
+
+  @override
+  String get setupBreakStarts => 'Break starts';
+
+  @override
+  String get setupBreakEnds => 'Break ends';
+
+  @override
+  String get setupHoursInvalid =>
+      'Check the hours: each time must be later than the one before.';
+
+  @override
+  String get setupClosedOn => 'Closed on';
+
+  @override
+  String get setupMenu => 'Short menu, one dish per line';
+
+  @override
+  String get setupMenuHint => 'Chicken momo ¥800\nThali set ¥1,200';
+
+  @override
+  String setupMenuTooLong(int lines) {
+    return 'Up to $lines dishes, please.';
+  }
+
+  @override
+  String get setupShowPhone => 'Show our phone number to customers';
+
+  @override
+  String get setupNotSaved =>
+      'Couldn\'t save. Check your connection and try again.';
+
+  @override
+  String get notSetTime => 'Not set';
 }

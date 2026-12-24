@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/domain/restaurant.dart';
+import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/state/app_state.dart';
 
 import 'helpers.dart';
@@ -28,8 +29,10 @@ void main() {
   });
 
   test('filters by cuisine and by seats free', () {
-    expect(state.nearbyRestaurants(cuisine: 'Biryani').map((r) => r.name), ['Biryani Palace']);
-    final free = state.nearbyRestaurants(seatsFreeOnly: true);
+    expect(state.nearbyRestaurants(filters: {PlaceFilter.biryani}).map((r) => r.name), [
+      'Biryani Palace',
+    ]);
+    final free = state.nearbyRestaurants(filters: {PlaceFilter.seatsFree});
     expect(free.every((r) => r.statusAt(testNow) == LiveStatus.seatsFree), isTrue);
   });
 
