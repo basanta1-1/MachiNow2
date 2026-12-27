@@ -3,6 +3,7 @@ import 'package:url_launcher/link.dart';
 
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
+import '../../domain/shop_time.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -28,7 +29,7 @@ class RestaurantInfo extends StatelessWidget {
       if (!showsPhone) l10n.infoPhone,
       if (menu.isEmpty) l10n.infoMenu,
     ];
-    final closedToday = r.closedDays.contains(now.weekday);
+    final closedToday = r.closedDays.contains(shopTime(now).weekday);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

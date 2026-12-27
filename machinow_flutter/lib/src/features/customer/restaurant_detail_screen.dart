@@ -4,6 +4,7 @@ import 'package:url_launcher/link.dart';
 
 import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
+import '../../domain/shop_time.dart';
 import '../../data/insights_store.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
@@ -49,15 +50,8 @@ class _DetailBody extends StatelessWidget {
   final Restaurant restaurant;
   final AppState state;
 
-  Future<void> _setDemo(BuildContext context, {required bool on}) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.setupNotSaved;
-    try {
-      await state.setDemo(restaurant.id, on: on);
-    } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
-    }
-  }
+  Future<void> _setDemo(BuildContext context, {required bool on}) =>
+      saveWithFeedback(context, () => state.setDemo(restaurant.id, on: on));
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +232,7 @@ class _DetailBody extends StatelessWidget {
                 const SizedBox(height: Insets.lg),
               ],
               Panel(
-                child: _LiveSection(restaurant: r, status: status),
+                child: _LiveSection(restaurant: r, status: status, now: now),
               ),
               const SizedBox(height: Insets.lg),
               RestaurantInfo(restaurant: r, now: now),
@@ -386,17 +380,18 @@ class _Actions extends StatelessWidget {
 }
 
 class _LiveSection extends StatelessWidget {
-  const _LiveSection({required this.restaurant, required this.status});
+  const _LiveSection({required this.restaurant, required this.status, required this.now});
 
   final Restaurant restaurant;
   final LiveStatus status;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
     final headline = switch (status) {
       LiveStatus.noLiveData => context.l10n.notJoinedLong,
-      LiveStatus.closed => context.l10n.closedNow,
+      LiveStatus.closed => closedSentence(context, r, now),
       LiveStatus.outdated => context.l10n.outdatedLong,
       _ => seatsSentence(context.l10n, r),
     };
@@ -477,7 +472,7 @@ class _BusyHours extends StatelessWidget {
   final List<int> hours;
   final DateTime now;
 
-  int get currentHour => now.hour;
+  int get currentHour => shopTime(now).hour;
 
   @override
   Widget build(BuildContext context) {

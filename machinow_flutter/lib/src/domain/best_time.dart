@@ -1,3 +1,5 @@
+import 'shop_time.dart';
+
 /// When to go, worked out from a restaurant's usual busy hours. The wording is
 /// in `text/texts.dart`; this is only the rule, so it is easy to test.
 sealed class BestTime {
@@ -21,7 +23,7 @@ class GoBefore extends BestTime {
 BestTime? bestTime(List<int> busyHours, DateTime now) {
   if (busyHours.isEmpty) return null;
   final busy = busyHours.toSet();
-  final hour = now.hour;
+  final hour = shopTime(now).hour;
   if (busy.contains(hour)) {
     var next = hour + 1;
     while (busy.contains(next) && next < 24) {

@@ -36,7 +36,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
 
   /// The contact details this account may read, by shop id.
   var _contacts = <String, ShopContact>{};
-  final _moving = <String>{};
+  final _moves = <String, Future<void>>{};
 
   @override
   Stream<List<Restaurant>> watchAll() {
@@ -78,8 +78,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     // its own.
     void moveOldContacts(Iterable<Restaurant> shops) {
       for (final r in shops) {
-        if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) continue;
-        unawaited(_moveContact(r.id));
+        unawaited(_moveOldContact(r));
       }
     }
 
@@ -179,6 +178,52 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   }
 
   @override
+  Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}}) async {
+    final id = after.id;
+    await _moveOldContact(before);
+    final changes = changedFields(before, after, always: always);
+    final contact = ShopContact.of(after);
+    final batch = _db.batch();
+    var empty = true;
+    if (changes.isNotEmpty) {
+      empty = false;
+      batch.update(_shops.doc(id), {
+        for (final e in changes.entries) e.key: e.value ?? FieldValue.delete(),
+      });
+    }
+    if (contact.phone.isNotEmpty && contact != ShopContact.of(before)) {
+      empty = false;
+      batch.set(_contactDocs.doc(id), contact.toJson(), SetOptions(merge: true));
+    }
+    if (!empty) await batch.commit();
+  }
+
+  /// A transaction, so an owner's edit can't slip in between the check and
+  /// the approval. It needs a connection; offline it fails.
+  @override
+  Future<void> approve(Restaurant seen) async {
+    final id = seen.id;
+    await _moveOldContact(seen);
+    final approved = await _db.runTransaction((transaction) async {
+      final data = (await transaction.get(_shops.doc(id))).data();
+      final contact = (await transaction.get(_contactDocs.doc(id))).data();
+      final shop = data == null ? null : _read(id, data);
+      final saved = shop == null || contact == null
+          ? shop
+          : withContact(shop, ShopContact.fromJson(contact));
+      if (saved == null || changesCheckedDetails(seen, saved)) return false;
+      transaction.update(_shops.doc(id), {
+        'review': ReviewStatus.approved.name,
+        'isVerified': true,
+      });
+      return true;
+    });
+    // Thrown out here: on the web, an exception loses its type on its way out
+    // of a transaction.
+    if (!approved) throw const ShopChangedException();
+  }
+
+  @override
   Future<void> remove(String id) {
     final batch = _db.batch()
       ..delete(_shops.doc(id))
@@ -187,9 +232,14 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   }
 
   /// Shops saved before `shopContacts` existed have their numbers in the
-  /// public document. Moves them out, once per shop and run of the app.
+  /// public document, and the rules refuse any other change until they have
+  /// moved out. Done once per shop and run of the app.
+  Future<void> _moveOldContact(Restaurant r) async {
+    if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) return;
+    await (_moves[r.id] ??= _moveContact(r.id));
+  }
+
   Future<void> _moveContact(String id) async {
-    if (!_moving.add(id)) return;
     try {
       await _db.runTransaction((transaction) async {
         final saved = await transaction.get(_contactDocs.doc(id));
@@ -202,6 +252,8 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       });
     } on Exception catch (e) {
       debugPrint('Contact details of $id not moved: $e');
+      // The next save tries again.
+      unawaited(_moves.remove(id));
     }
   }
 
@@ -257,6 +309,13 @@ Map<String, Object?> publicShopData(Restaurant r) => {
   'phone': r.showPhone ? r.phone : '',
   'permitNumber': '',
 };
+
+/// The public fields to write when a shop goes from [before] to [after].
+Map<String, Object?> changedFields(
+  Restaurant before,
+  Restaurant after, {
+  Set<String> always = const {},
+}) => changesBetween(publicShopData(before), publicShopData(after), always: always);
 
 /// The shop with its private details filled back in, for its owner and the
 /// admin. Everyone else has no [contact] and gets what the public document has.

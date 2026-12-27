@@ -16,7 +16,8 @@ import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-final testNow = DateTime(2026, 12, 10, 12, 30);
+/// Thursday 10 December 2026, 21:30 in Tokyo, whatever the computer's time zone.
+final testNow = DateTime.utc(2026, 12, 10, 12, 30).toLocal();
 
 /// Location that answers instantly, so tests never touch real GPS.
 class FakeLocation extends LocationService {

@@ -8,7 +8,8 @@ import 'helpers.dart';
 
 void main() {
   group('bestTime', () {
-    DateTime at(int hour) => DateTime(2026, 12, 10, hour, 15);
+    // In Tokyo, whatever the computer's time zone.
+    DateTime at(int hour) => DateTime.utc(2026, 12, 10, hour - 9, 15).toLocal();
     const lunchAndDinner = [12, 13, 18, 19, 20];
 
     test('busy now: says when it gets quieter', () {

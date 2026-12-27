@@ -9,8 +9,20 @@ abstract interface class RestaurantRepository {
   /// Every restaurant, emitted again whenever one changes.
   Stream<List<Restaurant>> watchAll();
 
-  /// Adds a restaurant, or replaces the one with the same id.
+  /// Adds a restaurant, or replaces all of the one with the same id.
   Future<void> upsert(Restaurant restaurant);
+
+  /// Saves only what differs between [before] and [after], two versions of the
+  /// same restaurant. A status tap, an approval and a menu edit made at the
+  /// same time on different phones all survive.
+  ///
+  /// The fields in [always] are saved even when they look unchanged: [before]
+  /// can be older than what the server has.
+  Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}});
+
+  /// Puts a shop live, as the admin has [seen] it. Throws a
+  /// [ShopChangedException] when its checked details have changed since.
+  Future<void> approve(Restaurant seen);
 
   /// Removes a restaurant for good (account deletion).
   Future<void> remove(String id);
@@ -20,4 +32,10 @@ abstract interface class RestaurantRepository {
   Future<void> restoreSamples({String? keepId});
 
   void dispose();
+}
+
+/// The owner changed the shop's name, place or contact while the admin was
+/// looking at it, so the new details have not been checked yet.
+class ShopChangedException implements Exception {
+  const ShopChangedException();
 }

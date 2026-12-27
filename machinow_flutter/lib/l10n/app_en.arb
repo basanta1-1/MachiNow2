@@ -986,5 +986,36 @@
   },
   "setupShowPhone": "Show our phone number to customers",
   "setupNotSaved": "Couldn't save. Check your connection and try again.",
-  "notSetTime": "Not set"
+  "notSetTime": "Not set",
+  "closedOpensToday": "Closed right now. Opens at {time}.",
+  "@closedOpensToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closedOpensTomorrow": "Closed right now. Opens tomorrow at {time}.",
+  "@closedOpensTomorrow": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "closedOpensOn": "Closed right now. Opens {day} at {time}.",
+  "@closedOpensOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "saveWaiting": "No answer from the server yet. Keep the app open: this is sent as soon as you're connected.",
+  "statusNotSaved": "Not saved. Customers still see your last status. Try again.",
+  "outsideHoursWarning": "It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.",
+  "shopChangedMeanwhile": "The shop just changed its details. Check them again before you approve."
 }

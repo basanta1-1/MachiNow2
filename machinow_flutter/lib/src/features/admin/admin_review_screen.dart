@@ -8,6 +8,7 @@ import '../../services/maps_links.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 
 /// The MachiNow team's queue of new shops. Each one is checked once (call
@@ -65,15 +66,13 @@ class _PendingShop extends StatelessWidget {
   final Restaurant restaurant;
 
   Future<void> _decide(BuildContext context, {required bool approve}) async {
-    final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
     final name = restaurant.name;
-    await (approve ? state.approveShop(restaurant.id) : state.rejectShop(restaurant.id));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(approve ? l10n.adminApproved(name) : l10n.adminRejected(name))),
-      );
+    await saveWithFeedback(
+      context,
+      () => approve ? state.approveShop(restaurant.id) : state.rejectShop(restaurant.id),
+      done: approve ? l10n.adminApproved(name) : l10n.adminRejected(name),
+    );
   }
 
   @override

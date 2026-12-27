@@ -1768,4 +1768,32 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get notSetTime => '未設定';
+
+  @override
+  String closedOpensToday(String time) {
+    return 'ただいま営業時間外です。$timeに開店します。';
+  }
+
+  @override
+  String closedOpensTomorrow(String time) {
+    return 'ただいま営業時間外です。明日$timeに開店します。';
+  }
+
+  @override
+  String closedOpensOn(String day, String time) {
+    return 'ただいま営業時間外です。$day曜日の$timeに開店します。';
+  }
+
+  @override
+  String get saveWaiting => 'まだサーバーに届いていません。アプリを開いたままにすると、接続後に送信されます。';
+
+  @override
+  String get statusNotSaved => '保存できませんでした。お客様には前の状態が表示されています。もう一度お試しください。';
+
+  @override
+  String get outsideHoursWarning =>
+      '登録した営業時間外のため、お客様には「営業時間外」と表示されています。営業中の場合は「設定を編集」で営業時間を変更してください。';
+
+  @override
+  String get shopChangedMeanwhile => 'お店の情報が変更されました。もう一度確認してから承認してください。';
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'cuisines.dart';
+import 'shop_time.dart';
 
 /// What staff pick with one tap in quick mode.
 enum QuickLevel { seatsFree, gettingBusy, full }
@@ -172,9 +173,45 @@ class Restaurant {
 
   LiveStatus statusAt(DateTime now) {
     if (!hasJoined) return LiveStatus.noLiveData;
-    if (!isOpen) return LiveStatus.closed;
+    if (!isOpen || !isWithinHours(now)) return LiveStatus.closed;
     if (isOutdated(now)) return LiveStatus.outdated;
     return countsSeats ? _countedStatus() : _quickStatus();
+  }
+
+  /// False when the shop's own opening hours say it is closed at [now]. A shop
+  /// that gave no hours is only closed on its closed days.
+  bool isWithinHours(DateTime now) {
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    bool closedOn(int weekday) => closedDays.contains(weekday);
+    if (openHours.isEmpty) return !closedOn(at.weekday);
+    final yesterday = at.weekday == DateTime.monday ? DateTime.sunday : at.weekday - 1;
+    return !closedOn(at.weekday) && _servesAt(minutes) ||
+        // After midnight, last night's hours may still be running.
+        !closedOn(yesterday) && _servesAt(minutes + _dayMinutes);
+  }
+
+  static const _dayMinutes = 24 * 60;
+
+  bool _servesAt(int minutes) {
+    for (var i = 0; i + 1 < openHours.length; i += 2) {
+      if (minutes >= openHours[i] && minutes < openHours[i + 1]) return true;
+    }
+    return false;
+  }
+
+  /// The next time the posted hours start, in minutes after midnight, or null
+  /// when the shop gave no hours or never opens.
+  ({int minutes, int daysAhead})? nextOpening(DateTime now) {
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    for (var day = 0; day <= 7; day++) {
+      if (closedDays.contains((at.weekday - 1 + day) % 7 + 1)) continue;
+      for (var i = 0; i + 1 < openHours.length; i += 2) {
+        if (day > 0 || openHours[i] > minutes) return (minutes: openHours[i], daysAhead: day);
+      }
+    }
+    return null;
   }
 
   LiveStatus _quickStatus() => switch (level) {
@@ -258,6 +295,36 @@ class Restaurant {
   );
 
   Restaurant opened() => copyWith(isOpen: true);
+
+  /// This shop with the staff tap that turned [before] into [after] taken
+  /// back. Everything else (menu, review, a colleague's later tap on another
+  /// field) stays as it is now.
+  Restaurant withoutTap(Restaurant before, Restaurant after) {
+    T? old<T>(T was, T became) => was == became ? null : was;
+    return copyWith(
+      isOpen: old(before.isOpen, after.isOpen),
+      level: old(before.level, after.level),
+      countsSeats: old(before.countsSeats, after.countsSeats),
+      seatsTaken: old(before.seatsTaken, after.seatsTaken),
+      peopleWaiting: old(before.peopleWaiting, after.peopleWaiting),
+      waitMinutes: old(before.waitMinutes, after.waitMinutes),
+    );
+  }
+
+  /// The saved fields that make up the live status. A staff tap states all of
+  /// them, so what staff see after the tap is what customers get.
+  static const liveFields = {
+    'isOpen',
+    'level',
+    'countsSeats',
+    'seatsTaken',
+    'peopleWaiting',
+    'waitMinutes',
+  };
+
+  /// This shop with some saved fields replaced; see [changesBetween].
+  Restaurant withChanges(Map<String, Object?> changes) =>
+      Restaurant.fromJson({...toJson(), ...changes});
 
   Restaurant touched(DateTime now) => copyWith(updatedAt: now);
 
@@ -552,6 +619,20 @@ bool containsLink(String text) => RegExp(
   r'(https?:|www\.|://|\.(com|net|org|jp|xyz|io|app|ly)\b)',
   caseSensitive: false,
 ).hasMatch(text);
+
+/// The fields that differ between two saved versions of a shop, plus the ones
+/// in [always]. A null value means the field is gone (the owner emptied it).
+Map<String, Object?> changesBetween(
+  Map<String, Object?> before,
+  Map<String, Object?> after, {
+  Set<String> always = const {},
+}) {
+  bool same(Object? a, Object? b) => a is List && b is List ? a.join(',') == b.join(',') : a == b;
+  return {
+    for (final key in {...before.keys, ...after.keys})
+      if (always.contains(key) || !same(before[key], after[key])) key: after[key],
+  };
+}
 
 /// True when an edit changes what the admin checked (name, place, contact),
 /// so an approved shop must be reviewed again.
