@@ -3315,6 +3315,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.'**
   String get outsideHoursWarning;
+
+  /// No description provided for @shopChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'The shop just changed its details. Check them again before you approve.'**
+  String get shopChangedMeanwhile;
 }
 
 class _AppLocalizationsDelegate

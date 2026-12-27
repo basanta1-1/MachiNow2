@@ -72,14 +72,27 @@ class TestRepository implements RestaurantRepository {
   @override
   Future<void> upsert(Restaurant r) => _guard(() => _inner.upsert(r));
   @override
-  Future<void> update(Restaurant before, Restaurant after) =>
-      _guard(() => _inner.update(before, after));
+  Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}}) =>
+      _guard(() => _inner.update(before, after, always: always));
+  @override
+  Future<void> approve(Restaurant seen) => _guard(() => _inner.approve(seen));
   @override
   Future<void> remove(String id) => _inner.remove(id);
   @override
   Future<void> restoreSamples({String? keepId}) => _inner.restoreSamples(keepId: keepId);
   @override
   void dispose() => _inner.dispose();
+}
+
+/// A phone that has not heard the latest: it shows [_seen], but saves to the
+/// real storage.
+class StaleRepository extends TestRepository {
+  StaleRepository(TestRepository real, this._seen) : super(real._inner);
+
+  final Restaurant _seen;
+
+  @override
+  Stream<List<Restaurant>> watchAll() => Stream.value([_seen]);
 }
 
 Future<(AppState, TestRepository)> ownerOf(Restaurant mine) async {
@@ -182,12 +195,62 @@ void main() {
         ),
       );
       await pumpEventQueue();
-      await state.saveMyRestaurant(formOpenedWith.copyWith(menu: 'Thali ¥900'));
+      await state.saveMyRestaurant(
+        formOpenedWith.copyWith(menu: 'Thali ¥900'),
+        openedWith: formOpenedWith,
+      );
       await pumpEventQueue();
       final r = state.myRestaurant!;
       expect(r.menu, 'Thali ¥900');
       expect(r.level, QuickLevel.full);
       expect(r.review, ReviewStatus.approved);
+    });
+
+    test('an edit form keeps answers another phone changed meanwhile', () async {
+      final (state, repository) = await ownerOf(shop());
+      final formOpenedWith = state.myRestaurant!;
+      await repository.update(formOpenedWith, formOpenedWith.copyWith(menu: 'New menu'));
+      await pumpEventQueue();
+      await state.saveMyRestaurant(formOpenedWith.copyWith(seats: 20), openedWith: formOpenedWith);
+      await pumpEventQueue();
+      expect([state.myRestaurant!.seats, state.myRestaurant!.menu], [20, 'New menu']);
+    });
+
+    test('a tap on a phone with an old copy still decides what customers see', () async {
+      final repository = await TestRepository.create(shop());
+      // This phone still believes "Full"; the storage says seats are free.
+      final stale = shop().withLevel(QuickLevel.full);
+      final state = await makeState(
+        prefs: {'my_restaurant_id': 'mine'},
+        repository: StaleRepository(repository, stale),
+      );
+      await pumpEventQueue();
+      await state.updateMyRestaurant((r) => r.copyWith(level: QuickLevel.full));
+      final saved = (await repository.watchAll().first).firstWhere((r) => r.id == 'mine');
+      expect(saved.level, QuickLevel.full);
+    });
+
+    test('changed details always ask for a new check, also when one is pending', () async {
+      final repository = await TestRepository.create(shop());
+      final state = await makeState(
+        prefs: {'my_restaurant_id': 'mine'},
+        repository: StaleRepository(repository, shop(review: ReviewStatus.pending)),
+      );
+      await pumpEventQueue();
+      final mine = state.myRestaurant!;
+      await state.saveMyRestaurant(mine.copyWith(name: 'New name'), openedWith: mine);
+      final saved = (await repository.watchAll().first).firstWhere((r) => r.id == 'mine');
+      expect([saved.name, saved.review], ['New name', ReviewStatus.pending]);
+    });
+
+    test('the admin cannot approve details that changed after they looked', () async {
+      final seen = shop(review: ReviewStatus.pending);
+      final repository = await TestRepository.create(seen.copyWith(name: 'Changed name'));
+      final state = await makeState(repository: StaleRepository(repository, seen));
+      await pumpEventQueue();
+      await expectLater(state.approveShop('mine'), throwsA(isA<ShopChangedException>()));
+      final saved = (await repository.watchAll().first).firstWhere((r) => r.id == 'mine');
+      expect(saved.review, ReviewStatus.pending);
     });
 
     test('a status tap sends the status and its time, nothing else', () {

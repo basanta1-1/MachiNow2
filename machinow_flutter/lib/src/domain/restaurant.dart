@@ -311,21 +311,20 @@ class Restaurant {
     );
   }
 
-  /// The setup form's answers on top of what [current] says now: the live
-  /// status and the admin's decisions may have changed while the form was open.
-  Restaurant keepingLiveStateOf(Restaurant current) => copyWith(
-    isOpen: current.isOpen,
-    updatedAt: current.updatedAt,
-    level: current.level,
-    countsSeats: current.countsSeats,
-    seatsTaken: current.seatsTaken,
-    peopleWaiting: current.peopleWaiting,
-    waitMinutes: current.waitMinutes,
-    review: current.review,
-    isVerified: current.isVerified,
-    isDemo: current.isDemo,
-    createdAt: current.createdAt,
-  );
+  /// The saved fields that make up the live status. A staff tap states all of
+  /// them, so what staff see after the tap is what customers get.
+  static const liveFields = {
+    'isOpen',
+    'level',
+    'countsSeats',
+    'seatsTaken',
+    'peopleWaiting',
+    'waitMinutes',
+  };
+
+  /// This shop with some saved fields replaced; see [changesBetween].
+  Restaurant withChanges(Map<String, Object?> changes) =>
+      Restaurant.fromJson({...toJson(), ...changes});
 
   Restaurant touched(DateTime now) => copyWith(updatedAt: now);
 
@@ -620,6 +619,20 @@ bool containsLink(String text) => RegExp(
   r'(https?:|www\.|://|\.(com|net|org|jp|xyz|io|app|ly)\b)',
   caseSensitive: false,
 ).hasMatch(text);
+
+/// The fields that differ between two saved versions of a shop, plus the ones
+/// in [always]. A null value means the field is gone (the owner emptied it).
+Map<String, Object?> changesBetween(
+  Map<String, Object?> before,
+  Map<String, Object?> after, {
+  Set<String> always = const {},
+}) {
+  bool same(Object? a, Object? b) => a is List && b is List ? a.join(',') == b.join(',') : a == b;
+  return {
+    for (final key in {...before.keys, ...after.keys})
+      if (always.contains(key) || !same(before[key], after[key])) key: after[key],
+  };
+}
 
 /// True when an edit changes what the admin checked (name, place, contact),
 /// so an approved shop must be reviewed again.

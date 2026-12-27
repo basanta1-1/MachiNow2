@@ -1900,4 +1900,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get outsideHoursWarning =>
       'It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.';
+
+  @override
+  String get shopChangedMeanwhile =>
+      'The shop just changed its details. Check them again before you approve.';
 }

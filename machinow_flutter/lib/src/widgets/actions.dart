@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../data/restaurant_repository.dart';
 import '../data/insights_store.dart';
 import '../data/report_store.dart';
 import '../domain/restaurant.dart';
@@ -45,7 +46,10 @@ Future<bool> saveWithFeedback(
     return true;
   } on Exception catch (e) {
     debugPrint('Not saved: $e');
-    say(failed ?? l10n.setupNotSaved, problem: true);
+    say(
+      e is ShopChangedException ? l10n.shopChangedMeanwhile : failed ?? l10n.setupNotSaved,
+      problem: true,
+    );
     return false;
   } finally {
     slow.cancel();

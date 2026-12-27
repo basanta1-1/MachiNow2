@@ -1016,5 +1016,6 @@
   },
   "saveWaiting": "No answer from the server yet. Keep the app open: this is sent as soon as you're connected.",
   "statusNotSaved": "Not saved. Customers still see your last status. Try again.",
-  "outsideHoursWarning": "It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup."
+  "outsideHoursWarning": "It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.",
+  "shopChangedMeanwhile": "The shop just changed its details. Check them again before you approve."
 }

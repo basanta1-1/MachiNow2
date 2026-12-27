@@ -186,7 +186,7 @@ class _SetupScreenState extends State<SetupScreen> {
     setState(() => _saving = true);
     final saved = await saveWithFeedback(
       context,
-      () => _saveAll(updated),
+      () => _saveAll(updated, openedWith: base),
       done: _isNew ? context.l10n.sentForReview : context.l10n.setupSaved,
     );
     if (!mounted) return;
@@ -198,14 +198,15 @@ class _SetupScreenState extends State<SetupScreen> {
   }
 
   /// The shop first: its photos may only be added once it exists.
-  Future<void> _saveAll(Restaurant updated) async {
+  Future<void> _saveAll(Restaurant updated, {required Restaurant openedWith}) async {
     final permit = _permitPhoto;
     final storefront = _storefrontPhoto;
-    await widget.state.saveMyRestaurant(updated);
-    if (permit != null) await widget.state.setCheckPhoto(_id, CheckPhoto.permit, permit);
-    if (storefront != null) {
-      await widget.state.setCheckPhoto(_id, CheckPhoto.storefront, storefront);
-    }
+    await widget.state.saveMyRestaurant(updated, openedWith: openedWith);
+    final photosSaved =
+        (permit == null || await widget.state.setCheckPhoto(_id, CheckPhoto.permit, permit)) &&
+        (storefront == null ||
+            await widget.state.setCheckPhoto(_id, CheckPhoto.storefront, storefront));
+    if (!photosSaved) throw Exception('a photo for the check was not saved');
   }
 
   @override

@@ -78,8 +78,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     // its own.
     void moveOldContacts(Iterable<Restaurant> shops) {
       for (final r in shops) {
-        if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) continue;
-        unawaited(_moveContactOnce(r.id));
+        unawaited(_moveOldContact(r));
       }
     }
 
@@ -179,14 +178,10 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   }
 
   @override
-  Future<void> update(Restaurant before, Restaurant after) async {
+  Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}}) async {
     final id = after.id;
-    // The rules refuse any change to a shop that still has its numbers in the
-    // public document, so those move out first.
-    if (!_contacts.containsKey(id) && (before.phone.isNotEmpty || before.permitNumber.isNotEmpty)) {
-      await _moveContactOnce(id);
-    }
-    final changes = changedFields(before, after);
+    await _moveOldContact(before);
+    final changes = changedFields(before, after, always: always);
     final contact = ShopContact.of(after);
     final batch = _db.batch();
     var empty = true;
@@ -203,6 +198,31 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     if (!empty) await batch.commit();
   }
 
+  /// A transaction, so an owner's edit can't slip in between the check and
+  /// the approval. It needs a connection; offline it fails.
+  @override
+  Future<void> approve(Restaurant seen) async {
+    final id = seen.id;
+    await _moveOldContact(seen);
+    final approved = await _db.runTransaction((transaction) async {
+      final data = (await transaction.get(_shops.doc(id))).data();
+      final contact = (await transaction.get(_contactDocs.doc(id))).data();
+      final shop = data == null ? null : _read(id, data);
+      final saved = shop == null || contact == null
+          ? shop
+          : withContact(shop, ShopContact.fromJson(contact));
+      if (saved == null || changesCheckedDetails(seen, saved)) return false;
+      transaction.update(_shops.doc(id), {
+        'review': ReviewStatus.approved.name,
+        'isVerified': true,
+      });
+      return true;
+    });
+    // Thrown out here: on the web, an exception loses its type on its way out
+    // of a transaction.
+    if (!approved) throw const ShopChangedException();
+  }
+
   @override
   Future<void> remove(String id) {
     final batch = _db.batch()
@@ -211,10 +231,14 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     return batch.commit();
   }
 
-  Future<void> _moveContactOnce(String id) => _moves[id] ??= _moveContact(id);
-
   /// Shops saved before `shopContacts` existed have their numbers in the
-  /// public document. Moves them out, once per shop and run of the app.
+  /// public document, and the rules refuse any other change until they have
+  /// moved out. Done once per shop and run of the app.
+  Future<void> _moveOldContact(Restaurant r) async {
+    if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) return;
+    await (_moves[r.id] ??= _moveContact(r.id));
+  }
+
   Future<void> _moveContact(String id) async {
     try {
       await _db.runTransaction((transaction) async {
@@ -286,17 +310,12 @@ Map<String, Object?> publicShopData(Restaurant r) => {
   'permitNumber': '',
 };
 
-/// The public fields that differ between two versions of a shop. A null value
-/// means the field is gone (the owner emptied it).
-Map<String, Object?> changedFields(Restaurant before, Restaurant after) {
-  final was = publicShopData(before);
-  final now = publicShopData(after);
-  bool same(Object? a, Object? b) => a is List && b is List ? listEquals(a, b) : a == b;
-  return {
-    for (final key in {...was.keys, ...now.keys})
-      if (!same(was[key], now[key])) key: now[key],
-  };
-}
+/// The public fields to write when a shop goes from [before] to [after].
+Map<String, Object?> changedFields(
+  Restaurant before,
+  Restaurant after, {
+  Set<String> always = const {},
+}) => changesBetween(publicShopData(before), publicShopData(after), always: always);
 
 /// The shop with its private details filled back in, for its owner and the
 /// admin. Everyone else has no [contact] and gets what the public document has.

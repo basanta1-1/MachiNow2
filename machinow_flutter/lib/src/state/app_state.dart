@@ -680,10 +680,15 @@ class AppState extends ChangeNotifier {
   ///
   /// Editing setup (name, seats, hours) is not a status update, so it keeps
   /// the old update time: an outdated status stays marked as outdated.
-  Future<void> saveMyRestaurant(Restaurant edited) async {
+  ///
+  /// [openedWith] is the shop as the form showed it at first. Only answers that
+  /// differ from it are saved, so a form left open undoes nobody's changes.
+  Future<void> saveMyRestaurant(Restaurant edited, {Restaurant? openedWith}) async {
     final before = restaurantById(edited.id);
     final isNew = before == null;
-    final restaurant = isNew ? edited : edited.keepingLiveStateOf(before);
+    final restaurant = isNew || openedWith == null
+        ? edited
+        : before.withChanges(changesBetween(openedWith.toJson(), edited.toJson()));
     // New shops, rejected ones saved again, and approved ones whose name,
     // place or contact changed all wait for an admin check.
     final needsReview =
@@ -695,7 +700,12 @@ class AppState extends ChangeNotifier {
         : restaurant;
     await (isNew
         ? _repository.upsert(toSave.copyWith(createdAt: now).touched(now))
-        : _repository.update(before, toSave));
+        : _repository.update(
+            before,
+            toSave,
+            // Said outright: this phone may not know yet that it was approved.
+            always: needsReview ? const {'review', 'isVerified'} : const {},
+          ));
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
@@ -714,7 +724,7 @@ class AppState extends ChangeNotifier {
     _undoStack.add(tap);
     if (_undoStack.length > _maxUndoSteps) _undoStack.removeAt(0);
     try {
-      await _repository.update(current, next.touched(now));
+      await _repository.update(current, next.touched(now), always: Restaurant.liveFields);
     } on Exception {
       _undoStack.remove(tap);
       notifyListeners();
@@ -728,7 +738,11 @@ class AppState extends ChangeNotifier {
     final tap = _undoStack.removeLast();
     try {
       // Undo is a fresh update too: customers should see it as current.
-      await _repository.update(current, current.withoutTap(tap.before, tap.after).touched(now));
+      await _repository.update(
+        current,
+        current.withoutTap(tap.before, tap.after).touched(now),
+        always: Restaurant.liveFields,
+      );
     } on Exception {
       _undoStack.add(tap);
       notifyListeners();
@@ -753,7 +767,7 @@ class AppState extends ChangeNotifier {
   Future<void> approveShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.update(r, r.copyWith(review: ReviewStatus.approved, isVerified: true));
+    await _repository.approve(r);
   }
 
   /// Admin: labels a made-up shop, so nobody mistakes it for a real one.
@@ -766,7 +780,11 @@ class AppState extends ChangeNotifier {
   Future<void> rejectShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.update(r, r.copyWith(review: ReviewStatus.rejected, isVerified: false));
+    await _repository.update(
+      r,
+      r.copyWith(review: ReviewStatus.rejected, isVerified: false),
+      always: const {'review', 'isVerified'},
+    );
   }
 
   // Photos

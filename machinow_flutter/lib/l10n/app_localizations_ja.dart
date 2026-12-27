@@ -1793,4 +1793,7 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get outsideHoursWarning =>
       '登録した営業時間外のため、お客様には「営業時間外」と表示されています。営業中の場合は「設定を編集」で営業時間を変更してください。';
+
+  @override
+  String get shopChangedMeanwhile => 'お店の情報が変更されました。もう一度確認してから承認してください。';
 }
