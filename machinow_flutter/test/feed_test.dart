@@ -157,7 +157,7 @@ void main() {
     });
   });
 
-  testWidgets('the Feed tab shows posts and double-tap likes one', (tester) async {
+  testWidgets('the Today tab shows posts and double-tap likes one', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -165,10 +165,10 @@ void main() {
     await tester.pumpWidget(MachiNowApp(state: state));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Feed'));
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
     expect(find.byType(FeedView), findsOneWidget);
-    expect(find.text("Today's posts".toUpperCase()), findsOneWidget);
+    expect(find.text("Today's posts"), findsOneWidget);
 
     final caption = find.textContaining('jhol momo', findRichText: true);
     await tester.scrollUntilVisible(caption, 300, scrollable: find.byType(Scrollable).first);
@@ -187,7 +187,7 @@ void main() {
     state.dispose();
   });
 
-  testWidgets('a story ring on Explore opens the shop\'s posts full screen', (tester) async {
+  testWidgets('a story ring on Today opens the shop\'s posts full screen', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -195,6 +195,8 @@ void main() {
     await tester.pumpWidget(MachiNowApp(state: state));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
     final rings = find.byWidgetPredicate((w) => w is ShopAvatar && w.ring);
     expect(rings, findsWidgets);
     await tester.tap(rings.first);

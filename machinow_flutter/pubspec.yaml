@@ -35,19 +35,20 @@ flutter:
   uses-material-design: true
   assets:
     # Loaded by lib/main.dart after the first screen, not before it.
-    - assets/fonts/NotoSansJP-400.ttf
+    - assets/fonts/ZenKakuJP-500.ttf
+    - assets/fonts/ZenKakuJP-700.ttf
   fonts:
+    - family: ZenKaku
+      fonts:
+        - asset: assets/fonts/ZenKaku-400.ttf
+        - asset: assets/fonts/ZenKaku-500.ttf
+          weight: 500
+        - asset: assets/fonts/ZenKaku-700.ttf
+          weight: 700
+    # Only for letters Zen Kaku lacks, such as the ō in a romanised name.
     - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-400.ttf
-        - asset: assets/fonts/PlusJakartaSans-500.ttf
-          weight: 500
         - asset: assets/fonts/PlusJakartaSans-600.ttf
-          weight: 600
-        - asset: assets/fonts/PlusJakartaSans-700.ttf
-          weight: 700
-        - asset: assets/fonts/PlusJakartaSans-800.ttf
-          weight: 800
     - family: AppEmoji
       fonts:
         - asset: assets/fonts/NotoColorEmoji-subset.ttf
@@ -62,5 +63,5 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: assets/icon/app_icon.png
-    background_color: "#F7F4EF"
-    theme_color: "#C2532B"
+    background_color: "#FAF6EE"
+    theme_color: "#B5451F"

@@ -191,6 +191,28 @@ class Restaurant {
         !closedOn(yesterday) && _servesAt(minutes + _dayMinutes);
   }
 
+  /// Open as far as anyone can tell: its staff said so lately, or its posted
+  /// hours do.
+  bool isSurelyOpen(DateTime now) => switch (statusAt(now)) {
+    LiveStatus.closed || LiveStatus.noLiveData => false,
+    LiveStatus.outdated => openHours.isNotEmpty,
+    _ => true,
+  };
+
+  /// Someone walking in now gets a seat, as far as the shop has said: "Seats
+  /// free", or counted seats that nobody is waiting for.
+  bool hasSeatsNow(DateTime now) => switch (statusAt(now)) {
+    LiveStatus.seatsFree => true,
+    LiveStatus.normal || LiveStatus.busy => countsSeats && canSitNow,
+    _ => false,
+  };
+
+  /// How long a status counts as confirmed. Older ones are still shown, but
+  /// say that they may have changed.
+  static const confirmedFor = Duration(minutes: 30);
+
+  bool isConfirmed(DateTime now) => updatedAt != null && now.difference(updatedAt!) <= confirmedFor;
+
   static const _dayMinutes = 24 * 60;
 
   bool _servesAt(int minutes) {
@@ -223,7 +245,8 @@ class Restaurant {
   LiveStatus _countedStatus() {
     if (seats > 0 && seatsTaken >= seats) return LiveStatus.full;
     if (peopleWaiting > 0) return LiveStatus.busy;
-    if (seats <= 0) return LiveStatus.normal;
+    // Counting without a number of seats says nothing about free ones.
+    if (seats <= 0) return LiveStatus.busy;
     final share = seatsTaken / seats;
     if (share >= busyShare) return LiveStatus.busy;
     if (share >= normalShare) return LiveStatus.normal;
@@ -576,8 +599,7 @@ bool isValidOpenHours(List<int> hours) {
 /// free doesn't alert again on every update.
 bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
   if (before == null) return false;
-  return before.statusAt(now) != LiveStatus.seatsFree &&
-      after.statusAt(now) == LiveStatus.seatsFree;
+  return !before.hasSeatsNow(now) && after.hasSeatsNow(now);
 }
 
 /// Sort order for status: places you can sit at right away first.

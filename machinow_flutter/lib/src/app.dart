@@ -45,13 +45,6 @@ class MachiNowApp extends StatelessWidget {
         'dark' => ThemeMode.dark,
         _ => ThemeMode.system,
       },
-      // On tablets and desktop browsers keep a phone-width column, centred.
-      builder: (context, child) => ColoredBox(
-        color: context.palette.canvas,
-        child: Center(
-          child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
-        ),
-      ),
       home: _RoleGate(state: state),
     );
   }
@@ -68,9 +61,9 @@ class _RoleGate extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) => switch (state.role) {
-        null => WelcomeScreen(state: state),
+        null => ReadableWidth(child: WelcomeScreen(state: state)),
         UserRole.customer => HomeShell(state: state),
-        UserRole.owner => OwnerHome(state: state),
+        UserRole.owner => ReadableWidth(child: OwnerHome(state: state)),
       },
     );
   }

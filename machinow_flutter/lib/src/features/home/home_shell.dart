@@ -9,7 +9,6 @@ import '../../theme/app_theme.dart';
 import '../customer/customer_view.dart';
 import '../customer/saved_view.dart';
 import '../feed/feed_view.dart';
-import '../settings/settings_view.dart';
 
 /// The app's frame: the current tab and the bottom bar. Also shows
 /// "seats free now" alerts for saved restaurants.
@@ -48,7 +47,7 @@ class _HomeShellState extends State<HomeShell> {
           duration: const Duration(seconds: 8),
           content: Row(
             children: [
-              const Icon(Icons.notifications_active_rounded, color: Colors.white),
+              Icon(Icons.notifications_active_rounded, color: context.palette.canvas),
               const SizedBox(width: Insets.md),
               Expanded(child: Text(context.l10n.seatAlert(restaurant.name))),
             ],
@@ -71,41 +70,93 @@ class _HomeShellState extends State<HomeShell> {
           bottom: false,
           child: switch (state.tab) {
             AppTab.explore => CustomerView(state: state),
-            AppTab.feed => FeedView(state: state),
-            AppTab.saved => SavedView(state: state),
-            AppTab.settings => SettingsView(state: state),
+            AppTab.feed => ReadableWidth(child: FeedView(state: state)),
+            AppTab.saved => ReadableWidth(child: SavedView(state: state)),
           },
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: state.tab.index,
-          onDestinationSelected: (i) => state.selectTab(AppTab.values[i]),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.explore_outlined),
-              selectedIcon: const Icon(Icons.explore_rounded),
-              label: l10n.navExplore,
+        bottomNavigationBar: HomeTabs(
+          current: state.tab,
+          onSelect: state.selectTab,
+          tabs: {
+            AppTab.explore: (l10n.navExplore, 0),
+            AppTab.feed: (l10n.navFeed, 0),
+            AppTab.saved: (l10n.navSaved, state.savedBadgeCount),
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// The bottom bar: words, with a line over the current one.
+class HomeTabs extends StatelessWidget {
+  const HomeTabs({super.key, required this.current, required this.onSelect, required this.tabs});
+
+  final AppTab current;
+  final ValueChanged<AppTab> onSelect;
+
+  /// Name and number of news per tab.
+  final Map<AppTab, (String, int)> tabs;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Material(
+      color: palette.canvas,
+      shape: Border(top: BorderSide(color: palette.line)),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Row(
+              children: [
+                for (final MapEntry(key: tab, value: (label, news)) in tabs.entries)
+                  Expanded(child: _tab(context, tab, label, news)),
+              ],
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.local_fire_department_outlined),
-              selectedIcon: const Icon(Icons.local_fire_department_rounded),
-              label: l10n.navFeed,
-            ),
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: state.savedBadgeCount > 0,
-                label: Text('${state.savedBadgeCount}'),
-                backgroundColor: AppColors.hotPink,
-                child: const Icon(Icons.favorite_border_rounded),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(BuildContext context, AppTab tab, String label, int news) {
+    final palette = context.palette;
+    final selected = tab == current;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: () => onSelect(tab),
+        child: Center(
+          heightFactor: 1,
+          child: Container(
+            padding: const EdgeInsets.only(top: 14, bottom: 4),
+            margin: const EdgeInsets.only(bottom: 14),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(color: selected ? palette.brand : Colors.transparent, width: 3),
               ),
-              selectedIcon: const Icon(Icons.favorite_rounded),
-              label: l10n.navSaved,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              selectedIcon: const Icon(Icons.settings_rounded),
-              label: l10n.navSettings,
+            child: Badge(
+              isLabelVisible: news > 0,
+              label: Text('$news'),
+              backgroundColor: palette.brand,
+              textColor: palette.onBrand,
+              textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              largeSize: 20,
+              offset: const Offset(14, -6),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  color: selected ? palette.ink : palette.inkMuted,
+                ),
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );

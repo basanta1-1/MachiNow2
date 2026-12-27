@@ -27,7 +27,7 @@ class PostPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.dynamic_feed_rounded, color: AppColors.brand),
+              Icon(Icons.dynamic_feed_rounded, color: context.palette.brand),
               const SizedBox(width: Insets.sm),
               Text(
                 l10n.postPanelTitle,
@@ -243,7 +243,7 @@ class _PhotoPicker extends StatelessWidget {
         color: palette.brandSoft,
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Corners.md),
-          side: BorderSide(color: AppColors.brand.withValues(alpha: 0.45), width: 1.5),
+          side: BorderSide(color: context.palette.brand.withValues(alpha: 0.45), width: 1.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -253,7 +253,7 @@ class _PhotoPicker extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.add_a_photo_rounded, size: 36, color: AppColors.brand),
+                Icon(Icons.add_a_photo_rounded, size: 36, color: context.palette.brand),
                 const SizedBox(height: Insets.sm),
                 Text(
                   l10n.postAddPhoto,

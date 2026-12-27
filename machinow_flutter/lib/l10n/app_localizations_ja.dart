@@ -21,7 +21,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get seatAlertView => '見る';
 
   @override
-  String get searchHint => 'カレー、モモ、ビリヤニ、店名で検索…';
+  String get searchHint => '料理・店名・エリア';
 
   @override
   String get clearSearch => '検索をクリア';
@@ -72,14 +72,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get restoreSamples => 'サンプルのお店を元に戻す';
-
-  @override
-  String updatedAgo(String ago) {
-    return '$agoに更新';
-  }
-
-  @override
-  String get notJoinedShort => '未参加';
 
   @override
   String get noLongerListed => 'このお店は掲載されていません。';
@@ -178,10 +170,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get notVerifiedNote =>
-      'MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。通常1日以内に確認します。';
-
-  @override
   String get outdatedWarning =>
       '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
@@ -234,13 +222,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get notSure => 'わからない';
 
   @override
-  String get liveNow => 'MachiNow に掲載されました';
-
-  @override
   String get setupSaved => '設定を保存しました';
-
-  @override
-  String get editSetupTitle => '設定を編集';
 
   @override
   String get restaurantName => '店名';
@@ -360,20 +342,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String badgeSeatsTakenOf(int seats, int taken) {
-    return '$taken/$seats席 使用中';
-  }
-
-  @override
-  String get badgeSeatsAvailable => '空席あり';
-
-  @override
-  String get badgeGettingBusy => '混雑中';
-
-  @override
-  String get badgeAllTaken => '満席';
-
-  @override
   String get sentenceSeatsFree => 'いま空席があります';
 
   @override
@@ -450,19 +418,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get navExplore => 'さがす';
+  String get navExplore => '近く';
 
   @override
-  String get navFeed => 'フィード';
+  String get navFeed => '今日';
 
   @override
-  String get feedTitle => 'フィード';
+  String get feedTitle => '今日';
 
   @override
   String get feedSubtitle => '近くのお店の今日のおすすめと空席';
-
-  @override
-  String get feedSeatsFreeNow => 'いま空席あり';
 
   @override
   String get feedFromSaved => '保存したお店から';
@@ -475,7 +440,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get feedEmptyBody =>
-      'フィードには、お店の今日のおすすめやお得情報が届きます。空席が出たお店も1時間表示されます。投稿は24時間で消えます。';
+      'ここには、お店の今日のおすすめやお得情報が届きます。空席が出たお店も1時間表示されます。投稿は24時間で消えます。';
 
   @override
   String get feedSeatsFreeCaption => 'いま空席があります。今すぐどうぞ！';
@@ -496,7 +461,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get postKindNews => 'お知らせ';
 
   @override
-  String get postPanelTitle => 'フィードに投稿';
+  String get postPanelTitle => '「今日」に投稿';
 
   @override
   String get postPanelBody => '今日のおすすめやお得情報をシェアしましょう。近くのお客さんに24時間表示されます。';
@@ -627,34 +592,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get permitNumber => '飲食店営業許可番号（任意）';
 
   @override
-  String get permitHint => '営業許可証に書かれた番号です。MachiNow運営だけが見ます。';
-
-  @override
-  String get permitInvalid => '番号だけを入力してください。';
-
-  @override
   String get permitPhoto => '営業許可証の写真';
 
   @override
   String get storefrontPhoto => 'お店の外観の写真';
-
-  @override
-  String get settingsHeaderStyle => 'ヘッダーのデザイン';
-
-  @override
-  String get styleSunset => '夕焼け';
-
-  @override
-  String get styleSakura => '桜';
-
-  @override
-  String get styleMatcha => '抹茶';
-
-  @override
-  String get styleIndigo => '藍';
-
-  @override
-  String get styleMarigold => 'マリーゴールド';
 
   @override
   String get shortLinkNote =>
@@ -813,7 +754,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get faqOwnerA3 =>
-      'お店の画面の「フィードに投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。';
+      'お店の画面の「『今日』に投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。';
 
   @override
   String get faqOwnerQ4 => 'お店の状況を変えられるのは誰？';
@@ -833,23 +774,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get navSettings => '設定';
-
-  @override
-  String get heroHiAnon => 'こんにちは 👋';
-
-  @override
-  String get heroTitle => '今日はどこで食べる？';
-
-  @override
-  String heroSeatsFree(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '近くの$count軒に空席あり',
-      zero: 'いま空席のあるお店はありません',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get saveTooltip => '保存';
@@ -1178,7 +1102,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get photoRequiredMissing => '必須：審査に送るには写真を追加してください';
 
   @override
-  String get postNeedsPhoto => '投稿するには写真を追加してください。フィードの投稿には写真が必要です。';
+  String get postNeedsPhoto => '投稿するには写真を追加してください。投稿には写真が必要です。';
 
   @override
   String get postPhotoRequired => '必須';
@@ -1313,12 +1237,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致';
 
   @override
-  String get sortNearestShort => '近い順';
-
-  @override
-  String get sortSeatsFreeShort => '空席順';
-
-  @override
   String get exploreNoSignIn => 'ログインせずに使う';
 
   @override
@@ -1389,9 +1307,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String adminSeats(int count) {
     return '$count席';
   }
-
-  @override
-  String get appTagLive => '東京';
 
   @override
   String get settingsPrivacyPolicy => 'プライバシーポリシー';
@@ -1506,15 +1421,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get signInDifferentAccount => '別のアカウントでした。削除したいアカウントでログインしてください。';
 
   @override
-  String get resultsNearestYou => '現在地から近い順';
-
-  @override
-  String get resultsNearestShibuya => '渋谷駅から近い順';
-
-  @override
-  String get resultsFreeFirst => '空席あり優先・近い順';
-
-  @override
   String clearFilters(int count) {
     return '絞り込みを解除（$count）';
   }
@@ -1527,11 +1433,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get filterNoMatch => 'まだ該当するお店がありません';
-
-  @override
-  String moreTags(int count) {
-    return '+$count';
-  }
 
   @override
   String get locating => '現在地を確認中…';
@@ -1690,7 +1591,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get feedRefresh => '更新';
 
   @override
-  String get feedUpToDate => 'フィードは最新です。';
+  String get feedUpToDate => '最新の情報です。';
 
   @override
   String get feedRefreshFailed => '更新できませんでした。通信状況を確認してもう一度お試しください。';
@@ -1796,4 +1697,73 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shopChangedMeanwhile => 'お店の情報が変更されました。もう一度確認してから承認してください。';
+
+  @override
+  String get homeChecking => '空席を確認中…';
+
+  @override
+  String homeSeatsFree(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'いま空席のあるお店が$count軒',
+      zero: 'いま空席を確認できるお店はありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String headSeatsFree(int count) {
+    return '空席$count席';
+  }
+
+  @override
+  String get headNotConfirmed => '空席は未確認';
+
+  @override
+  String get headNoLiveSeats => '空席情報なし';
+
+  @override
+  String headOpensAt(String time) {
+    return '準備中・$time開店';
+  }
+
+  @override
+  String headOpensOn(String day, String time) {
+    return '準備中・$day曜$time開店';
+  }
+
+  @override
+  String headWait(String wait) {
+    return '$wait待ち';
+  }
+
+  @override
+  String confirmedAgo(String ago) {
+    return '$agoに確認';
+  }
+
+  @override
+  String mayHaveChanged(String ago) {
+    return '$agoの情報・変わっている場合があります';
+  }
+
+  @override
+  String get askBeforeYouGo => 'お出かけ前にお店へご確認ください';
+
+  @override
+  String walkTime(int minutes) {
+    return '徒歩$minutes分';
+  }
+
+  @override
+  String get filterOpenNow => '営業中';
+
+  @override
+  String get homeOthers => '営業時間外・未確認のお店';
+
+  @override
+  String headWaitMinutes(int minutes) {
+    return '約$minutes分待ち';
+  }
 }

@@ -81,10 +81,10 @@ void main() {
 
   test('every cuisine has its own cover look and an emoji', () {
     for (final tag in cuisineTags) {
-      expect(cuisineLook(tag).emoji, isNotEmpty, reason: tag);
+      expect(cuisineEmoji(tag), isNotEmpty, reason: tag);
     }
-    expect(restaurantLook(['Indian', 'Momo']).emoji, '🥟');
-    expect(restaurantLook([]).emoji, '🍽');
+    expect(restaurantEmoji(['Indian', 'Momo']), '🥟');
+    expect(restaurantEmoji([]), '🍽');
   });
 
   test('a phone can report a shop only once', () async {

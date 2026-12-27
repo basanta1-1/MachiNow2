@@ -35,8 +35,8 @@ void main() {
 
   test('formatAgo', () {
     expect(formatAgo(en, now, now), 'just now');
-    expect(formatAgo(en, now.subtract(const Duration(minutes: 5)), now), '5m ago');
-    expect(formatAgo(en, now.subtract(const Duration(hours: 3)), now), '3h ago');
+    expect(formatAgo(en, now.subtract(const Duration(minutes: 5)), now), '5 min ago');
+    expect(formatAgo(en, now.subtract(const Duration(hours: 3)), now), '3 h ago');
     expect(formatAgo(en, null, now), 'never');
     expect(formatAgo(ja, now.subtract(const Duration(minutes: 5)), now), '5分前');
   });

@@ -7,7 +7,6 @@ import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/domain/shop_checks.dart';
 import 'package:machinow/src/services/status_shortcuts.dart';
 import 'package:machinow/src/state/app_state.dart';
-import 'package:machinow/src/theme/header_styles.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
@@ -189,14 +188,6 @@ void main() {
       final ids = state.nearbyRestaurants(query: 'momos').map((r) => r.id).toSet();
       expect(ids, containsAll(['sample-2', 'sample-4', 'sample-6']));
       expect(state.nearbyRestaurants(query: 'jhol').single.id, 'sample-2');
-    });
-
-    test('header style is remembered and reset by Delete my data', () async {
-      expect(state.headerStyle, HeaderStyle.sunset);
-      await state.setHeaderStyle(HeaderStyle.matcha);
-      expect(state.headerStyle, HeaderStyle.matcha);
-      await state.deleteCustomerData();
-      expect(state.headerStyle, HeaderStyle.sunset);
     });
 
     test('permit and storefront photos are kept for the admin', () async {

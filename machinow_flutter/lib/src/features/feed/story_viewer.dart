@@ -118,6 +118,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
           fit: StackFit.expand,
           children: [
             RestaurantCover(
+              shopId: r.id,
               cuisines: r.cuisines,
               photo: state.postPhoto(post) ?? state.photoOf(r.id),
               emojiSize: 120,
@@ -148,7 +149,12 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                     const SizedBox(height: Insets.md),
                     Row(
                       children: [
-                        ShopAvatar(cuisines: r.cuisines, photo: state.photoOf(r.id), size: 36),
+                        ShopAvatar(
+                          shopId: r.id,
+                          cuisines: r.cuisines,
+                          photo: state.photoOf(r.id),
+                          size: 36,
+                        ),
                         const SizedBox(width: Insets.sm),
                         Expanded(
                           child: Text(
@@ -192,7 +198,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                               onPressed: () => state.toggleLike(post.id),
                               icon: Icon(
                                 liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: liked ? AppColors.hotPink : Colors.white,
+                                color: liked ? context.palette.brand : Colors.white,
                                 size: 30,
                               ),
                             );
@@ -280,21 +286,21 @@ class PostKindLabel extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: const BoxDecoration(
-        gradient: AppColors.sunset,
-        borderRadius: BorderRadius.all(Corners.pill),
+      decoration: BoxDecoration(
+        color: context.palette.brand,
+        borderRadius: const BorderRadius.all(Corners.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: Colors.white),
+          Icon(icon, size: 16, color: context.palette.onBrand),
           const SizedBox(width: 6),
           Flexible(
             child: Text(
               postKindLabel(context.l10n, kind),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              style: TextStyle(color: context.palette.onBrand, fontWeight: FontWeight.w800),
             ),
           ),
         ],

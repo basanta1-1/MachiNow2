@@ -17,7 +17,6 @@ import '../domain/place_filters.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
-import '../theme/header_styles.dart';
 import '../services/account_service.dart';
 import '../services/location_service.dart';
 import '../services/maps_links.dart';
@@ -29,7 +28,7 @@ import '../services/share_service.dart';
 enum SortOrder { nearest, seatsFreeFirst }
 
 /// The tabs in the bottom bar.
-enum AppTab { explore, feed, saved, settings }
+enum AppTab { explore, feed, saved }
 
 /// Who is using the app. Picked once on the welcome screen.
 enum UserRole { customer, owner }
@@ -178,14 +177,6 @@ class AppState extends ChangeNotifier {
     _refreshAppearance();
   }
 
-  /// The look of the Explore header (gradient and pattern).
-  HeaderStyle get headerStyle => HeaderStyle.byName(_session.headerStyle);
-
-  Future<void> setHeaderStyle(HeaderStyle style) async {
-    await _session.setHeaderStyle(style == HeaderStyle.fallback ? null : style.name);
-    notifyListeners();
-  }
-
   Future<void> setTheme(String? theme) async {
     await _session.setTheme(theme);
     _refreshAppearance();
@@ -309,7 +300,6 @@ class AppState extends ChangeNotifier {
     await _session.clearCustomerData();
     await _reports.clear();
     await _posts.clearLikes();
-    await _session.setHeaderStyle(null);
     _refreshAppearance();
     notifyListeners();
   }
@@ -341,8 +331,8 @@ class AppState extends ChangeNotifier {
     double distance(Restaurant r) =>
         r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
     int byDistance(Restaurant a, Restaurant b) => distance(a).compareTo(distance(b));
-    int byStatus(Restaurant a, Restaurant b) =>
-        seatsFreeFirstRank(a.statusAt(at)).compareTo(seatsFreeFirstRank(b.statusAt(at)));
+    int rank(Restaurant r) => r.hasSeatsNow(at) ? 0 : seatsFreeFirstRank(r.statusAt(at));
+    int byStatus(Restaurant a, Restaurant b) => rank(a).compareTo(rank(b));
     matches.sort(switch (sort) {
       SortOrder.nearest => byDistance,
       SortOrder.seatsFreeFirst => (a, b) {
@@ -385,9 +375,14 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Places with free seats confirmed a short while ago. The live app leaves
+  /// out made-up shops: this number is a promise.
   int get seatsFreeCount {
     final at = now;
-    return _restaurants.where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree).length;
+    return _restaurants
+        .where((r) => r.isApproved && r.hasSeatsNow(at) && r.isConfirmed(at))
+        .where((r) => !isLive || !r.isDemo)
+        .length;
   }
 
   double distanceTo(Restaurant r) =>
@@ -479,7 +474,7 @@ class AppState extends ChangeNotifier {
     // Automatic "seats free now" cards, so the Feed is never empty.
     for (final r in visible.values) {
       final updated = r.updatedAt;
-      if (updated == null || r.statusAt(at) != LiveStatus.seatsFree) continue;
+      if (updated == null || !r.hasSeatsNow(at)) continue;
       if (at.difference(updated) > seatsFreeCardFor) continue;
       final fromSaved = saved.contains(r.id);
       (fromSaved ? top : rest).add((restaurant: r, post: null, at: updated, fromSaved: fromSaved));

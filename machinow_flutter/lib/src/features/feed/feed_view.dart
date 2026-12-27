@@ -11,6 +11,7 @@ import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../../widgets/shop_avatar.dart';
 import '../customer/customer_view.dart';
+import '../settings/settings_view.dart';
 import 'story_viewer.dart';
 
 /// The Feed: today's specials and live "seats free" moments, Instagram
@@ -44,7 +45,7 @@ class FeedView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           l10n.feedTitle,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 30),
+                          style: Theme.of(context).textTheme.displaySmall,
                         ),
                       ),
                       IconButton(
@@ -52,6 +53,7 @@ class FeedView extends StatelessWidget {
                         onPressed: () => _refresh(context),
                         icon: const Icon(Icons.refresh_rounded),
                       ),
+                      SettingsButton(state: state),
                     ],
                   ),
                   const SizedBox(height: 2),
@@ -145,6 +147,7 @@ class _StoriesRow extends StatelessWidget {
                   child: Column(
                     children: [
                       ShopAvatar(
+                        shopId: r.id,
                         cuisines: r.cuisines,
                         photo: state.photoOf(r.id),
                         size: 68,
@@ -204,6 +207,7 @@ class FeedCard extends StatelessWidget {
             child: Row(
               children: [
                 ShopAvatar(
+                  shopId: r.id,
                   cuisines: r.cuisines,
                   photo: state.photoOf(r.id),
                   ring: hasStory,
@@ -263,10 +267,10 @@ class FeedCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   RestaurantCover(
+                    shopId: r.id,
                     cuisines: r.cuisines,
                     photo: state.postPhoto(post) ?? state.photoOf(r.id),
                     emojiSize: 96,
-                    decorations: false,
                   ),
                   Positioned(left: Insets.md, bottom: Insets.md, child: PostKindLabel(post.kind)),
                 ],
@@ -352,6 +356,7 @@ class _SeatsFreeCard extends StatelessWidget {
             child: Row(
               children: [
                 ShopAvatar(
+                  shopId: r.id,
                   cuisines: r.cuisines,
                   photo: state.photoOf(r.id),
                   size: 48,
@@ -424,7 +429,7 @@ class _LikeButton extends StatelessWidget {
             onPressed: () => state.toggleLike(post.id),
             icon: Icon(
               liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: liked ? AppColors.hotPink : null,
+              color: liked ? context.palette.brand : null,
             ),
           ),
         ),
@@ -454,7 +459,7 @@ class _SaveIcon extends StatelessWidget {
         onPressed: () => RestaurantActions.toggleSave(context, state, restaurant),
         icon: Icon(
           saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
-          color: saved ? AppColors.brand : null,
+          color: saved ? context.palette.brand : null,
         ),
       ),
     );

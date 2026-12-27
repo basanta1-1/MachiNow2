@@ -10,7 +10,7 @@
     }
   },
   "seatAlertView": "View",
-  "searchHint": "Search curry, momo, biryani, a name…",
+  "searchHint": "Dish, restaurant or area",
   "clearSearch": "Clear search",
   "filterAll": "All",
   "filterSeatsFree": "Seats free",
@@ -34,15 +34,6 @@
   "restore": "Restore",
   "previewNote": "Preview version: restaurants and numbers are samples.",
   "restoreSamples": "Restore sample restaurants",
-  "updatedAgo": "Updated {ago}",
-  "@updatedAgo": {
-    "placeholders": {
-      "ago": {
-        "type": "String"
-      }
-    }
-  },
-  "notJoinedShort": "Hasn't joined yet",
   "noLongerListed": "This restaurant is no longer listed.",
   "directions": "Directions",
   "notifyMe": "Notify me",
@@ -94,7 +85,6 @@
       }
     }
   },
-  "notVerifiedNote": "Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. This usually takes less than a day.",
   "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
   "levelSeatsFree": "Seats free",
   "levelGettingBusy": "Getting busy",
@@ -131,9 +121,7 @@
   },
   "waitTimeOptional": "Wait time (optional)",
   "notSure": "Not sure",
-  "liveNow": "You're live on MachiNow",
   "setupSaved": "Setup saved",
-  "editSetupTitle": "Edit setup",
   "restaurantName": "Restaurant name",
   "enterName": "Enter your restaurant's name",
   "area": "Area",
@@ -192,20 +180,6 @@
       }
     }
   },
-  "badgeSeatsTakenOf": "{taken}/{seats} seats taken",
-  "@badgeSeatsTakenOf": {
-    "placeholders": {
-      "seats": {
-        "type": "int"
-      },
-      "taken": {
-        "type": "int"
-      }
-    }
-  },
-  "badgeSeatsAvailable": "Seats available",
-  "badgeGettingBusy": "Getting busy",
-  "badgeAllTaken": "All seats taken",
   "sentenceSeatsFree": "Seats available now",
   "sentenceGettingBusy": "Getting busy, you may wait a little",
   "sentenceFull": "All seats taken right now",
@@ -267,7 +241,7 @@
   },
   "agoNever": "never",
   "agoJustNow": "just now",
-  "agoMinutes": "{minutes}m ago",
+  "agoMinutes": "{minutes} min ago",
   "@agoMinutes": {
     "placeholders": {
       "minutes": {
@@ -275,7 +249,7 @@
       }
     }
   },
-  "agoHours": "{hours}h ago",
+  "agoHours": "{hours} h ago",
   "@agoHours": {
     "placeholders": {
       "hours": {
@@ -307,22 +281,21 @@
       }
     }
   },
-  "navExplore": "Explore",
-  "navFeed": "Feed",
-  "feedTitle": "Feed",
+  "navExplore": "Nearby",
+  "navFeed": "Today",
+  "feedTitle": "Today",
   "feedSubtitle": "Today's specials and live seats near you",
-  "feedSeatsFreeNow": "Seats free now",
   "feedFromSaved": "From your saved spots",
   "feedNearby": "Near you",
   "feedEmptyTitle": "Nothing posted yet",
-  "feedEmptyBody": "The Feed is where restaurants post today's specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.",
+  "feedEmptyBody": "This is where restaurants post today's specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.",
   "feedSeatsFreeCaption": "Seats free right now. Walk over!",
   "feedLike": "Like",
   "postKindSpecial": "Today's special",
   "postKindOffer": "Deal",
   "postKindNewDish": "New dish",
   "postKindNews": "News",
-  "postPanelTitle": "Post to the Feed",
+  "postPanelTitle": "Post to Today",
   "postPanelBody": "Share today's special or a deal. Nearby customers see it for 24 hours.",
   "postPanelPending": "Customers see your posts once your shop is approved.",
   "postNew": "New post",
@@ -378,16 +351,8 @@
   "insightSaves": "Saves",
   "insightsPreviewNote": "Preview: counts taps on this phone. At launch you'll see everyone's.",
   "permitNumber": "Business permit number (optional)",
-  "permitHint": "From your 飲食店営業許可証. Only the MachiNow team sees it.",
-  "permitInvalid": "Just the number, please.",
   "permitPhoto": "Photo of your business permit",
   "storefrontPhoto": "Photo of your shop front",
-  "settingsHeaderStyle": "Header style",
-  "styleSunset": "Sunset",
-  "styleSakura": "Sakura",
-  "styleMatcha": "Matcha",
-  "styleIndigo": "Indigo",
-  "styleMarigold": "Marigold",
   "shortLinkNote": "Short links are checked by our team. For an exact pin, open your place in Google Maps on a computer and paste the long link.",
   "useLinkPin": "Use the pin from this link",
   "pinFarFromLink": "Your pin is {meters} m from your Google Maps place. Use the pin from the link, or pin again at the shop.",
@@ -456,23 +421,13 @@
   "faqOwnerQ2": "Why can't customers see my shop yet?",
   "faqOwnerA2": "New shops are checked by our team first, usually within a day. We may call the number on your Google Maps listing. Adding your permit and a storefront photo makes it faster.",
   "faqOwnerQ3": "How do I post today's special?",
-  "faqOwnerA3": "On your shop screen, under Post to the Feed, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.",
+  "faqOwnerA3": "On your shop screen, under Post to Today, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.",
   "faqOwnerQ4": "Who can change my shop's status?",
   "faqOwnerA4": "Only people signed in to your shop's account. Customers can never change it.",
   "faqOwnerQ5": "What do the numbers in Your shop mean?",
   "faqOwnerA5": "Views: people who opened your page. Directions: people who asked for the way. Shares and saves: people who sent your shop to a friend or saved it.",
   "navSaved": "Saved",
   "navSettings": "Settings",
-  "heroHiAnon": "Hey there 👋",
-  "heroTitle": "Where are we eating?",
-  "heroSeatsFree": "{count, plural, =0{No seats free nearby right now} =1{1 place nearby has seats free} other{{count} places nearby have seats free}}",
-  "@heroSeatsFree": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "saveTooltip": "Save",
   "unsaveTooltip": "Remove from saved",
   "savedTitle": "Saved spots",
@@ -642,7 +597,7 @@
   "setupMissing": "Some required details are missing. Check the fields marked in red.",
   "photoRequired": "Required",
   "photoRequiredMissing": "Required: add a photo to send for review",
-  "postNeedsPhoto": "Add a photo to post. Every post on the Feed has one.",
+  "postNeedsPhoto": "Add a photo to post. Every post has one.",
   "postPhotoRequired": "Required",
   "moreOptions": "More",
   "welcomeHeadline": "Live seats at Nepali and Indian spots near you",
@@ -711,8 +666,6 @@
   },
   "adminNoMapsLink": "No Maps link given",
   "adminChecklist": "Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.",
-  "sortNearestShort": "Nearest",
-  "sortSeatsFreeShort": "Free first",
   "exploreNoSignIn": "Explore without signing in",
   "logInOrSignUp": "Log in or sign up",
   "customerAccountWhy": "No account needed. An account keeps your saved spots on every phone, and you'll need one to reserve a seat later.",
@@ -749,7 +702,6 @@
       }
     }
   },
-  "appTagLive": "TOKYO",
   "settingsPrivacyPolicy": "Privacy policy",
   "settingsTerms": "Terms of use",
   "signedInAs": "Signed in as {account}",
@@ -805,9 +757,6 @@
   "deleteAccountPassword": "Your password",
   "deleteAccountDone": "Your account was deleted",
   "signInDifferentAccount": "That was a different account. Sign in with the account you want to delete.",
-  "resultsNearestYou": "Nearest to you first",
-  "resultsNearestShibuya": "Nearest to Shibuya first",
-  "resultsFreeFirst": "Seats free first, then nearest",
   "clearFilters": "{count, plural, =1{Clear filter} other{Clear {count} filters}}",
   "@clearFilters": {
     "placeholders": {
@@ -819,14 +768,6 @@
   "filterUnder1000": "Under ¥1,000",
   "filterLateNight": "Late night",
   "filterNoMatch": "No restaurant matches this yet",
-  "moreTags": "+{count}",
-  "@moreTags": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "locating": "Finding you…",
   "youAreNear": "You're near {area}",
   "@youAreNear": {
@@ -954,7 +895,7 @@
   "adminMarkDemo": "Mark as demo",
   "adminUnmarkDemo": "Remove demo label",
   "feedRefresh": "Refresh",
-  "feedUpToDate": "The Feed is up to date.",
+  "feedUpToDate": "Everything is up to date.",
   "feedRefreshFailed": "Couldn't refresh. Check your connection and try again.",
   "ownerIntroFree": "Free for restaurants. No card needed.",
   "ownerIntroHow": "How to get your shop on MachiNow",
@@ -1017,5 +958,86 @@
   "saveWaiting": "No answer from the server yet. Keep the app open: this is sent as soon as you're connected.",
   "statusNotSaved": "Not saved. Customers still see your last status. Try again.",
   "outsideHoursWarning": "It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.",
-  "shopChangedMeanwhile": "The shop just changed its details. Check them again before you approve."
+  "shopChangedMeanwhile": "The shop just changed its details. Check them again before you approve.",
+  "homeChecking": "Checking seats…",
+  "homeSeatsFree": "{count, plural, =0{No confirmed free seats right now} =1{1 place has free seats} other{{count} places have free seats}}",
+  "@homeSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headSeatsFree": "{count, plural, =1{1 seat free} other{{count} seats free}}",
+  "@headSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headNotConfirmed": "Seats not confirmed",
+  "headNoLiveSeats": "No live seat info",
+  "headOpensAt": "Closed, opens {time}",
+  "@headOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headOpensOn": "Closed, opens {day} {time}",
+  "@headOpensOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headWait": "{wait} wait",
+  "@headWait": {
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedAgo": "Confirmed {ago}",
+  "@confirmedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mayHaveChanged": "{ago}, may have changed",
+  "@mayHaveChanged": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "askBeforeYouGo": "Ask the shop before you go",
+  "walkTime": "{minutes} min walk",
+  "@walkTime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "filterOpenNow": "Open now",
+  "homeOthers": "Closed or not confirmed",
+  "headWaitMinutes": "About {minutes} min wait",
+  "@headWaitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

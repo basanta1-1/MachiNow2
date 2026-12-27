@@ -22,7 +22,7 @@
 
   <!-- For the loading screen; Flutter puts its own in place when it starts. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#D9542A">
+  <meta name="theme-color" content="#FAF6EE">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,33 +41,38 @@
 
   <!-- Shown at once, while the app itself (a few MB) downloads. -->
   <style>
-    html, body { margin: 0; height: 100%; background: #D9542A; }
+    html, body { margin: 0; height: 100%; background: #FAF6EE; }
     #splash {
       position: fixed; inset: 0; z-index: 10;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px; box-sizing: border-box; text-align: center; color: #fff;
-      font: 600 16px/1.5 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: linear-gradient(135deg, #FFA43A 0%, #D9542A 55%, #FF4D7E 100%);
+      padding: 24px; box-sizing: border-box; text-align: center; color: #211C18;
+      font: 500 16px/1.5 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: #FAF6EE;
       transition: opacity .25s;
     }
     #splash.done { opacity: 0; pointer-events: none; }
-    #splash img { width: 88px; height: 88px; border-radius: 24px; }
-    #splash .name { margin: 16px 0 0; font-size: 28px; font-weight: 800; letter-spacing: -.5px; }
+    #splash img { width: 88px; height: 88px; border-radius: 12px; }
+    #splash .name { margin: 16px 0 0; font-size: 28px; font-weight: 700; }
     #splash .bar {
       width: 140px; height: 4px; margin: 24px 0 16px; border-radius: 4px;
-      overflow: hidden; background: rgba(255, 255, 255, .3);
+      overflow: hidden; background: #DDD3C4;
     }
     #splash .bar i {
-      display: block; width: 40%; height: 100%; border-radius: 4px; background: #fff;
+      display: block; width: 40%; height: 100%; border-radius: 4px; background: #B5451F;
       animation: slide 1.2s ease-in-out infinite;
     }
     #splash p { margin: 0; min-height: 3em; max-width: 320px; }
     #splash button {
-      margin-top: 8px; padding: 12px 24px; border: 0; border-radius: 16px;
-      font: inherit; font-weight: 700; color: #9A3D1C; background: #fff; cursor: pointer;
+      margin-top: 8px; padding: 12px 24px; border: 0; border-radius: 10px;
+      font: inherit; font-weight: 700; color: #fff; background: #B5451F; cursor: pointer;
     }
     #splash [hidden] { display: none; }
     @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #191512; }
+      #splash { color: #F5EEE3; background: #191512; }
+      #splash .bar { background: #3B332C; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #splash { transition: none; }
       #splash .bar i { width: 100%; animation: pulse 2s ease-in-out infinite; }

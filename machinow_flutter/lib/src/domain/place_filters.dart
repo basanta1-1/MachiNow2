@@ -3,20 +3,21 @@ import 'restaurant.dart';
 /// Filters of the same kind widen the list (Curry or Momo); different kinds
 /// narrow it (Seats free and Curry). Diets always narrow: someone who picks
 /// Halal and Vegetarian needs both.
-enum FilterKind { live, saved, dish, diet, cuisine, price, hours }
+enum FilterKind { live, open, saved, dish, diet, cuisine, price, hours }
 
-/// The filter chips on Explore, in order.
+/// The filters on Nearby, in order.
 enum PlaceFilter {
   seatsFree(FilterKind.live),
+  openNow(FilterKind.open),
   saved(FilterKind.saved),
+  halal(FilterKind.diet, 'Halal'),
+  vegetarian(FilterKind.diet, 'Vegetarian'),
   under1000(FilterKind.price),
   lateNight(FilterKind.hours),
   curry(FilterKind.dish, 'Curry'),
   momo(FilterKind.dish, 'Momo'),
   biryani(FilterKind.dish, 'Biryani'),
   setMeals(FilterKind.dish, 'Set meals'),
-  halal(FilterKind.diet, 'Halal'),
-  vegetarian(FilterKind.diet, 'Vegetarian'),
   nepali(FilterKind.cuisine, 'Nepali'),
   indian(FilterKind.cuisine, 'Indian');
 
@@ -37,7 +38,8 @@ enum PlaceFilter {
 
   bool matches(Restaurant r, {required DateTime now, required Set<String> savedIds}) =>
       switch (this) {
-        seatsFree => r.statusAt(now) == LiveStatus.seatsFree,
+        seatsFree => r.hasSeatsNow(now),
+        openNow => r.isSurelyOpen(now),
         saved => savedIds.contains(r.id),
         under1000 => r.priceLevel == 1,
         lateNight => r.isOpenLate,

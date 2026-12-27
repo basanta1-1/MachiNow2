@@ -67,23 +67,7 @@ class _OwnerHomeState extends State<OwnerHome> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.l10n.ownerHomeTitle),
-        actions: [
-          IconButton(
-            tooltip: context.l10n.navSettings,
-            icon: const Icon(Icons.settings_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => Scaffold(
-                  appBar: AppBar(),
-                  body: ListenableBuilder(
-                    listenable: state,
-                    builder: (context, _) => SettingsView(state: state),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
+        actions: [SettingsButton(state: state)],
       ),
       body: ListenableBuilder(
         listenable: state,

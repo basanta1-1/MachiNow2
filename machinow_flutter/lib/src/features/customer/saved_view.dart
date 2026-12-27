@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import 'customer_view.dart';
-import '../feed/story_viewer.dart';
-import 'restaurant_card.dart';
+import '../settings/settings_view.dart';
 
 /// Saved tab: the restaurants the customer hearted, seats-free ones first.
 class SavedView extends StatelessWidget {
@@ -29,7 +26,12 @@ class SavedView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(context.l10n.savedTitle, style: textTheme.headlineSmall),
+                Row(
+                  children: [
+                    Expanded(child: Text(context.l10n.savedTitle, style: textTheme.displaySmall)),
+                    SettingsButton(state: state),
+                  ],
+                ),
                 const SizedBox(height: 4),
                 Text(context.l10n.savedSubtitle, style: TextStyle(color: context.palette.inkMuted)),
               ],
@@ -42,44 +44,18 @@ class SavedView extends StatelessWidget {
             child: _Empty(onExplore: () => state.selectTab(AppTab.explore)),
           )
         else ...[
-          _cards(context, saved),
+          RestaurantRows(state: state, shops: saved),
           if (alertsOnly.isNotEmpty) ...[
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, 0),
               sliver: SliverToBoxAdapter(child: SectionLabel(context.l10n.savedAlertsOnly)),
             ),
-            _cards(context, alertsOnly),
+            RestaurantRows(state: state, shops: alertsOnly),
           ],
         ],
       ],
     );
   }
-
-  Widget _cards(BuildContext context, List<Restaurant> shops) => SliverPadding(
-    padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
-    sliver: SliverList.separated(
-      itemCount: shops.length,
-      separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
-      itemBuilder: (context, i) {
-        final r = shops[i];
-        return RestaurantCard(
-          key: ValueKey(r.id),
-          restaurant: r,
-          distanceMeters: state.distanceTo(r),
-          fromCustomer: state.usingRealLocation,
-          now: state.now,
-          photo: state.photoOf(r.id),
-          onOpenStory: state.todaysPostsOf(r.id).isEmpty
-              ? null
-              : () => openStories(context, state, r),
-          storySeen: !state.hasUnseenStory(r),
-          saved: state.isSaved(r.id),
-          onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
-          onTap: () => openRestaurant(context, state, r.id),
-        );
-      },
-    ),
-  );
 }
 
 class _Empty extends StatelessWidget {
@@ -99,7 +75,7 @@ class _Empty extends StatelessWidget {
             width: 88,
             height: 88,
             decoration: BoxDecoration(color: palette.brandSoft, shape: BoxShape.circle),
-            child: const Icon(Icons.favorite_rounded, size: 44, color: AppColors.hotPink),
+            child: Icon(Icons.favorite_rounded, size: 44, color: context.palette.brand),
           ),
           const SizedBox(height: Insets.lg),
           Text(

@@ -1,20 +1,20 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/insights_store.dart';
-import '../../domain/cuisines.dart';
 import '../../domain/place_filters.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/header_styles.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
-import '../feed/story_viewer.dart';
-import 'restaurant_card.dart';
+import '../settings/settings_view.dart';
+import 'restaurant_row.dart';
 import 'restaurant_detail_screen.dart';
 
-/// Explore tab: a bold header with search, filter chips, then restaurants.
+/// Nearby tab: how many places have seats free, search, filters, restaurants.
 class CustomerView extends StatefulWidget {
   const CustomerView({super.key, required this.state});
 
@@ -43,7 +43,10 @@ class _CustomerViewState extends State<CustomerView> {
     super.dispose();
   }
 
-  void _openDetail(Restaurant restaurant) => openRestaurant(context, state, restaurant.id);
+  /// From here on the list has two columns and the search sits beside the
+  /// headline: tablets and desktop.
+  static const wideFrom = 760.0;
+  static const _maxWidth = 1120.0;
 
   @override
   Widget build(BuildContext context) {
@@ -52,259 +55,235 @@ class _CustomerViewState extends State<CustomerView> {
       filters: _filters,
       sort: state.sortOrder,
     );
+    // Places someone can go to now come first, whatever the sorting.
+    final now = results.where((r) => _isLive(r.statusAt(state.now))).toList();
+    final others = results.where((r) => !_isLive(r.statusAt(state.now))).toList();
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(child: _hero()),
-        SliverPadding(
-          padding: const EdgeInsets.only(top: Insets.lg),
-          sliver: SliverToBoxAdapter(child: _filterChips()),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
-          sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
-        ),
-        if (results.isEmpty)
-          SliverToBoxAdapter(
-            child: !state.hasLoaded
-                ? const Padding(
-                    padding: EdgeInsets.all(Insets.xxl),
-                    child: Center(child: CircularProgressIndicator()),
-                  )
-                : _EmptyResults(
-                    noneYet: !state.restaurants.any((r) => r.isApproved),
-                    filterCount: _filters.length,
-                    onClearFilters: _filters.isEmpty ? null : _clearFilters,
-                    onClearSearch: _query.isEmpty ? null : _clearSearch,
-                  ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-            sliver: SliverList.separated(
-              itemCount: results.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
-              itemBuilder: (context, i) {
-                final r = results[i];
-                return RestaurantCard(
-                  key: ValueKey(r.id),
-                  restaurant: r,
-                  distanceMeters: state.distanceTo(r),
-                  fromCustomer: state.usingRealLocation,
-                  matched: matchedTags(r, query: _query, filters: _filters),
-                  now: state.now,
-                  photo: state.photoOf(r.id),
-                  onOpenStory: state.todaysPostsOf(r.id).isEmpty
-                      ? null
-                      : () => openStories(context, state, r),
-                  storySeen: !state.hasUnseenStory(r),
-                  saved: state.isSaved(r.id),
-                  onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
-                  onTap: () => _openDetail(r),
-                );
-              },
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = constraints.maxWidth >= wideFrom;
+        final side = math.max(0.0, (constraints.maxWidth - _maxWidth) / 2) + (wide ? Insets.lg : 0);
+        final gutter = EdgeInsets.symmetric(horizontal: side);
+        return CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: gutter,
+              sliver: SliverToBoxAdapter(child: _header(wide: wide)),
             ),
-          ),
-        if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
-      ],
+            SliverPadding(
+              padding: gutter,
+              sliver: SliverToBoxAdapter(child: _filterTabs()),
+            ),
+            if (results.isEmpty)
+              SliverToBoxAdapter(
+                child: !state.hasLoaded
+                    ? const Padding(
+                        padding: EdgeInsets.all(Insets.xxl),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    : _EmptyResults(
+                        noneYet: !state.restaurants.any((r) => r.isApproved),
+                        filterCount: _filters.length,
+                        onClearFilters: _filters.isEmpty ? null : _clearFilters,
+                        onClearSearch: _query.isEmpty ? null : _clearSearch,
+                      ),
+              )
+            else ...[
+              SliverPadding(
+                padding: gutter,
+                sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
+              ),
+              if (now.isNotEmpty)
+                SliverPadding(
+                  padding: gutter,
+                  sliver: _rows(now, columns: wide ? 2 : 1),
+                ),
+              if (others.isNotEmpty) ...[
+                SliverPadding(
+                  padding: gutter.add(
+                    const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, 0),
+                  ),
+                  sliver: SliverToBoxAdapter(child: SectionLabel(context.l10n.homeOthers)),
+                ),
+                SliverPadding(
+                  padding: gutter,
+                  sliver: _rows(others, columns: wide ? 2 : 1),
+                ),
+              ],
+            ],
+            if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
+          ],
+        );
+      },
     );
   }
 
-  Widget _hero() {
+  static bool _isLive(LiveStatus status) => switch (status) {
+    LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full => true,
+    LiveStatus.closed || LiveStatus.outdated || LiveStatus.noLiveData => false,
+  };
+
+  Widget _rows(List<Restaurant> shops, {required int columns}) => RestaurantRows(
+    state: state,
+    shops: shops,
+    columns: columns,
+    matched: (r) => matchedTags(r, query: _query, filters: _filters),
+  );
+
+  Widget _header({required bool wide}) {
     final l10n = context.l10n;
-    final seatsFree = state.seatsFreeCount;
-    return HeaderBackground(
-      style: state.headerStyle,
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const BrandMark(size: 32),
-                const SizedBox(width: Insets.sm),
-                const Expanded(
-                  child: Text(
-                    'MachiNow',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: const BoxDecoration(
-                    color: Color(0x2EFFFFFF),
-                    borderRadius: BorderRadius.all(Corners.pill),
-                  ),
-                  child: Text(
-                    state.isLive ? l10n.appTagLive : l10n.appTagPreview,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.lg),
-            Text(
-              l10n.heroHiAnon,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              l10n.heroTitle,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 30,
-                height: 1.1,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.8,
-              ),
-            ),
-            const SizedBox(height: Insets.md),
-            Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                _HeroChip(
-                  icon: Icons.bolt_rounded,
-                  label: l10n.heroSeatsFree(seatsFree),
-                  onTap: seatsFree == 0
-                      ? null
-                      : () => setState(() => _filters.add(PlaceFilter.seatsFree)),
-                ),
-                _HeroChip(
-                  icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
-                  busy: state.isLocating,
-                  label: state.isLocating ? l10n.locating : locationLabel(context, state),
-                  onTap: () => RestaurantActions.locate(context, state),
-                  trailing: state.isLocating
-                      ? null
-                      : state.usingRealLocation
-                      ? l10n.updateLocation
-                      : l10n.useMyLocation,
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.lg),
-            TextField(
-              controller: _searchController,
-              onChanged: (value) => setState(() {
-                // A search replaces the dish picked earlier, so Curry doesn't
-                // hide the momo places. Seats free and the like stay on.
-                if (_query.isEmpty && value.isNotEmpty) {
-                  _filters.removeWhere((f) => f.isFoodChoice);
-                }
-                _query = value;
-              }),
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
-                hintText: l10n.searchHint,
-                border: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Corners.pill),
-                  borderSide: BorderSide.none,
-                ),
-                enabledBorder: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Corners.pill),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Corners.pill),
-                  borderSide: BorderSide(color: Colors.white, width: 2),
-                ),
-                suffixIcon: _query.isEmpty
-                    ? null
-                    : IconButton(
-                        tooltip: l10n.clearSearch,
-                        icon: const Icon(Icons.close_rounded),
-                        onPressed: _clearSearch,
-                      ),
-              ),
-            ),
-          ],
+    final text = Theme.of(context).textTheme;
+    final palette = context.palette;
+    final answer = Semantics(
+      header: true,
+      child: Text(
+        state.hasLoaded ? l10n.homeSeatsFree(state.seatsFreeCount) : l10n.homeChecking,
+        style: text.displaySmall,
+      ),
+    );
+    final place = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(
+          state.isLocating ? l10n.locating : locationLabel(context, state),
+          style: text.bodyMedium?.copyWith(color: palette.inkMuted),
         ),
+        if (!state.isLocating)
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+            ),
+            onPressed: () => RestaurantActions.locate(context, state),
+            child: Text(state.usingRealLocation ? l10n.updateLocation : l10n.useMyLocation),
+          )
+        else
+          const SizedBox(height: 48),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('MachiNow', style: text.titleMedium?.copyWith(color: palette.brandDark)),
+              if (!state.isLive) ...[
+                const SizedBox(width: Insets.sm),
+                Expanded(
+                  child: Text(
+                    l10n.appTagPreview,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(color: palette.inkMuted),
+                  ),
+                ),
+              ] else
+                const Spacer(),
+              SettingsButton(state: state),
+            ],
+          ),
+          if (wide)
+            Padding(
+              padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.md),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [answer, place],
+                    ),
+                  ),
+                  const SizedBox(width: Insets.xl),
+                  Expanded(child: _search()),
+                ],
+              ),
+            )
+          else ...[
+            const SizedBox(height: Insets.xs),
+            answer,
+            place,
+            _search(),
+            const SizedBox(height: Insets.sm),
+          ],
+        ],
       ),
     );
   }
 
+  Widget _search() => TextField(
+    controller: _searchController,
+    onChanged: (value) => setState(() {
+      // A search replaces the dish picked earlier, so Curry doesn't hide the
+      // momo places. Seats free and the like stay on.
+      if (_query.isEmpty && value.isNotEmpty) _filters.removeWhere((f) => f.isFoodChoice);
+      _query = value;
+    }),
+    textInputAction: TextInputAction.search,
+    decoration: InputDecoration(
+      prefixIcon: Icon(Icons.search_rounded, color: context.palette.inkMuted),
+      hintText: context.l10n.searchHint,
+      suffixIcon: _query.isEmpty
+          ? null
+          : IconButton(
+              tooltip: context.l10n.clearSearch,
+              icon: const Icon(Icons.close_rounded),
+              onPressed: _clearSearch,
+            ),
+    ),
+  );
+
   /// "All" and "Seats free" stay put; the rest scrolls beside them, so there
   /// is always a visible way back.
-  Widget _filterChips() {
+  Widget _filterTabs() {
     final useful = state.usefulFilters;
     final scrolling = PlaceFilter.values.where(
       (f) => f != PlaceFilter.seatsFree && (f != PlaceFilter.saved || state.savedIds.isNotEmpty),
     );
-    return Row(
-      children: [
-        const SizedBox(width: Insets.lg),
-        ChoiceChip(
-          label: Text(context.l10n.filterAll),
-          selected: _filters.isEmpty,
-          showCheckmark: false,
-          onSelected: (_) => _clearFilters(),
-        ),
-        const SizedBox(width: Insets.sm),
-        // Seats come and go by the minute, so this one is never greyed out.
-        _chip(PlaceFilter.seatsFree, enabled: true),
-        Container(
-          width: 1,
-          height: 24,
-          margin: const EdgeInsets.only(left: Insets.sm),
-          color: context.palette.line,
-        ),
-        Expanded(
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: Insets.sm, right: Insets.lg),
-            child: Row(
-              spacing: Insets.sm,
-              children: [
-                for (final f in scrolling)
-                  _chip(f, enabled: !state.hasLoaded || useful.contains(f) || _filters.contains(f)),
-              ],
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.palette.line)),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: Insets.lg - FilterTab.gap),
+          FilterTab(
+            label: context.l10n.filterAll,
+            selected: _filters.isEmpty,
+            onTap: _clearFilters,
+          ),
+          // Seats come and go by the minute, so this one is never greyed out.
+          _tab(PlaceFilter.seatsFree, enabled: true),
+          Container(width: 1, height: 20, color: context.palette.line),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final f in scrolling)
+                    _tab(
+                      f,
+                      enabled: !state.hasLoaded || useful.contains(f) || _filters.contains(f),
+                    ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _chip(PlaceFilter filter, {required bool enabled}) {
-    final avatar = switch (filter) {
-      PlaceFilter.seatsFree => Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: StatusStyle.of(context, LiveStatus.seatsFree).foreground,
-          shape: BoxShape.circle,
-        ),
-      ),
-      PlaceFilter.saved => const Icon(Icons.favorite_rounded, size: 16, color: AppColors.hotPink),
-      PlaceFilter.under1000 || PlaceFilter.lateNight => null,
-      _ => Text(cuisineLook(filter.tag!).emoji, style: const TextStyle(fontSize: 16, height: 1)),
-    };
-    return FilterChip(
-      label: Text(filterLabel(context, filter)),
-      avatar: avatar == null || enabled ? avatar : Opacity(opacity: 0.4, child: avatar),
+  Widget _tab(PlaceFilter filter, {required bool enabled}) {
+    final on = _filters.contains(filter);
+    return FilterTab(
+      label: filterLabel(context, filter),
+      selected: on,
       tooltip: enabled ? null : context.l10n.filterNoMatch,
-      selected: _filters.contains(filter),
-      showCheckmark: false,
-      onSelected: enabled
-          ? (on) => setState(() => on ? _filters.add(filter) : _filters.remove(filter))
+      onTap: enabled
+          ? () => setState(() => on ? _filters.remove(filter) : _filters.add(filter))
           : null,
     );
   }
@@ -319,40 +298,29 @@ class _CustomerViewState extends State<CustomerView> {
   Widget _resultsHeader(int count) {
     final palette = context.palette;
     final l10n = context.l10n;
-    final order = switch (state.sortOrder) {
-      SortOrder.seatsFreeFirst => l10n.resultsFreeFirst,
-      SortOrder.nearest when state.usingRealLocation => l10n.resultsNearestYou,
-      SortOrder.nearest => l10n.resultsNearestShibuya,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.resultsCount(count),
-                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
-                  ),
-                  Text(order, style: TextStyle(color: palette.inkMuted, fontSize: 13)),
-                ],
-              ),
-            ),
-            const SizedBox(width: Insets.sm),
-            _SortToggle(value: state.sortOrder, onChanged: state.setSortOrder),
-          ],
-        ),
-        if (_filters.isNotEmpty && count > 0)
-          TextButton.icon(
-            onPressed: _clearFilters,
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            icon: const Icon(Icons.close_rounded, size: 18),
-            label: Text(l10n.clearFilters(_filters.length)),
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: Insets.sm,
+            children: [
+              Text(l10n.resultsCount(count), style: muted),
+              if (_filters.isNotEmpty)
+                TextButton(
+                  onPressed: _clearFilters,
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  child: Text(l10n.clearFilters(_filters.length)),
+                ),
+            ],
           ),
-      ],
+          _SortMenu(value: state.sortOrder, onChanged: state.setSortOrder),
+        ],
+      ),
     );
   }
 }
@@ -367,119 +335,155 @@ void openRestaurant(BuildContext context, AppState state, String id) {
   );
 }
 
-/// Two-way pill: Nearest | Free first. Always visible, one tap, no menu.
-class _SortToggle extends StatelessWidget {
-  const _SortToggle({required this.value, required this.onChanged});
+/// Restaurants under each other, or in two columns with a line under each row.
+class RestaurantRows extends StatelessWidget {
+  const RestaurantRows({
+    super.key,
+    required this.state,
+    required this.shops,
+    this.columns = 1,
+    this.matched,
+  });
+
+  final AppState state;
+  final List<Restaurant> shops;
+  final int columns;
+  final Set<String> Function(Restaurant r)? matched;
+
+  @override
+  Widget build(BuildContext context) => SliverList.builder(
+    itemCount: (shops.length / columns).ceil(),
+    itemBuilder: (context, i) {
+      final row = shops.skip(i * columns).take(columns).toList();
+      if (columns == 1) return _lined(context, _row(context, row.single));
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var c = 0; c < columns; c++) ...[
+              if (c > 0) const SizedBox(width: Insets.xxl),
+              Expanded(
+                child: c < row.length
+                    ? _lined(context, _row(context, row[c]))
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _lined(BuildContext context, Widget child) => DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border(bottom: BorderSide(color: context.palette.line)),
+    ),
+    child: child,
+  );
+
+  Widget _row(BuildContext context, Restaurant r) => RestaurantRow(
+    key: ValueKey(r.id),
+    restaurant: r,
+    distanceMeters: state.distanceTo(r),
+    matched: matched?.call(r) ?? const {},
+    now: state.now,
+    photo: state.photoOf(r.id),
+    saved: state.isSaved(r.id),
+    onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
+    onTap: () => openRestaurant(context, state, r.id),
+  );
+}
+
+/// A filter that is underlined while it is on.
+class FilterTab extends StatelessWidget {
+  const FilterTab({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.tooltip,
+  });
+
+  /// Space on each side of the word, part of the tap area.
+  static const gap = 11.0;
+
+  final String label;
+  final bool selected;
+
+  /// Null greys it out.
+  final VoidCallback? onTap;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final tab = Semantics(
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          margin: const EdgeInsets.symmetric(horizontal: gap),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: selected ? palette.brand : Colors.transparent, width: 3),
+              top: const BorderSide(color: Colors.transparent, width: 3),
+            ),
+          ),
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected
+                  ? palette.ink
+                  : onTap == null
+                  ? palette.inkMuted.withValues(alpha: 0.5)
+                  : palette.inkMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? tab : Tooltip(message: tooltip, child: tab);
+  }
+}
+
+class _SortMenu extends StatelessWidget {
+  const _SortMenu({required this.value, required this.onChanged});
 
   final SortOrder value;
   final ValueChanged<SortOrder> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    Widget segment(SortOrder order, IconData icon, String label) {
-      final selected = value == order;
-      return Semantics(
-        button: true,
-        selected: selected,
-        label: context.l10n.sortTooltip,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => onChanged(order),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: selected ? palette.ink : Colors.transparent,
-              borderRadius: const BorderRadius.all(Corners.pill),
+    final l10n = context.l10n;
+    String label(SortOrder order) => switch (order) {
+      SortOrder.nearest => l10n.sortNearest,
+      SortOrder.seatsFreeFirst => l10n.sortSeatsFree,
+    };
+    return PopupMenuButton<SortOrder>(
+      tooltip: l10n.sortTooltip,
+      initialValue: value,
+      onSelected: onChanged,
+      itemBuilder: (_) => [
+        for (final order in SortOrder.values)
+          PopupMenuItem(value: order, child: Text(label(order))),
+      ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label(value),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: context.palette.ink, fontWeight: FontWeight.w700),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(icon, size: 15, color: selected ? palette.canvas : palette.inkMuted),
-                const SizedBox(width: 5),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: selected ? palette.canvas : palette.inkMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        border: Border.all(color: palette.line),
-        borderRadius: const BorderRadius.all(Corners.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          segment(SortOrder.nearest, Icons.near_me_rounded, context.l10n.sortNearestShort),
-          segment(SortOrder.seatsFreeFirst, Icons.bolt_rounded, context.l10n.sortSeatsFreeShort),
-        ],
-      ),
-    );
-  }
-}
-
-/// A see-through pill on the hero header.
-class _HeroChip extends StatelessWidget {
-  const _HeroChip({
-    required this.icon,
-    required this.label,
-    this.onTap,
-    this.trailing,
-    this.busy = false,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onTap;
-  final String? trailing;
-
-  /// Shows a spinner in place of the icon.
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) {
-    const style = TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13);
-    return Material(
-      color: const Color(0x2EFFFFFF),
-      shape: const StadiumBorder(),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (busy)
-                const SizedBox.square(
-                  dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                )
-              else
-                Icon(icon, size: 16, color: Colors.white),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(label, style: style, overflow: TextOverflow.ellipsis),
-              ),
-              if (trailing case final action?) ...[
-                const Text('  ·  ', style: style),
-                Text(action, style: style.copyWith(decoration: TextDecoration.underline)),
-              ],
-            ],
-          ),
+            const Icon(Icons.arrow_drop_down_rounded),
+          ],
         ),
       ),
     );
@@ -556,7 +560,7 @@ class _Footer extends StatelessWidget {
       child: Text(
         context.l10n.previewNote,
         textAlign: TextAlign.center,
-        style: TextStyle(color: context.palette.inkFaint, fontSize: 13),
+        style: TextStyle(color: context.palette.inkFaint, fontSize: 14),
       ),
     );
   }

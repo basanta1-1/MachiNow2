@@ -103,6 +103,8 @@ class _DetailBody extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 4),
               child: SaveButton(
+                shopName: r.name,
+                background: context.palette.surface,
                 saved: state.isSaved(r.id),
                 onPressed: () => RestaurantActions.toggleSave(context, state, r),
               ),
@@ -142,6 +144,7 @@ class _DetailBody extends StatelessWidget {
           ],
           flexibleSpace: FlexibleSpaceBar(
             background: RestaurantCover(
+              shopId: r.id,
               cuisines: r.cuisines,
               photo: state.photoOf(r.id),
               emojiSize: 84,
@@ -156,6 +159,7 @@ class _DetailBody extends StatelessWidget {
                 children: [
                   if (todaysPosts.isNotEmpty) ...[
                     ShopAvatar(
+                      shopId: r.id,
                       cuisines: r.cuisines,
                       photo: state.photoOf(r.id),
                       size: 52,
@@ -264,27 +268,35 @@ class _InviteCard extends StatelessWidget {
     final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(Insets.lg),
-      decoration: const BoxDecoration(
-        gradient: AppColors.sunset,
-        borderRadius: BorderRadius.all(Corners.lg),
+      decoration: BoxDecoration(
+        color: context.palette.brand,
+        borderRadius: const BorderRadius.all(Corners.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.inviteTitle,
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: context.palette.onBrand,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: Insets.xs),
           Text(
             l10n.inviteBody,
-            style: const TextStyle(color: Colors.white, height: 1.4, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              color: context.palette.onBrand,
+              height: 1.4,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           const SizedBox(height: Insets.md),
           FilledButton.icon(
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.brand,
+              backgroundColor: context.palette.onBrand,
+              foregroundColor: context.palette.brand,
               minimumSize: const Size(0, 44),
             ),
             onPressed: () => RestaurantActions.shareTextAndConfirm(
@@ -516,7 +528,7 @@ class _BusyHours extends StatelessWidget {
                       Container(
                         height: hours.contains(h) ? 36 : 14,
                         decoration: BoxDecoration(
-                          color: hours.contains(h) ? AppColors.saffron : context.palette.fill,
+                          color: hours.contains(h) ? AppColors.mustard : context.palette.fill,
                           borderRadius: const BorderRadius.all(Radius.circular(4)),
                           border: h == currentHour
                               ? Border.all(color: context.palette.ink, width: 1.5)
@@ -539,7 +551,7 @@ class _BusyHours extends StatelessWidget {
           spacing: Insets.lg,
           runSpacing: Insets.xs,
           children: [
-            _Legend(context.l10n.busyLegendBusy, height: 14, color: AppColors.saffron),
+            _Legend(context.l10n.busyLegendBusy, height: 14, color: AppColors.mustard),
             _Legend(context.l10n.busyLegendQuiet, height: 8, color: context.palette.fill),
             if (currentHour >= _firstHour && currentHour <= _lastHour)
               _Legend(context.l10n.busyLegendNow, height: 14, outlined: true),
