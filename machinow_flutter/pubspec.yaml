@@ -34,6 +34,7 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
+    - assets/dishes/
     # Loaded by lib/main.dart after the first screen, not before it.
     - assets/fonts/ZenKakuJP-500.ttf
     - assets/fonts/ZenKakuJP-700.ttf

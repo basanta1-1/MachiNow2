@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app_info.dart';
 import 'package:machinow/src/data/photo_store.dart';
@@ -79,12 +79,11 @@ void main() {
     state.dispose();
   });
 
-  test('every cuisine has its own cover look and an emoji', () {
+  testWidgets('every cuisine has a drawing in the app', (tester) async {
     for (final tag in cuisineTags) {
-      expect(cuisineEmoji(tag), isNotEmpty, reason: tag);
+      final picture = await rootBundle.load('assets/dishes/${dishPicture([tag])}.png');
+      expect(picture.lengthInBytes, greaterThan(0), reason: tag);
     }
-    expect(restaurantEmoji(['Indian', 'Momo']), '🥟');
-    expect(restaurantEmoji([]), '🍽');
   });
 
   test('a phone can report a shop only once', () async {

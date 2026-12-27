@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app.dart';
 import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/features/customer/customer_view.dart';
+import 'package:machinow/src/features/customer/dish_picker.dart';
 import 'package:machinow/src/features/customer/restaurant_row.dart';
 import 'package:machinow/src/features/settings/settings_view.dart';
 import 'package:machinow/src/features/staff/setup_screen.dart';
@@ -75,9 +76,11 @@ void main() {
     final state = await pumpApp(tester);
 
     expect(find.textContaining('Spice Garden'), findsOneWidget);
-    await tester.ensureVisible(find.widgetWithText(FilterTab, 'Biryani'));
+    await tester.ensureVisible(
+      find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterTab, 'Biryani'));
+    await tester.tap(find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Spice Garden'), findsNothing);
     expect(find.textContaining('Biryani Palace'), findsOneWidget);
@@ -399,9 +402,11 @@ void main() {
 
   testWidgets('typing a search clears a dish chip so every match shows', (tester) async {
     final state = await pumpApp(tester);
-    await tester.ensureVisible(find.widgetWithText(FilterTab, 'Biryani'));
+    await tester.ensureVisible(
+      find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterTab, 'Biryani'));
+    await tester.tap(find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'momo');
     await tester.pumpAndSettle();

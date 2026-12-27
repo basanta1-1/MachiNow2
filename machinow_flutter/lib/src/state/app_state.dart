@@ -377,13 +377,12 @@ class AppState extends ChangeNotifier {
 
   /// Places with free seats confirmed a short while ago. The live app leaves
   /// out made-up shops: this number is a promise.
-  int get seatsFreeCount {
-    final at = now;
-    return _restaurants
-        .where((r) => r.isApproved && r.hasSeatsNow(at) && r.isConfirmed(at))
-        .where((r) => !isLive || !r.isDemo)
-        .length;
-  }
+  int get seatsFreeCount => _restaurants.where((r) => r.isApproved && isConfirmedFree(r)).length;
+
+  /// Free seats the shop confirmed lately: what the home screen may promise.
+  /// In the live app a made-up shop never counts.
+  bool isConfirmedFree(Restaurant r) =>
+      r.hasSeatsNow(now) && r.isConfirmed(now) && (!isLive || !r.isDemo);
 
   double distanceTo(Restaurant r) =>
       r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);

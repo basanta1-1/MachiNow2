@@ -270,7 +270,7 @@ class FeedCard extends StatelessWidget {
                     shopId: r.id,
                     cuisines: r.cuisines,
                     photo: state.postPhoto(post) ?? state.photoOf(r.id),
-                    emojiSize: 96,
+                    pictureSize: 190,
                   ),
                   Positioned(left: Insets.md, bottom: Insets.md, child: PostKindLabel(post.kind)),
                 ],

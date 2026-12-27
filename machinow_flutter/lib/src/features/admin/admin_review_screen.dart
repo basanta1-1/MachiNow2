@@ -108,7 +108,7 @@ class _PendingShop extends StatelessWidget {
               shopId: r.id,
               cuisines: r.cuisines,
               photo: state.photoOf(r.id),
-              emojiSize: 44,
+              pictureSize: 90,
             ),
           ),
           Padding(

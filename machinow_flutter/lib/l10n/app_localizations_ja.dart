@@ -1760,6 +1760,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get filterOpenNow => '営業中';
 
   @override
+  String get homeNearestFree => 'いちばん近い空席のあるお店';
+
+  @override
   String get homeOthers => '営業時間外・未確認のお店';
 
   @override

@@ -147,7 +147,7 @@ class _DetailBody extends StatelessWidget {
               shopId: r.id,
               cuisines: r.cuisines,
               photo: state.photoOf(r.id),
-              emojiSize: 84,
+              pictureSize: 176,
             ),
           ),
         ),

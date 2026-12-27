@@ -3232,6 +3232,12 @@ abstract class AppLocalizations {
   /// **'Open now'**
   String get filterOpenNow;
 
+  /// No description provided for @homeNearestFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest with free seats'**
+  String get homeNearestFree;
+
   /// No description provided for @homeOthers.
   ///
   /// In en, this message translates to:

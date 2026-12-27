@@ -1872,6 +1872,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOpenNow => 'Open now';
 
   @override
+  String get homeNearestFree => 'Nearest with free seats';
+
+  @override
   String get homeOthers => 'Closed or not confirmed';
 
   @override

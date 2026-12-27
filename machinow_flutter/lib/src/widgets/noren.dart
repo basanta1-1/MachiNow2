@@ -8,7 +8,7 @@ import '../text/texts.dart';
 import '../theme/app_theme.dart';
 
 /// The cloth a shop hangs over its door: out while it serves, taken in when it
-/// is closed. In lists it carries the shop's dish; a photo replaces the dish.
+/// is closed. The shop's dish is drawn on it; a photo of the shop replaces it.
 class Noren extends StatelessWidget {
   const Noren({
     super.key,
@@ -44,28 +44,23 @@ class Noren extends StatelessWidget {
       );
     }
     final palette = context.palette;
-    final (cloth, ink) = isOut ? norenColors(restaurant.id) : (palette.fill, palette.inkMuted);
     return SizedBox(
       width: size,
       height: size,
       child: CustomPaint(
-        painter: _NorenPainter(cloth: cloth, rod: palette.ink, isOut: isOut),
+        painter: _NorenPainter(
+          cloth: isOut ? norenColors(restaurant.id).$1 : palette.fill,
+          rod: palette.ink,
+          isOut: isOut,
+        ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(size * 0.12, size * 0.13, size * 0.08, size * 0.32),
-          child: Align(
-            alignment: Alignment.topLeft,
-            child: Text(
-              dishOf(context, restaurant),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              // Part of the picture: it keeps its size with large text.
-              textScaler: TextScaler.noScaling,
-              style: TextStyle(
-                color: ink,
-                fontSize: size * 0.145,
-                height: 1.25,
-                fontWeight: FontWeight.w700,
-              ),
+          padding: EdgeInsets.only(top: size * 0.1, bottom: size * 0.08),
+          child: Center(
+            child: DishPicture(
+              dishPictureOf(restaurant),
+              size: size * 0.8,
+              // Nothing is served now, so the dish steps back too.
+              faded: !isOut,
             ),
           ),
         ),
@@ -74,25 +69,49 @@ class Noren extends StatelessWidget {
   }
 }
 
-/// A large noren with anything on it, used once: on the welcome screen.
+/// One of the drawn dishes in assets/dishes/. Decoration: the words beside it
+/// say the same, so screen readers skip it.
+class DishPicture extends StatelessWidget {
+  const DishPicture(this.name, {super.key, required this.size, this.faded = false});
+
+  final String name;
+  final double size;
+  final bool faded;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/dishes/$name.png',
+    width: size,
+    height: size,
+    excludeFromSemantics: true,
+    filterQuality: FilterQuality.medium,
+    opacity: faded ? const AlwaysStoppedAnimation(0.4) : null,
+  );
+}
+
+String dishPictureOf(Restaurant r) => dishPicture(r.cuisines, specialDish: r.specialDish);
+
+/// A large noren with anything on it: the welcome screen and the nearest place
+/// with free seats.
 class NorenCloth extends StatelessWidget {
-  const NorenCloth({super.key, required this.color, required this.child});
+  const NorenCloth({super.key, required this.color, required this.child, this.strips = 96});
 
   final Color color;
+
+  /// How far the strips hang below [child].
+  final double strips;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _NorenPainter(cloth: color, rod: context.palette.ink, isOut: true, large: true),
+    painter: _NorenPainter(cloth: color, rod: context.palette.ink, isOut: true, strips: strips),
     // The strips hang below what is on the cloth.
     child: Padding(
-      padding: const EdgeInsets.only(bottom: _largeStrips),
+      padding: EdgeInsets.only(bottom: strips),
       child: child,
     ),
   );
 }
-
-const _largeStrips = 96.0;
 
 /// The dish a shop is known for: its own special, or its main cuisine.
 String dishOf(BuildContext context, Restaurant r) =>
@@ -110,27 +129,26 @@ String dishOf(BuildContext context, Restaurant r) =>
 }
 
 class _NorenPainter extends CustomPainter {
-  const _NorenPainter({
-    required this.cloth,
-    required this.rod,
-    required this.isOut,
-    this.large = false,
-  });
+  const _NorenPainter({required this.cloth, required this.rod, required this.isOut, this.strips});
 
   final Color cloth;
   final Color rod;
   final bool isOut;
-  final bool large;
+
+  /// Set on a large cloth; a small one is slit for a third of its height.
+  final double? strips;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final hanging = strips;
+    final large = hanging != null;
     final rodHeight = large ? 6.0 : 3.0;
     final slit = large ? 4.0 : 2.0;
     final paint = Paint()..color = cloth;
     final inset = large ? 8.0 : size.width * 0.04;
     final width = size.width - inset * 2;
     if (isOut) {
-      final slitTop = large ? size.height - _largeStrips : size.height * 0.68;
+      final slitTop = hanging != null ? size.height - hanging : size.height * 0.68;
       // One piece at the top, three strips below: drawn, not cut out, so it
       // needs no clipping while the list scrolls.
       canvas.drawRect(Rect.fromLTWH(inset, 0, width, slitTop), paint);
@@ -157,5 +175,5 @@ class _NorenPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_NorenPainter old) =>
-      old.cloth != cloth || old.rod != rod || old.isOut != isOut;
+      old.cloth != cloth || old.rod != rod || old.isOut != isOut || old.strips != strips;
 }

@@ -588,6 +588,7 @@
     }
   },
   "filterOpenNow": "営業中",
+  "homeNearestFree": "いちばん近い空席のあるお店",
   "homeOthers": "営業時間外・未確認のお店",
   "headWaitMinutes": "約{minutes}分待ち",
   "@headWaitMinutes": {

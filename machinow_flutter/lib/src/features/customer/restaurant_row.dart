@@ -43,7 +43,7 @@ class RestaurantRow extends StatelessWidget {
     final status = r.statusAt(now);
     final muted = text.bodySmall?.copyWith(color: palette.inkMuted);
     final note = confirmedText(l10n, r, now);
-    final tags = matched.isEmpty ? r.cuisines.take(1) : r.cuisines.where(matched.contains);
+    final tags = r.cuisines.where(matched.contains);
     return Semantics(
       button: true,
       child: Material(
@@ -84,6 +84,7 @@ class RestaurantRow extends StatelessWidget {
                       // Two short lines rather than one that breaks anywhere.
                       Text(
                         [
+                          if (tags.isEmpty) dishOf(context, r),
                           for (final t in tags) cuisineName(context, t),
                           shortWalkText(l10n, distanceMeters),
                         ].join(' · '),
@@ -104,7 +105,12 @@ class RestaurantRow extends StatelessWidget {
                 if (MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
                   const SizedBox(width: Insets.sm),
                   ExcludeSemantics(
-                    child: Noren(restaurant: r, photo: photo, isOut: status != LiveStatus.closed),
+                    child: Noren(
+                      restaurant: r,
+                      photo: photo,
+                      size: 112,
+                      isOut: status != LiveStatus.closed,
+                    ),
                   ),
                 ],
               ],

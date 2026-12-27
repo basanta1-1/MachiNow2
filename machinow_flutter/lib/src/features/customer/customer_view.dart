@@ -11,6 +11,8 @@ import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../settings/settings_view.dart';
+import 'dish_picker.dart';
+import 'nearest_free_card.dart';
 import 'restaurant_row.dart';
 import 'restaurant_detail_screen.dart';
 
@@ -56,7 +58,8 @@ class _CustomerViewState extends State<CustomerView> {
       sort: state.sortOrder,
     );
     // Places someone can go to now come first, whatever the sorting.
-    final now = results.where((r) => _isLive(r.statusAt(state.now))).toList();
+    final nearest = _nearestFree(results);
+    final now = results.where((r) => r != nearest && _isLive(r.statusAt(state.now))).toList();
     final others = results.where((r) => !_isLive(r.statusAt(state.now))).toList();
 
     return LayoutBuilder(
@@ -72,8 +75,33 @@ class _CustomerViewState extends State<CustomerView> {
             ),
             SliverPadding(
               padding: gutter,
+              sliver: SliverToBoxAdapter(
+                child: DishPicker(
+                  picked: _filters,
+                  available: state.hasLoaded ? state.usefulFilters : null,
+                  onTap: _toggle,
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: gutter,
               sliver: SliverToBoxAdapter(child: _filterTabs()),
             ),
+            if (nearest != null)
+              SliverPadding(
+                padding: gutter.add(
+                  const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xs),
+                ),
+                sliver: SliverToBoxAdapter(
+                  child: NearestFreeCard(
+                    restaurant: nearest,
+                    distanceMeters: state.distanceTo(nearest),
+                    now: state.now,
+                    photo: state.photoOf(nearest.id),
+                    onTap: () => openRestaurant(context, state, nearest.id),
+                  ),
+                ),
+              ),
             if (results.isEmpty)
               SliverToBoxAdapter(
                 child: !state.hasLoaded
@@ -116,6 +144,15 @@ class _CustomerViewState extends State<CustomerView> {
         );
       },
     );
+  }
+
+  /// The place to go to right now, or null when no free seats are confirmed.
+  /// Not while searching: whoever types a name wants that shop first.
+  Restaurant? _nearestFree(List<Restaurant> results) {
+    if (_query.trim().isNotEmpty) return null;
+    final free = results.where(state.isConfirmedFree).toList()
+      ..sort((a, b) => state.distanceTo(a).compareTo(state.distanceTo(b)));
+    return free.firstOrNull;
   }
 
   static bool _isLive(LiveStatus status) => switch (status) {
@@ -240,7 +277,10 @@ class _CustomerViewState extends State<CustomerView> {
   Widget _filterTabs() {
     final useful = state.usefulFilters;
     final scrolling = PlaceFilter.values.where(
-      (f) => f != PlaceFilter.seatsFree && (f != PlaceFilter.saved || state.savedIds.isNotEmpty),
+      (f) =>
+          f != PlaceFilter.seatsFree &&
+          f.kind != FilterKind.dish &&
+          (f != PlaceFilter.saved || state.savedIds.isNotEmpty),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -282,11 +322,13 @@ class _CustomerViewState extends State<CustomerView> {
       label: filterLabel(context, filter),
       selected: on,
       tooltip: enabled ? null : context.l10n.filterNoMatch,
-      onTap: enabled
-          ? () => setState(() => on ? _filters.remove(filter) : _filters.add(filter))
-          : null,
+      onTap: enabled ? () => _toggle(filter) : null,
     );
   }
+
+  void _toggle(PlaceFilter filter) => setState(() {
+    if (!_filters.remove(filter)) _filters.add(filter);
+  });
 
   void _clearFilters() => setState(_filters.clear);
 

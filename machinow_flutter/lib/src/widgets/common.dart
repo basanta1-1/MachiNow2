@@ -6,7 +6,6 @@ import '../domain/cuisines.dart';
 import '../domain/restaurant.dart';
 import '../theme/app_theme.dart';
 import '../text/texts.dart';
-import 'cached_emoji.dart';
 import 'noren.dart';
 
 /// The app's mark: a warm square with a steaming bowl.
@@ -162,18 +161,17 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// A restaurant's cover: the owner's photo, or its dish on a plain cloth colour.
+/// A restaurant's cover: the owner's photo, or its drawn dish on a plain cloth colour.
 ///
-/// Drawn without clip layers (rounded corners come from the decoration) and
-/// with the emoji as a cached bitmap: clipping and color-emoji drawing were
-/// the costliest parts of each scrolled frame on the web.
+/// Drawn without clip layers (rounded corners come from the decoration):
+/// clipping was a costly part of each scrolled frame on the web.
 class RestaurantCover extends StatelessWidget {
   const RestaurantCover({
     super.key,
     required this.shopId,
     required this.cuisines,
     this.photo,
-    this.emojiSize = 56,
+    this.pictureSize = 120,
     this.borderRadius = BorderRadius.zero,
   });
 
@@ -181,7 +179,7 @@ class RestaurantCover extends StatelessWidget {
   final String shopId;
   final List<String> cuisines;
   final Uint8List? photo;
-  final double emojiSize;
+  final double pictureSize;
   final BorderRadius borderRadius;
 
   @override
@@ -207,7 +205,7 @@ class RestaurantCover extends StatelessWidget {
     }
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: borderRadius, color: norenColors(shopId).$1),
-      child: Center(child: CachedEmoji(restaurantEmoji(cuisines), size: emojiSize * 1.25)),
+      child: Center(child: DishPicture(dishPicture(cuisines), size: pictureSize)),
     );
   }
 }

@@ -1031,6 +1031,7 @@
     }
   },
   "filterOpenNow": "Open now",
+  "homeNearestFree": "Nearest with free seats",
   "homeOthers": "Closed or not confirmed",
   "headWaitMinutes": "About {minutes} min wait",
   "@headWaitMinutes": {

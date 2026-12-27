@@ -121,7 +121,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
               shopId: r.id,
               cuisines: r.cuisines,
               photo: state.postPhoto(post) ?? state.photoOf(r.id),
-              emojiSize: 120,
+              pictureSize: 230,
             ),
             // Shades so white text stays readable on any photo.
             const DecoratedBox(

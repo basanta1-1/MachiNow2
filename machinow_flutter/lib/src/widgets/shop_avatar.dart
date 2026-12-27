@@ -41,7 +41,7 @@ class ShopAvatar extends StatelessWidget {
         shopId: shopId,
         cuisines: cuisines,
         photo: photo,
-        emojiSize: inner * 0.42,
+        pictureSize: inner * 0.86,
         borderRadius: BorderRadius.circular(inner),
       ),
     );

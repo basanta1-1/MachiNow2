@@ -37,33 +37,39 @@ const cuisineNamesJa = {
   'Halal': 'ハラール',
 };
 
-/// Emoji per cuisine, for chips and for restaurants that haven't added a photo
-/// yet. The emoji are bundled in the app font.
-const _cuisineEmoji = {
-  'Curry': '🍛',
-  'Indian': '🍛',
-  'Nepali': '🏔',
-  'Momo': '🥟',
-  'Biryani': '🍚',
-  'Dal bhat': '🍲',
-  'Thali': '🍱',
-  'Set meals': '🍱',
-  'Naan': '🫓',
-  'Tandoori': '🍗',
-  'Vegetarian': '🥗',
-  'Halal': '🥙',
-};
-
-String cuisineEmoji(String tag) => _cuisineEmoji[tag] ?? '🍽';
-
-/// The tag that says most about a shop: a dish before a cuisine.
+/// The tag that says most about a shop: a dish before a cuisine, and curry last
+/// among the dishes, since nearly every shop has it.
 String signatureTag(List<String> cuisines) {
-  const preference = ['Momo', 'Biryani', 'Curry', 'Tandoori', 'Thali', 'Dal bhat', 'Naan'];
+  const preference = ['Momo', 'Biryani', 'Tandoori', 'Thali', 'Dal bhat', 'Naan', 'Curry'];
   for (final tag in preference) {
     if (cuisines.contains(tag)) return tag;
   }
   return cuisines.firstOrNull ?? '';
 }
 
-/// The emoji on a restaurant's cover.
-String restaurantEmoji(List<String> cuisines) => cuisineEmoji(signatureTag(cuisines));
+/// Which drawing in assets/dishes/ stands for a shop: its special dish when the
+/// name says what it is, or else its most telling tag. They are drawings, never
+/// photos, so nobody takes one for the shop's own plate.
+String dishPicture(List<String> cuisines, {String specialDish = ''}) {
+  final special = specialDish.toLowerCase();
+  for (final MapEntry(key: picture, value: words) in _pictureWords.entries) {
+    if (words.any(special.contains)) return picture;
+  }
+  return switch (signatureTag(cuisines)) {
+    'Momo' => 'momo',
+    'Biryani' => 'biryani',
+    'Tandoori' => 'tandoori',
+    'Naan' => 'naan',
+    'Curry' => 'curry',
+    _ => 'thali',
+  };
+}
+
+const _pictureWords = {
+  'momo': ['momo', 'モモ'],
+  'biryani': ['biryani', 'biriyani', 'ビリヤニ'],
+  'naan': ['naan', 'nan', 'ナン'],
+  'tandoori': ['tandoori', 'tikka', 'kebab', 'タンドリ', 'ティッカ'],
+  'thali': ['thali', 'dal bhat', 'dhal bhat', 'set', 'ターリー', 'ダルバート', '定食', 'セット'],
+  'curry': ['curry', 'masala', 'カレー', 'マサラ'],
+};

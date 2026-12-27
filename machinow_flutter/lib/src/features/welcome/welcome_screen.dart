@@ -78,8 +78,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   letterSpacing: -0.4,
                                 ),
                               ),
-                              // The slits start below the words.
                               const SizedBox(height: Insets.xl),
+                              const Align(
+                                alignment: Alignment.centerRight,
+                                child: DishPicture('momo', size: 208),
+                              ),
+                              const SizedBox(height: Insets.lg),
                             ],
                           ),
                         ),
@@ -114,14 +118,19 @@ extension on _WelcomeScreenState {
     children: [
       const SizedBox(height: Insets.xxl),
       _RoleCard(
-        emoji: '🍛',
+        picture: const DishPicture('curry', size: 60),
         title: l10n.roleHungry,
         body: l10n.roleHungryBody,
         onTap: () => _pick(UserRole.customer),
       ),
       const SizedBox(height: Insets.md),
       _RoleCard(
-        emoji: '🍽',
+        // The curtain over the shop's own door.
+        picture: NorenCloth(
+          color: context.palette.brand,
+          strips: 18,
+          child: const SizedBox(width: 56, height: 30),
+        ),
         title: l10n.roleOwner,
         body: l10n.roleOwnerBody,
         onTap: () => _pick(UserRole.owner),
@@ -227,13 +236,13 @@ class _ChoicePanel extends StatelessWidget {
 
 class _RoleCard extends StatelessWidget {
   const _RoleCard({
-    required this.emoji,
+    required this.picture,
     required this.title,
     required this.body,
     required this.onTap,
   });
 
-  final String emoji;
+  final Widget picture;
   final String title;
   final String body;
   final VoidCallback onTap;
@@ -251,16 +260,7 @@ class _RoleCard extends StatelessWidget {
           padding: const EdgeInsets.all(Insets.lg),
           child: Row(
             children: [
-              Container(
-                width: 56,
-                height: 56,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: palette.brandSoft,
-                  borderRadius: const BorderRadius.all(Corners.md),
-                ),
-                child: Text(emoji, style: const TextStyle(fontSize: 30, height: 1)),
-              ),
+              SizedBox.square(dimension: 60, child: Center(child: picture)),
               const SizedBox(width: Insets.lg),
               Expanded(
                 child: Column(
