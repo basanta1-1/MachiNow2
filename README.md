@@ -20,11 +20,11 @@ Popular curry and momo shops around Shibuya and Shin-Okubo fill up at lunch and 
 ## Features
 
 **Customers** (no sign-in needed)
-- Nearby restaurants sorted by distance or by "seats free first", with walking time
-- Search by dish in English or Japanese ("momo", "カレー"), plus filter chips for halal, vegetarian and cuisine
-- Restaurant page with live status, posted wait, usual busy hours and a "best time to go" hint
+- Nearby restaurants sorted by distance or by "seats free first", with walking time when it is walkable, measured from the customer or, without location, from Shibuya Station
+- Search by dish in English or Japanese ("momo", "カレー"), plus filters that combine: seats free, price, late night, dish, diet and cuisine
+- Restaurant page with address, hours, phone and a short menu, live status, posted wait, usual busy hours and a "best time to go" hint
 - Directions through Google Maps or Apple Maps, sharing to LINE and other apps
-- Save a restaurant to get an alert when it turns to *Seats free*
+- Save restaurants, and separately turn on an alert for when one turns to *Seats free* (while the app is open)
 - Feed of shop posts (today's special, deals) with Instagram-style story rings
 
 **Restaurant owners** (Google or email sign-in)
@@ -47,9 +47,9 @@ The whole app is available in English and Japanese, with light and dark themes.
 |---|---|
 | App | Flutter 3.50 / Dart 3.14, one codebase for iOS, Android and web |
 | Backend | Firebase Authentication (anonymous, Google, email) and Cloud Firestore (Tokyo region) |
-| Security | Firestore security rules, covered by 56 emulator tests |
+| Security | Firestore security rules, covered by 109 emulator checks |
 | Hosting | Firebase Hosting, deployed by GitHub Actions on every push |
-| CI | GitHub Actions: format, analyze, 124 unit and widget tests, web build |
+| CI | GitHub Actions: format, analyze, 150+ unit and widget tests, web build |
 
 ## Architecture
 

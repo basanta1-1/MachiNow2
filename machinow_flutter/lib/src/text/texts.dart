@@ -1,8 +1,12 @@
 import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../l10n/app_localizations.dart';
 import '../domain/best_time.dart';
+import '../domain/areas.dart';
 import '../domain/cuisines.dart';
+import '../domain/formatters.dart';
+import '../domain/place_filters.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_post.dart';
 
@@ -51,7 +55,8 @@ String formatAgo(AppLocalizations l, DateTime? time, DateTime now) {
 
 /// Short line for list cards, e.g. "16/28 seats taken" or "Getting busy".
 String seatsBadge(AppLocalizations l, Restaurant r) {
-  if (r.countsSeats) return l.badgeSeatsTakenOf(r.seatsTaken, r.seats);
+  // Generated parameters are in alphabetical order: seats, taken.
+  if (r.countsSeats) return l.badgeSeatsTakenOf(r.seats, r.seatsTaken);
   return switch (r.level) {
     QuickLevel.seatsFree => l.badgeSeatsAvailable,
     QuickLevel.gettingBusy => l.badgeGettingBusy,
@@ -95,6 +100,40 @@ String priceDescription(AppLocalizations l, int level) => switch (level) {
 /// Cuisine tags are stored in English; shown in the phone's language.
 String cuisineName(BuildContext context, String tag) =>
     context.isJapanese ? (cuisineNamesJa[tag] ?? tag) : tag;
+
+/// How far, how long on foot (only if anyone would walk it) and from where.
+String distanceText(AppLocalizations l, double meters, {required bool fromCustomer}) {
+  final distance = formatDistance(meters);
+  final minutes = sensibleWalkMinutes(meters);
+  if (fromCustomer) {
+    return minutes == null ? l.distanceFromYou(distance) : l.distanceFromYouWalk(distance, minutes);
+  }
+  return minutes == null
+      ? l.distanceFromShibuya(distance)
+      : l.distanceFromShibuyaWalk(distance, minutes);
+}
+
+/// The same without the walking time, for tight rows.
+String shortDistanceText(AppLocalizations l, double meters, {required bool fromCustomer}) =>
+    fromCustomer
+    ? l.distanceFromYou(formatDistance(meters))
+    : l.distanceFromShibuya(formatDistance(meters));
+
+String areaName(BuildContext context, AreaName area) => context.isJapanese ? area.ja : area.en;
+
+/// Label on a filter chip.
+String filterLabel(BuildContext context, PlaceFilter filter) => switch (filter) {
+  PlaceFilter.seatsFree => context.l10n.filterSeatsFree,
+  PlaceFilter.saved => context.l10n.navSaved,
+  PlaceFilter.under1000 => context.l10n.filterUnder1000,
+  PlaceFilter.lateNight => context.l10n.filterLateNight,
+  _ => cuisineName(context, filter.tag!),
+};
+
+/// Short weekday name, 1 = Monday to 7 = Sunday.
+String weekdayName(BuildContext context, int weekday) =>
+    DateFormat.E(Localizations.localeOf(context).languageCode)
+        .format(DateTime(2024, 1, weekday)); // 1 January 2024 was a Monday.
 
 /// Label on a Feed post, e.g. "Today's special".
 String postKindLabel(AppLocalizations l10n, PostKind kind) => switch (kind) {

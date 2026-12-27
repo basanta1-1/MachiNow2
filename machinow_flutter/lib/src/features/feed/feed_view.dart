@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
-import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_post.dart';
-import '../../services/maps_links.dart';
 import '../../data/insights_store.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
@@ -30,58 +28,88 @@ class FeedView extends StatelessWidget {
     final hasSaved = entries.isNotEmpty && entries.first.fromSaved;
     final firstNearby = entries.indexWhere((e) => !e.fromSaved);
 
-    return CustomScrollView(
-      slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.feedTitle,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 30),
-                ),
-                const SizedBox(height: 2),
-                Text(l10n.feedSubtitle, style: TextStyle(color: context.palette.inkMuted)),
-              ],
-            ),
-          ),
-        ),
-        if (stories.isNotEmpty)
+    return RefreshIndicator(
+      onRefresh: () => _refresh(context),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
           SliverToBoxAdapter(
-            child: _StoriesRow(state: state, shops: stories),
-          ),
-        if (entries.isEmpty)
-          SliverToBoxAdapter(child: _EmptyFeed())
-        else
-          SliverPadding(
-            padding: const EdgeInsets.only(bottom: Insets.xxl),
-            sliver: SliverList.builder(
-              itemCount: entries.length,
-              itemBuilder: (context, i) {
-                final card = FeedCard(state: state, entry: entries[i]);
-                final label = i == 0 && hasSaved
-                    ? l10n.feedFromSaved
-                    : i == firstNearby
-                    ? l10n.feedNearby
-                    : null;
-                if (label == null) return card;
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-                      child: SectionLabel(label),
-                    ),
-                    card,
-                  ],
-                );
-              },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.feedTitle,
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontSize: 30),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.feedRefresh,
+                        onPressed: () => _refresh(context),
+                        icon: const Icon(Icons.refresh_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(l10n.feedSubtitle, style: TextStyle(color: context.palette.inkMuted)),
+                ],
+              ),
             ),
           ),
-      ],
+          if (stories.isNotEmpty)
+            SliverToBoxAdapter(
+              child: _StoriesRow(state: state, shops: stories),
+            ),
+          if (entries.isEmpty)
+            SliverToBoxAdapter(child: _EmptyFeed(state: state))
+          else
+            SliverPadding(
+              padding: const EdgeInsets.only(bottom: Insets.xxl),
+              sliver: SliverList.builder(
+                itemCount: entries.length,
+                itemBuilder: (context, i) {
+                  final card = FeedCard(state: state, entry: entries[i]);
+                  final label = i == 0 && hasSaved
+                      ? l10n.feedFromSaved
+                      : i == firstNearby
+                      ? l10n.feedNearby
+                      : null;
+                  if (label == null) return card;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+                        child: SectionLabel(label),
+                      ),
+                      card,
+                    ],
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
+  }
+
+  Future<void> _refresh(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    String message;
+    try {
+      await state.refreshFeed();
+      message = l10n.feedUpToDate;
+    } on Exception {
+      message = l10n.feedRefreshFailed;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
@@ -156,7 +184,11 @@ class FeedCard extends StatelessWidget {
     final r = entry.restaurant;
     final post = entry.post;
     final now = state.now;
-    final distance = formatDistance(state.distanceTo(r));
+    final distance = shortDistanceText(
+      l10n,
+      state.distanceTo(r),
+      fromCustomer: state.usingRealLocation,
+    );
     void open() => openRestaurant(context, state, r.id);
     final hasStory = state.todaysPostsOf(r.id).isNotEmpty;
     if (post == null) return _SeatsFreeCard(state: state, entry: entry, hasStory: hasStory);
@@ -253,7 +285,7 @@ class FeedCard extends StatelessWidget {
                   icon: const Icon(Icons.send_rounded),
                 ),
                 Link(
-                  uri: MapsLinks.directions(r.latitude, r.longitude),
+                  uri: state.directionsTo(r),
                   target: LinkTarget.blank,
                   builder: (context, followLink) => IconButton(
                     tooltip: l10n.directions,
@@ -261,7 +293,7 @@ class FeedCard extends StatelessWidget {
                       state.recordInsight(r.id, InsightKind.directions);
                       followLink?.call();
                     },
-                    icon: const Icon(Icons.directions_walk_rounded),
+                    icon: const Icon(Icons.directions_rounded),
                   ),
                 ),
                 const Spacer(),
@@ -344,7 +376,7 @@ class _SeatsFreeCard extends StatelessWidget {
                         style: TextStyle(color: style.foreground, fontWeight: FontWeight.w700),
                       ),
                       Text(
-                        '${formatDistance(state.distanceTo(r))} · '
+                        '${shortDistanceText(l10n, state.distanceTo(r), fromCustomer: state.usingRealLocation)} · '
                         '${formatAgo(l10n, entry.at, state.now)}',
                         style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
                       ),
@@ -352,7 +384,7 @@ class _SeatsFreeCard extends StatelessWidget {
                   ),
                 ),
                 Link(
-                  uri: MapsLinks.directions(r.latitude, r.longitude),
+                  uri: state.directionsTo(r),
                   target: LinkTarget.blank,
                   builder: (context, followLink) => IconButton(
                     tooltip: l10n.directions,
@@ -360,7 +392,7 @@ class _SeatsFreeCard extends StatelessWidget {
                       state.recordInsight(r.id, InsightKind.directions);
                       followLink?.call();
                     },
-                    icon: Icon(Icons.directions_walk_rounded, color: style.foreground),
+                    icon: Icon(Icons.directions_rounded, color: style.foreground),
                   ),
                 ),
               ],
@@ -414,7 +446,7 @@ class _SaveIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final saved = state.isFollowing(restaurant.id);
+    final saved = state.isSaved(restaurant.id);
     return Semantics(
       toggled: saved,
       child: IconButton(
@@ -430,6 +462,10 @@ class _SaveIcon extends StatelessWidget {
 }
 
 class _EmptyFeed extends StatelessWidget {
+  const _EmptyFeed({required this.state});
+
+  final AppState state;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -449,7 +485,13 @@ class _EmptyFeed extends StatelessWidget {
             Text(
               context.l10n.feedEmptyBody,
               textAlign: TextAlign.center,
-              style: TextStyle(color: context.palette.inkMuted),
+              style: TextStyle(color: context.palette.inkMuted, height: 1.4),
+            ),
+            const SizedBox(height: Insets.lg),
+            FilledButton.icon(
+              onPressed: () => state.selectTab(AppTab.explore),
+              icon: const Icon(Icons.explore_rounded),
+              label: Text(context.l10n.savedExplore),
             ),
           ],
         ),

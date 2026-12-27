@@ -47,12 +47,24 @@ service cloud.firestore {
       return value == null || value is number;
     }
 
+    // What customers see on the shop's page. All optional, so shops saved by
+    // an older version of the app stay valid.
+    function validShopPage(d) {
+      return isText(d.get('address', ''), 120) && !hasLink(d.get('address', ''))
+        && isText(d.get('menu', ''), 500) && !hasLink(d.get('menu', ''))
+        && d.get('openHours', []) is list && d.get('openHours', []).size() in [0, 2, 4]
+        && d.get('closedDays', []) is list && d.get('closedDays', []).size() <= 7
+        && d.get('showPhone', false) is bool
+        && d.get('isDemo', false) is bool;
+    }
+
     function validShop(d, shopId) {
       return d.keys().hasOnly([
           'id', 'name', 'area', 'cuisines', 'lat', 'lng', 'hasJoined', 'isOpen',
           'updatedAt', 'level', 'countsSeats', 'seats', 'seatsTaken', 'peopleWaiting',
           'waitMinutes', 'busyHours', 'priceLevel', 'isVerified', 'review', 'phone',
-          'mapsUrl', 'createdAt', 'specialDish', 'permitNumber'])
+          'mapsUrl', 'createdAt', 'specialDish', 'permitNumber',
+          'address', 'openHours', 'closedDays', 'menu', 'showPhone', 'isDemo'])
         && d.id == shopId
         && isText(d.name, 60) && d.name.size() > 0
         && isText(d.area, 40)
@@ -69,19 +81,25 @@ service cloud.firestore {
         && d.isVerified is bool
         && d.review in ['pending', 'approved', 'rejected']
         && isText(d.phone, 20) && isText(d.mapsUrl, 300)
-        && isText(d.specialDish, 40) && isText(d.permitNumber, 30);
+        && isText(d.specialDish, 40) && isText(d.permitNumber, 30)
+        && validShopPage(d);
     }
 
     // Name, place and contact are what the admin checks, so changing any of
     // them sends the shop back for review.
     function changesCheckedDetails() {
       return request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['name', 'area', 'lat', 'lng', 'phone', 'mapsUrl', 'permitNumber']);
+        .hasAny(['name', 'area', 'address', 'lat', 'lng', 'phone', 'mapsUrl', 'permitNumber']);
     }
 
     function ownerUpdateKeepsReview() {
       return request.resource.data.isVerified == resource.data.isVerified
           || request.resource.data.isVerified == false;
+    }
+
+    // Only the admin says which shops are made up.
+    function demoLabelUnchanged() {
+      return request.resource.data.get('isDemo', false) == resource.data.get('isDemo', false);
     }
 
     function shopIsApproved(shopId) {
@@ -98,7 +116,8 @@ service cloud.firestore {
         && request.auth.uid == shopId
         && validShop(request.resource.data, shopId)
         && request.resource.data.review == 'pending'
-        && request.resource.data.isVerified == false;
+        && request.resource.data.isVerified == false
+        && request.resource.data.get('isDemo', false) == false;
 
       allow update: if isAdmin() && validShop(request.resource.data, shopId);
 
@@ -106,6 +125,7 @@ service cloud.firestore {
         && request.auth.uid == shopId
         && validShop(request.resource.data, shopId)
         && ownerUpdateKeepsReview()
+        && demoLabelUnchanged()
         && (request.resource.data.review == 'pending'
             || (request.resource.data.review == resource.data.review
                 && !changesCheckedDetails()));

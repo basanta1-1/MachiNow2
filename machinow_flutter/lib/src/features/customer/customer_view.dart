@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/insights_store.dart';
 import '../../domain/cuisines.dart';
+import '../../domain/place_filters.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
@@ -23,29 +24,10 @@ class CustomerView extends StatefulWidget {
   State<CustomerView> createState() => _CustomerViewState();
 }
 
-/// What the chip row filters by. One at a time, like the mock.
-sealed class _Filter {
-  const _Filter();
-}
-
-class _SeatsFreeFilter extends _Filter {
-  const _SeatsFreeFilter();
-}
-
-class _FollowingFilter extends _Filter {
-  const _FollowingFilter();
-}
-
-class _CuisineFilter extends _Filter {
-  const _CuisineFilter(this.cuisine);
-  final String cuisine;
-}
-
 class _CustomerViewState extends State<CustomerView> {
   final _searchController = TextEditingController();
   String _query = '';
-  _Filter? _filter;
-  SortOrder _sort = SortOrder.nearest;
+  final _filters = <PlaceFilter>{};
 
   AppState get state => widget.state;
 
@@ -65,13 +47,10 @@ class _CustomerViewState extends State<CustomerView> {
 
   @override
   Widget build(BuildContext context) {
-    final filter = _filter;
     final results = state.nearbyRestaurants(
       query: _query,
-      seatsFreeOnly: filter is _SeatsFreeFilter,
-      followedOnly: filter is _FollowingFilter,
-      sort: _sort,
-      cuisine: filter is _CuisineFilter ? filter.cuisine : null,
+      filters: _filters,
+      sort: state.sortOrder,
     );
 
     return CustomScrollView(
@@ -92,7 +71,12 @@ class _CustomerViewState extends State<CustomerView> {
                     padding: EdgeInsets.all(Insets.xxl),
                     child: Center(child: CircularProgressIndicator()),
                   )
-                : _EmptyResults(noneYet: !state.restaurants.any((r) => r.isApproved)),
+                : _EmptyResults(
+                    noneYet: !state.restaurants.any((r) => r.isApproved),
+                    filterCount: _filters.length,
+                    onClearFilters: _filters.isEmpty ? null : _clearFilters,
+                    onClearSearch: _query.isEmpty ? null : _clearSearch,
+                  ),
           )
         else
           SliverPadding(
@@ -106,13 +90,15 @@ class _CustomerViewState extends State<CustomerView> {
                   key: ValueKey(r.id),
                   restaurant: r,
                   distanceMeters: state.distanceTo(r),
+                  fromCustomer: state.usingRealLocation,
+                  matched: matchedTags(r, query: _query, filters: _filters),
                   now: state.now,
                   photo: state.photoOf(r.id),
                   onOpenStory: state.todaysPostsOf(r.id).isEmpty
                       ? null
                       : () => openStories(context, state, r),
                   storySeen: !state.hasUnseenStory(r),
-                  saved: state.isFollowing(r.id),
+                  saved: state.isSaved(r.id),
                   onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
                   onTap: () => _openDetail(r),
                 );
@@ -198,15 +184,18 @@ class _CustomerViewState extends State<CustomerView> {
                   label: l10n.heroSeatsFree(seatsFree),
                   onTap: seatsFree == 0
                       ? null
-                      : () => setState(() => _filter = const _SeatsFreeFilter()),
+                      : () => setState(() => _filters.add(PlaceFilter.seatsFree)),
                 ),
                 _HeroChip(
                   icon: state.usingRealLocation ? Icons.my_location_rounded : Icons.place_rounded,
-                  label: state.usingRealLocation
-                      ? l10n.distancesFromYou
-                      : l10n.distancesFromShibuya,
-                  onTap: state.usingRealLocation ? null : state.locateCustomer,
-                  trailing: state.usingRealLocation ? null : l10n.useMyLocation,
+                  busy: state.isLocating,
+                  label: state.isLocating ? l10n.locating : locationLabel(context, state),
+                  onTap: () => RestaurantActions.locate(context, state),
+                  trailing: state.isLocating
+                      ? null
+                      : state.usingRealLocation
+                      ? l10n.updateLocation
+                      : l10n.useMyLocation,
                 ),
               ],
             ),
@@ -214,9 +203,11 @@ class _CustomerViewState extends State<CustomerView> {
             TextField(
               controller: _searchController,
               onChanged: (value) => setState(() {
-                // A search looks through every shop, so a chip picked
-                // earlier (e.g. Curry) doesn't hide the momo places.
-                if (_query.isEmpty && value.isNotEmpty) _filter = null;
+                // A search replaces the dish picked earlier, so Curry doesn't
+                // hide the momo places. Seats free and the like stay on.
+                if (_query.isEmpty && value.isNotEmpty) {
+                  _filters.removeWhere((f) => f.isFoodChoice);
+                }
                 _query = value;
               }),
               textInputAction: TextInputAction.search,
@@ -240,10 +231,7 @@ class _CustomerViewState extends State<CustomerView> {
                     : IconButton(
                         tooltip: l10n.clearSearch,
                         icon: const Icon(Icons.close_rounded),
-                        onPressed: () => setState(() {
-                          _searchController.clear();
-                          _query = '';
-                        }),
+                        onPressed: _clearSearch,
                       ),
               ),
             ),
@@ -253,77 +241,117 @@ class _CustomerViewState extends State<CustomerView> {
     );
   }
 
+  /// "All" and "Seats free" stay put; the rest scrolls beside them, so there
+  /// is always a visible way back.
   Widget _filterChips() {
-    Widget chip({
-      required String label,
-      required bool selected,
-      required _Filter? value,
-      Widget? avatar,
-    }) {
-      return Padding(
-        padding: const EdgeInsets.only(right: Insets.sm),
-        child: ChoiceChip(
-          label: Text(label),
-          avatar: avatar,
-          selected: selected,
+    final useful = state.usefulFilters;
+    final scrolling = PlaceFilter.values.where(
+      (f) => f != PlaceFilter.seatsFree && (f != PlaceFilter.saved || state.savedIds.isNotEmpty),
+    );
+    return Row(
+      children: [
+        const SizedBox(width: Insets.lg),
+        ChoiceChip(
+          label: Text(context.l10n.filterAll),
+          selected: _filters.isEmpty,
           showCheckmark: false,
-          onSelected: (_) => setState(() => _filter = selected && value != null ? null : value),
+          onSelected: (_) => _clearFilters(),
         ),
-      );
-    }
-
-    Widget emoji(String e) => Text(e, style: const TextStyle(fontSize: 16, height: 1));
-
-    final filter = _filter;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-      child: Row(
-        children: [
-          chip(label: context.l10n.filterAll, selected: filter == null, value: null),
-          chip(
-            label: context.l10n.filterSeatsFree,
-            selected: filter is _SeatsFreeFilter,
-            value: const _SeatsFreeFilter(),
-            avatar: Container(
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                color: StatusStyle.of(context, LiveStatus.seatsFree).foreground,
-                shape: BoxShape.circle,
-              ),
+        const SizedBox(width: Insets.sm),
+        // Seats come and go by the minute, so this one is never greyed out.
+        _chip(PlaceFilter.seatsFree, enabled: true),
+        Container(
+          width: 1,
+          height: 24,
+          margin: const EdgeInsets.only(left: Insets.sm),
+          color: context.palette.line,
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.only(left: Insets.sm, right: Insets.lg),
+            child: Row(
+              spacing: Insets.sm,
+              children: [
+                for (final f in scrolling)
+                  _chip(f, enabled: !state.hasLoaded || useful.contains(f) || _filters.contains(f)),
+              ],
             ),
           ),
-          if (state.followedIds.isNotEmpty)
-            chip(
-              label: context.l10n.navSaved,
-              selected: filter is _FollowingFilter,
-              value: const _FollowingFilter(),
-              avatar: const Icon(Icons.favorite_rounded, size: 16, color: AppColors.hotPink),
-            ),
-          for (final cuisine in featuredCuisineFilters)
-            chip(
-              label: cuisineName(context, cuisine),
-              selected: filter is _CuisineFilter && filter.cuisine == cuisine,
-              value: _CuisineFilter(cuisine),
-              avatar: emoji(cuisineLook(cuisine).emoji),
-            ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
+  Widget _chip(PlaceFilter filter, {required bool enabled}) {
+    final avatar = switch (filter) {
+      PlaceFilter.seatsFree => Container(
+        width: 10,
+        height: 10,
+        decoration: BoxDecoration(
+          color: StatusStyle.of(context, LiveStatus.seatsFree).foreground,
+          shape: BoxShape.circle,
+        ),
+      ),
+      PlaceFilter.saved => const Icon(Icons.favorite_rounded, size: 16, color: AppColors.hotPink),
+      PlaceFilter.under1000 || PlaceFilter.lateNight => null,
+      _ => Text(cuisineLook(filter.tag!).emoji, style: const TextStyle(fontSize: 16, height: 1)),
+    };
+    return FilterChip(
+      label: Text(filterLabel(context, filter)),
+      avatar: avatar == null || enabled ? avatar : Opacity(opacity: 0.4, child: avatar),
+      tooltip: enabled ? null : context.l10n.filterNoMatch,
+      selected: _filters.contains(filter),
+      showCheckmark: false,
+      onSelected: enabled
+          ? (on) => setState(() => on ? _filters.add(filter) : _filters.remove(filter))
+          : null,
+    );
+  }
+
+  void _clearFilters() => setState(_filters.clear);
+
+  void _clearSearch() => setState(() {
+    _searchController.clear();
+    _query = '';
+  });
+
   Widget _resultsHeader(int count) {
     final palette = context.palette;
-    return Row(
+    final l10n = context.l10n;
+    final order = switch (state.sortOrder) {
+      SortOrder.seatsFreeFirst => l10n.resultsFreeFirst,
+      SortOrder.nearest when state.usingRealLocation => l10n.resultsNearestYou,
+      SortOrder.nearest => l10n.resultsNearestShibuya,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Text(
-            context.l10n.resultsCount(count),
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.resultsCount(count),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: palette.ink),
+                  ),
+                  Text(order, style: TextStyle(color: palette.inkMuted, fontSize: 13)),
+                ],
+              ),
+            ),
+            const SizedBox(width: Insets.sm),
+            _SortToggle(value: state.sortOrder, onChanged: state.setSortOrder),
+          ],
         ),
-        _SortToggle(value: _sort, onChanged: (value) => setState(() => _sort = value)),
+        if (_filters.isNotEmpty && count > 0)
+          TextButton.icon(
+            onPressed: _clearFilters,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            icon: const Icon(Icons.close_rounded, size: 18),
+            label: Text(l10n.clearFilters(_filters.length)),
+          ),
       ],
     );
   }
@@ -405,12 +433,21 @@ class _SortToggle extends StatelessWidget {
 
 /// A see-through pill on the hero header.
 class _HeroChip extends StatelessWidget {
-  const _HeroChip({required this.icon, required this.label, this.onTap, this.trailing});
+  const _HeroChip({
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.trailing,
+    this.busy = false,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback? onTap;
   final String? trailing;
+
+  /// Shows a spinner in place of the icon.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -426,7 +463,13 @@ class _HeroChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 16, color: Colors.white),
+              if (busy)
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              else
+                Icon(icon, size: 16, color: Colors.white),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(label, style: style, overflow: TextOverflow.ellipsis),
@@ -444,10 +487,18 @@ class _HeroChip extends StatelessWidget {
 }
 
 class _EmptyResults extends StatelessWidget {
-  const _EmptyResults({required this.noneYet});
+  const _EmptyResults({
+    required this.noneYet,
+    required this.filterCount,
+    required this.onClearFilters,
+    required this.onClearSearch,
+  });
 
   /// No shop has joined yet (a brand-new area), not "nothing matches".
   final bool noneYet;
+  final int filterCount;
+  final VoidCallback? onClearFilters;
+  final VoidCallback? onClearSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -472,6 +523,23 @@ class _EmptyResults extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(color: palette.inkMuted),
           ),
+          if (!noneYet) ...[
+            const SizedBox(height: Insets.lg),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Insets.sm,
+              runSpacing: Insets.sm,
+              children: [
+                if (onClearSearch case final clear?)
+                  OutlinedButton(onPressed: clear, child: Text(context.l10n.clearSearch)),
+                if (onClearFilters case final clear?)
+                  OutlinedButton(
+                    onPressed: clear,
+                    child: Text(context.l10n.clearFilters(filterCount)),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

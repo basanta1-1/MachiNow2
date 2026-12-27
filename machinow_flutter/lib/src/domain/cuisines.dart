@@ -9,21 +9,11 @@ const cuisineTags = [
   'Biryani',
   'Dal bhat',
   'Thali',
+  'Set meals',
   'Naan',
   'Tandoori',
   'Vegetarian',
   'Halal',
-];
-
-/// Filter chips on the customer screen, in order.
-const featuredCuisineFilters = [
-  'Curry',
-  'Momo',
-  'Biryani',
-  'Halal',
-  'Vegetarian',
-  'Nepali',
-  'Indian',
 ];
 
 /// "¥", "¥¥", "¥¥¥" for price levels 1-3; empty when not given.
@@ -40,6 +30,7 @@ const cuisineNamesJa = {
   'Biryani': 'ビリヤニ',
   'Dal bhat': 'ダルバート',
   'Thali': 'ターリー',
+  'Set meals': 'セット・定食',
   'Naan': 'ナン',
   'Tandoori': 'タンドリー',
   'Vegetarian': 'ベジタリアン',
@@ -58,6 +49,7 @@ const _cuisineLooks = <String, CuisineLook>{
   'Biryani': (emoji: '🍚', from: 0xFFFFD76A, to: 0xFFF08A24),
   'Dal bhat': (emoji: '🍲', from: 0xFFFFC46B, to: 0xFFC9542C),
   'Thali': (emoji: '🍱', from: 0xFFFFB36B, to: 0xFFB8452E),
+  'Set meals': (emoji: '🍱', from: 0xFFFFC46B, to: 0xFFD9542A),
   'Naan': (emoji: '🫓', from: 0xFFFFE0A3, to: 0xFFE39B4B),
   'Tandoori': (emoji: '🍗', from: 0xFFFF8A65, to: 0xFFC62828),
   'Vegetarian': (emoji: '🥗', from: 0xFFB5E86B, to: 0xFF2E9E5B),

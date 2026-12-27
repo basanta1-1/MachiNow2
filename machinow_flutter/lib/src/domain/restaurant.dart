@@ -45,6 +45,12 @@ class Restaurant {
     this.createdAt,
     this.specialDish = '',
     this.permitNumber = '',
+    this.address = '',
+    this.openHours = const [],
+    this.closedDays = const [],
+    this.menu = '',
+    this.showPhone = false,
+    this.isDemo = false,
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
@@ -113,12 +119,46 @@ class Restaurant {
   /// Food business permit number (飲食店営業許可番号). Only the admin sees it.
   final String permitNumber;
 
+  /// Street address, shown on the shop's page.
+  final String address;
+
+  /// Opening times in minutes after midnight, as [open, close] or, with an
+  /// afternoon break, [open, break starts, break ends, close]. Closing after
+  /// midnight goes past 24:00 (1:30 is 25 * 60 + 30). Empty when not given.
+  final List<int> openHours;
+
+  /// Weekdays the shop is closed, 1 = Monday to 7 = Sunday.
+  final List<int> closedDays;
+
+  /// A short menu, one dish per line with its price ("Chicken momo ¥800").
+  final String menu;
+
+  /// The owner agreed to show [phone] to customers.
+  final bool showPhone;
+
+  /// Made-up shop used to show the app. Only the admin can set it.
+  final bool isDemo;
+
+  static const maxAddressLength = 120;
+  static const maxMenuLength = 500;
+  static const maxMenuLines = 12;
+  static const latestClosing = 30 * 60;
+  static const lateNightFrom = 23 * 60;
+
   static const maxSpecialDishLength = 40;
   static const maxPermitLength = 30;
 
   static const maxPriceLevel = 3;
   static const maxPhoneLength = 20;
   static const maxMapsUrlLength = 300;
+
+  /// Last closing time is 23:00 or later.
+  bool get isOpenLate => openHours.isNotEmpty && openHours.last >= lateNightFrom;
+
+  List<String> get menuLines => [
+    for (final line in menu.split('\n'))
+      if (line.trim().isNotEmpty) line.trim(),
+  ];
 
   bool get isApproved => review == ReviewStatus.approved;
 
@@ -231,20 +271,30 @@ class Restaurant {
 
   static const _ignoredSearchWords = {'restaurant', 'restaurants', 'food', 'near', 'me'};
 
+  static Iterable<String> _searchWords(String query) => query
+      .toLowerCase()
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty && !_ignoredSearchWords.contains(w));
+
+  static bool _hasWord(String text, String word) =>
+      text.contains(word) || text.contains(_singular(word));
+
+  /// The cuisine tags a search hits, so the list can show why a shop matched.
+  Set<String> tagsMatching(String query) {
+    final words = _searchWords(query).toList();
+    return {
+      for (final c in cuisines)
+        if (words.any((w) => _hasWord('$c ${cuisineNamesJa[c] ?? ''}'.toLowerCase(), w))) c,
+    };
+  }
+
   /// Every word of the search must appear in the name, cuisines or area.
   bool matchesSearch(String query) {
     final japanese = cuisines.map((c) => cuisineNamesJa[c] ?? '');
     final haystack = '$name ${cuisines.join(' ')} ${japanese.join(' ')} $area $specialDish'
         .toLowerCase();
-    return query
-        .toLowerCase()
-        .split(RegExp(r'\s+'))
-        .where((w) => w.isNotEmpty && !_ignoredSearchWords.contains(w))
-        .every((w) => haystack.contains(w) || haystack.contains(_singular(w)));
+    return _searchWords(query).every((w) => _hasWord(haystack, w));
   }
-
-  bool servesCuisine(String cuisine) =>
-      cuisines.any((c) => c.toLowerCase() == cuisine.toLowerCase());
 
   double distanceMetersFrom(double fromLatitude, double fromLongitude) {
     const earthRadiusMeters = 6371000.0;
@@ -283,6 +333,12 @@ class Restaurant {
     DateTime? createdAt,
     String? specialDish,
     String? permitNumber,
+    String? address,
+    List<int>? openHours,
+    List<int>? closedDays,
+    String? menu,
+    bool? showPhone,
+    bool? isDemo,
   }) {
     final nextSeats = seats ?? this.seats;
     return Restaurant(
@@ -310,6 +366,12 @@ class Restaurant {
       createdAt: createdAt ?? this.createdAt,
       specialDish: specialDish ?? this.specialDish,
       permitNumber: permitNumber ?? this.permitNumber,
+      address: address ?? this.address,
+      openHours: List.unmodifiable(openHours ?? this.openHours),
+      closedDays: List.unmodifiable(closedDays ?? this.closedDays),
+      menu: menu ?? this.menu,
+      showPhone: showPhone ?? this.showPhone,
+      isDemo: isDemo ?? this.isDemo,
     );
   }
 
@@ -338,6 +400,14 @@ class Restaurant {
     'createdAt': createdAt?.millisecondsSinceEpoch,
     'specialDish': specialDish,
     'permitNumber': permitNumber,
+    // Left out when empty: servers with older rules refuse fields they don't
+    // know, and a shop that doesn't use these must still be able to save.
+    if (address.isNotEmpty) 'address': address,
+    if (openHours.isNotEmpty) 'openHours': openHours,
+    if (closedDays.isNotEmpty) 'closedDays': closedDays,
+    if (menu.isNotEmpty) 'menu': menu,
+    if (showPhone) 'showPhone': true,
+    if (isDemo) 'isDemo': true,
   };
 
   /// Reads saved data defensively: anything missing or out of range falls back
@@ -403,11 +473,34 @@ class Restaurant {
           : null,
       specialDish: readString('specialDish', maxSpecialDishLength),
       permitNumber: readString('permitNumber', maxPermitLength),
+      address: readString('address', maxAddressLength),
+      openHours: switch (readList('openHours').whereType<int>().toList()) {
+        final hours when isValidOpenHours(hours) => List.unmodifiable(hours),
+        _ => const [],
+      },
+      closedDays: List.unmodifiable(
+        readList('closedDays').whereType<int>().where((d) => d >= 1 && d <= 7).toSet().toList()
+          ..sort(),
+      ),
+      menu: readString('menu', maxMenuLength),
+      showPhone: json['showPhone'] == true,
+      isDemo: json['isDemo'] == true,
       busyHours: List.unmodifiable(
         readList('busyHours').whereType<int>().where((h) => h >= 0 && h < 24).toSet(),
       ),
     );
   }
+}
+
+/// Empty, or 2 or 4 times that only go up and end by 6:00 the next morning.
+bool isValidOpenHours(List<int> hours) {
+  if (hours.isEmpty) return true;
+  if (hours.length != 2 && hours.length != 4) return false;
+  if (hours.first < 0 || hours.last > Restaurant.latestClosing) return false;
+  for (var i = 1; i < hours.length; i++) {
+    if (hours[i] <= hours[i - 1]) return false;
+  }
+  return true;
 }
 
 /// True when a followed restaurant has just freed up, so followers should be
@@ -464,6 +557,7 @@ bool containsLink(String text) => RegExp(
 bool changesCheckedDetails(Restaurant before, Restaurant after) =>
     before.name != after.name ||
     before.area != after.area ||
+    before.address != after.address ||
     before.latitude != after.latitude ||
     before.longitude != after.longitude ||
     before.phone != after.phone ||

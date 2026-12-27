@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/app.dart';
@@ -28,7 +29,12 @@ const _backend = String.fromEnvironment('MACHINOW_BACKEND');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final prefs = await SharedPreferences.getInstance();
+  final (prefs, _) = await (
+    SharedPreferences.getInstance(),
+    _backend == 'firebase'
+        ? Firebase.initializeApp(options: MachiNowFirebaseOptions.currentPlatform)
+        : Future<void>.value(),
+  ).wait;
 
   AccountService? account;
   RestaurantRepository repository = LocalRestaurantRepository(prefs);
@@ -38,14 +44,10 @@ Future<void> main() async {
   var reports = ReportStore(prefs);
   var insights = InsightsStore(prefs);
   if (_backend == 'firebase') {
-    await Firebase.initializeApp(options: MachiNowFirebaseOptions.currentPlatform);
-    final live = await FirebaseAccountService.start(
-      FirebaseAuth.instance,
-      FirebaseFirestore.instance,
-    );
+    final live = FirebaseAccountService(FirebaseAuth.instance, FirebaseFirestore.instance);
     account = live;
-    repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live);
-    posts = FirestorePostStore(prefs, FirebaseFirestore.instance);
+    repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live, ready: live.ready);
+    posts = FirestorePostStore(prefs, FirebaseFirestore.instance, ready: live.ready);
     photos = FirestorePhotoStore(prefs, FirebaseFirestore.instance, () => live.uid);
     support = FirestoreSupportStore(prefs, FirebaseFirestore.instance, live);
     reports = FirestoreReportStore(prefs, FirebaseFirestore.instance, live);
@@ -65,7 +67,28 @@ Future<void> main() async {
     insights: insights,
     support: support,
   );
+  // Japanese screens wait for their font; everyone else sees the app first.
+  final language =
+      state.languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+  if (language == 'ja') await _japaneseFont();
   runApp(MachiNowApp(state: state));
+  if (language != 'ja') {
+    await WidgetsBinding.instance.endOfFrame;
+    await _japaneseFont();
+  }
+}
+
+/// Loads the Japanese font next to the app instead of before it. It is a
+/// megabyte, and declaring it under `fonts:` makes the web page stay empty
+/// until it has arrived. Text redraws by itself once it is here.
+Future<void> _japaneseFont() async {
+  try {
+    final font = FontLoader('NotoSansJP')
+      ..addFont(rootBundle.load('assets/fonts/NotoSansJP-400.ttf'));
+    await font.load();
+  } catch (e) {
+    debugPrint('Japanese font not loaded: $e');
+  }
 }
 
 /// In release builds Flutter paints a part that failed to draw as a plain

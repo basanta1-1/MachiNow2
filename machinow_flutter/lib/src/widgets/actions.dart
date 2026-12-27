@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/insights_store.dart';
 import '../data/report_store.dart';
 import '../domain/restaurant.dart';
+import '../services/location_service.dart';
 import '../services/maps_links.dart';
 import '../services/share_service.dart';
 import '../state/app_state.dart';
@@ -11,16 +12,71 @@ import '../theme/app_theme.dart';
 
 /// Actions used from more than one screen, with their snackbars.
 abstract final class RestaurantActions {
-  /// Saves or un-saves a restaurant. Saving also turns on its seat alerts.
+  /// Saves or un-saves a restaurant. Alerts are separate: [toggleNotify].
   static Future<void> toggleSave(BuildContext context, AppState state, Restaurant r) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
-    final wasSaved = state.isFollowing(r.id);
-    await state.setFollowing(r.id, follow: !wasSaved);
+    final wasSaved = state.isSaved(r.id);
+    await state.setSaved(r.id, on: !wasSaved);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(wasSaved ? l10n.stoppedFollowing(r.name) : l10n.willNotify(r.name))),
+        SnackBar(content: Text(wasSaved ? l10n.unsavedToast(r.name) : l10n.savedToast(r.name))),
+      );
+  }
+
+  /// Turns the seats-free alert for a restaurant on or off.
+  static Future<void> toggleNotify(BuildContext context, AppState state, Restaurant r) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final wasOn = state.isNotifying(r.id);
+    await state.setNotify(r.id, on: !wasOn);
+    final mutedInSettings = !wasOn && !state.seatAlertsOn;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            wasOn
+                ? l10n.stoppedNotifying(r.name)
+                : mutedInSettings
+                ? l10n.notifyButOff
+                : l10n.willNotify(r.name),
+          ),
+          action: mutedInSettings
+              ? SnackBarAction(label: l10n.turnOn, onPressed: () => state.setSeatAlertsOn(true))
+              : null,
+        ),
+      );
+  }
+
+  /// "Use my location": always ends with a message, whether it worked or not.
+  static Future<void> locate(BuildContext context, AppState state) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    final japanese = context.isJapanese;
+    final problem = await state.locateCustomer();
+    final area = state.customerArea;
+    final message = switch (problem) {
+      null when area != null => l10n.locationFoundNear(japanese ? area.ja : area.en),
+      null => l10n.locationFound,
+      LocationProblem.deniedForever =>
+        state.canOpenLocationSettings ? l10n.locationBlockedApp : l10n.locationBlockedWeb,
+      _ when state.usingRealLocation => l10n.locationNotUpdated,
+      LocationProblem.denied => l10n.locationDenied,
+      LocationProblem.serviceOff => l10n.locServiceOff,
+      LocationProblem.unavailable => l10n.locationNotFound,
+    };
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: Duration(seconds: problem == null ? 4 : 8),
+          content: Text(message),
+          action: problem == LocationProblem.deniedForever && state.canOpenLocationSettings
+              ? SnackBarAction(label: l10n.navSettings, onPressed: state.openLocationSettings)
+              : null,
+        ),
       );
   }
 
@@ -75,6 +131,14 @@ abstract final class RestaurantActions {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
+}
+
+/// What distances are measured from, in a few words.
+String locationLabel(BuildContext context, AppState state) {
+  final l10n = context.l10n;
+  if (!state.usingRealLocation) return l10n.settingsLocationOff;
+  final area = state.customerArea;
+  return area == null ? l10n.settingsLocationOn : l10n.youAreNear(areaName(context, area));
 }
 
 /// Bottom sheet: pick a reason, optionally say more. "Something else" needs

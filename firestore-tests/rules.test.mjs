@@ -55,6 +55,21 @@ await check('guest reports', assertSucceeds(addDoc(collection(guest, 'reports'),
 
 // posts: owner1 is pending now; approve again first
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
+
+// The shop's page: hours, menu, phone switch, address and the demo label.
+await check('owner adds hours, menu and phone, stays approved', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { openHours: [660, 900, 1020, 1500], closedDays: [1], menu: 'Chicken momo ¥800\nThali set ¥1,200', showPhone: true })));
+await check('owner cannot change address and stay approved', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { address: '1-2-3 Oyamacho' })));
+await check('address with a link refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { address: 'www.scam.com', review: 'pending', isVerified: false })));
+await check('menu with a link refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { menu: 'Momo\nhttps://scam.com' })));
+await check('menu too long refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { menu: 'x'.repeat(501) })));
+await check('odd number of opening times refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { openHours: [660, 900, 1020] })));
+await check('owner cannot mark own shop as demo', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { isDemo: true })));
+await check('admin marks a shop as demo', assertSucceeds(updateDoc(doc(admin, 'restaurants/owner1'), { isDemo: true })));
+await check('owner updates seats on a demo shop', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { seatsTaken: 3 })));
+await check('owner cannot remove the demo label', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { isDemo: false })));
+await check('new shop cannot start as demo', assertFails(setDoc(doc(other, 'restaurants/owner2'), shop('owner2', { isDemo: true }))));
+await check('owner adds address -> pending ok', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { address: '1-2-3 Oyamacho, Itabashi-ku', review: 'pending', isVerified: false })));
+await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
 await check('post without a photo refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
 await check('approved owner posts', assertSucceeds(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp(), hasPhoto: true })));
 await check('post with link refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'offer', text: 'see www.scam.com', createdAt: serverTimestamp(), hasPhoto: true })));

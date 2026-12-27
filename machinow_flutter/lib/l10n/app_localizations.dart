@@ -62,7 +62,8 @@ import 'app_localizations_ja.dart';
 /// be consistent with the languages listed in the AppLocalizations.supportedLocales
 /// property.
 abstract class AppLocalizations {
-  AppLocalizations(String locale) : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -70,7 +71,8 @@ abstract class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
-  static const LocalizationsDelegate<AppLocalizations> delegate = _AppLocalizationsDelegate();
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
 
   /// A list of this localizations delegate along with the default localizations
   /// delegates.
@@ -82,10 +84,16 @@ abstract class AppLocalizations {
   /// MaterialApp. This list does not have to be used at all if a custom list
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
-      <LocalizationsDelegate<dynamic>>[delegate, ...GlobalMaterialLocalizations.delegates];
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('en'), Locale('ja')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ja'),
+  ];
 
   /// No description provided for @appTagPreview.
   ///
@@ -129,16 +137,10 @@ abstract class AppLocalizations {
   /// **'Seats free'**
   String get filterSeatsFree;
 
-  /// No description provided for @filterFollowing.
-  ///
-  /// In en, this message translates to:
-  /// **'Following'**
-  String get filterFollowing;
-
   /// No description provided for @resultsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 restaurant nearby} other{{count} restaurants nearby}}'**
+  /// **'{count, plural, =1{1 restaurant} other{{count} restaurants}}'**
   String resultsCount(int count);
 
   /// No description provided for @sortTooltip.
@@ -159,18 +161,6 @@ abstract class AppLocalizations {
   /// **'Seats free first'**
   String get sortSeatsFree;
 
-  /// No description provided for @distancesFromYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Distances from your location'**
-  String get distancesFromYou;
-
-  /// No description provided for @distancesFromShibuya.
-  ///
-  /// In en, this message translates to:
-  /// **'Distances from Shibuya Station'**
-  String get distancesFromShibuya;
-
   /// No description provided for @useMyLocation.
   ///
   /// In en, this message translates to:
@@ -186,7 +176,7 @@ abstract class AppLocalizations {
   /// No description provided for @noResultsBody.
   ///
   /// In en, this message translates to:
-  /// **'Try another dish or clear the filter.'**
+  /// **'Try another dish, or show everything again.'**
   String get noResultsBody;
 
   /// No description provided for @restoreTitle.
@@ -225,18 +215,6 @@ abstract class AppLocalizations {
   /// **'Restore sample restaurants'**
   String get restoreSamples;
 
-  /// No description provided for @distanceWalk.
-  ///
-  /// In en, this message translates to:
-  /// **'{distance} · {minutes} min'**
-  String distanceWalk(String distance, int minutes);
-
-  /// No description provided for @aboutWalk.
-  ///
-  /// In en, this message translates to:
-  /// **'about {minutes} min walk'**
-  String aboutWalk(int minutes);
-
   /// No description provided for @updatedAgo.
   ///
   /// In en, this message translates to:
@@ -267,16 +245,10 @@ abstract class AppLocalizations {
   /// **'Notify me'**
   String get notifyMe;
 
-  /// No description provided for @stoppedFollowing.
-  ///
-  /// In en, this message translates to:
-  /// **'Stopped following {name}'**
-  String stoppedFollowing(String name);
-
   /// No description provided for @willNotify.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll tell you when {name} has seats free'**
+  /// **'While MachiNow is open, we\'ll tell you when {name} has seats free.'**
   String willNotify(String name);
 
   /// No description provided for @notJoinedLong.
@@ -954,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'When restaurants near you post today\'s special or get free seats, it shows up here.'**
+  /// **'The Feed is where restaurants post today\'s specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.'**
   String get feedEmptyBody;
 
   /// No description provided for @feedSeatsFreeCaption.
@@ -1518,7 +1490,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCustomerA2.
   ///
   /// In en, this message translates to:
-  /// **'Tap the heart on a restaurant to save it. When it turns to Seats free, we tell you. You can turn alerts off in Settings.'**
+  /// **'Open the restaurant and tap Notify me. While MachiNow is open, we show a message when it turns to Seats free. Alerts don\'t reach you when the app is closed yet. The heart only saves a place to your list.'**
   String get faqCustomerA2;
 
   /// No description provided for @faqCustomerQ3.
@@ -1650,7 +1622,7 @@ abstract class AppLocalizations {
   /// No description provided for @saveTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Save and get seat alerts'**
+  /// **'Save'**
   String get saveTooltip;
 
   /// No description provided for @unsaveTooltip.
@@ -1668,7 +1640,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll tell you when these have seats free.'**
+  /// **'Places you hearted. For a seats-free alert, open one and tap Notify me.'**
   String get savedSubtitle;
 
   /// No description provided for @savedEmptyTitle.
@@ -1680,7 +1652,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the heart on a restaurant and we\'ll tell you when it has seats free.'**
+  /// **'Tap the heart on a restaurant to keep it here.'**
   String get savedEmptyBody;
 
   /// No description provided for @savedExplore.
@@ -1705,7 +1677,12 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'{name} on MachiNow: {status} right now ({area}).\nDirections: {link}'**
-  String shareRestaurantText(String area, String link, String name, String status);
+  String shareRestaurantText(
+    String area,
+    String link,
+    String name,
+    String status,
+  );
 
   /// No description provided for @inviteTitle.
   ///
@@ -1836,7 +1813,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsSeatAlertsBody.
   ///
   /// In en, this message translates to:
-  /// **'For restaurants you saved. Phone push comes with the full launch.'**
+  /// **'For restaurants where you tapped Notify me, while MachiNow is open.'**
   String get settingsSeatAlertsBody;
 
   /// No description provided for @settingsLocation.
@@ -2763,12 +2740,6 @@ abstract class AppLocalizations {
   /// **'Counts from every customer, updated about once a minute.'**
   String get insightsLiveNote;
 
-  /// No description provided for @settingsSeatAlertsBodyLive.
-  ///
-  /// In en, this message translates to:
-  /// **'For restaurants you saved, while MachiNow is open.'**
-  String get settingsSeatAlertsBodyLive;
-
   /// No description provided for @noShopsYetTitle.
   ///
   /// In en, this message translates to:
@@ -2840,9 +2811,478 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That was a different account. Sign in with the account you want to delete.'**
   String get signInDifferentAccount;
+
+  /// No description provided for @resultsNearestYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to you first'**
+  String get resultsNearestYou;
+
+  /// No description provided for @resultsNearestShibuya.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to Shibuya first'**
+  String get resultsNearestShibuya;
+
+  /// No description provided for @resultsFreeFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats free first, then nearest'**
+  String get resultsFreeFirst;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Clear filter} other{Clear {count} filters}}'**
+  String clearFilters(int count);
+
+  /// No description provided for @filterUnder1000.
+  ///
+  /// In en, this message translates to:
+  /// **'Under ¥1,000'**
+  String get filterUnder1000;
+
+  /// No description provided for @filterLateNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Late night'**
+  String get filterLateNight;
+
+  /// No description provided for @filterNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No restaurant matches this yet'**
+  String get filterNoMatch;
+
+  /// No description provided for @moreTags.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count}'**
+  String moreTags(int count);
+
+  /// No description provided for @locating.
+  ///
+  /// In en, this message translates to:
+  /// **'Finding you…'**
+  String get locating;
+
+  /// No description provided for @youAreNear.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re near {area}'**
+  String youAreNear(String area);
+
+  /// No description provided for @updateLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateLocation;
+
+  /// No description provided for @locationFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Distances are now measured from you.'**
+  String get locationFound;
+
+  /// No description provided for @locationFoundNear.
+  ///
+  /// In en, this message translates to:
+  /// **'Distances are now measured from you, near {area}.'**
+  String locationFoundNear(String area);
+
+  /// No description provided for @locationDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location wasn\'t allowed, so distances are still from Shibuya Station.'**
+  String get locationDenied;
+
+  /// No description provided for @locationBlockedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your browser blocks location for MachiNow. Allow it in the site settings next to the address bar, then try again.'**
+  String get locationBlockedWeb;
+
+  /// No description provided for @locationBlockedApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is blocked for MachiNow. Allow it in your phone\'s settings, then try again.'**
+  String get locationBlockedApp;
+
+  /// No description provided for @locationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t find your location. Distances are still from Shibuya Station.'**
+  String get locationNotFound;
+
+  /// No description provided for @locationNotUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t update your location. Using the last one.'**
+  String get locationNotUpdated;
+
+  /// No description provided for @distanceFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from you'**
+  String distanceFromYou(String distance);
+
+  /// No description provided for @distanceFromYouWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {minutes} min walk from you'**
+  String distanceFromYouWalk(String distance, int minutes);
+
+  /// No description provided for @distanceFromShibuya.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} from Shibuya'**
+  String distanceFromShibuya(String distance);
+
+  /// No description provided for @distanceFromShibuyaWalk.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} · {minutes} min walk from Shibuya'**
+  String distanceFromShibuyaWalk(String distance, int minutes);
+
+  /// No description provided for @directionsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens Google Maps in a new tab.'**
+  String get directionsNote;
+
+  /// No description provided for @directionsNoteApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens your maps app.'**
+  String get directionsNoteApp;
+
+  /// No description provided for @directionsNoteShibuya.
+  ///
+  /// In en, this message translates to:
+  /// **'The route starts from where you are, not from Shibuya.'**
+  String get directionsNoteShibuya;
+
+  /// No description provided for @notifyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert on'**
+  String get notifyOn;
+
+  /// No description provided for @savedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved'**
+  String savedToast(String name);
+
+  /// No description provided for @unsavedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed from saved'**
+  String unsavedToast(String name);
+
+  /// No description provided for @stoppedNotifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert off for {name}'**
+  String stoppedNotifying(String name);
+
+  /// No description provided for @notifyButOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats-free alerts are turned off in Settings.'**
+  String get notifyButOff;
+
+  /// No description provided for @turnOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get turnOn;
+
+  /// No description provided for @notifyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts only reach you while MachiNow is open.'**
+  String get notifyNote;
+
+  /// No description provided for @savedAlertsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts on, not saved'**
+  String get savedAlertsOnly;
+
+  /// No description provided for @infoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before you go'**
+  String get infoTitle;
+
+  /// No description provided for @infoAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get infoAddress;
+
+  /// No description provided for @infoHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get infoHours;
+
+  /// No description provided for @infoPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get infoPhone;
+
+  /// No description provided for @infoPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price per person'**
+  String get infoPrice;
+
+  /// No description provided for @infoMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get infoMenu;
+
+  /// No description provided for @infoClosedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed {days}'**
+  String infoClosedOn(String days);
+
+  /// No description provided for @infoClosedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed today'**
+  String get infoClosedToday;
+
+  /// No description provided for @infoMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added by the restaurant yet: {items}.'**
+  String infoMissing(String items);
+
+  /// No description provided for @infoMenuNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Prices are set by the restaurant and may change.'**
+  String get infoMenuNote;
+
+  /// No description provided for @busyLegendBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually busy'**
+  String get busyLegendBusy;
+
+  /// No description provided for @busyLegendQuiet.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually quieter'**
+  String get busyLegendQuiet;
+
+  /// No description provided for @busyLegendNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get busyLegendNow;
+
+  /// No description provided for @busyLegendSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours the restaurant told us are busy, not live numbers.'**
+  String get busyLegendSource;
+
+  /// No description provided for @demoTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get demoTag;
+
+  /// No description provided for @demoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a made-up restaurant used to show how MachiNow works.'**
+  String get demoNote;
+
+  /// No description provided for @adminMarkDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as demo'**
+  String get adminMarkDemo;
+
+  /// No description provided for @adminUnmarkDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove demo label'**
+  String get adminUnmarkDemo;
+
+  /// No description provided for @feedRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get feedRefresh;
+
+  /// No description provided for @feedUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'The Feed is up to date.'**
+  String get feedUpToDate;
+
+  /// No description provided for @feedRefreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh. Check your connection and try again.'**
+  String get feedRefreshFailed;
+
+  /// No description provided for @ownerIntroFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for restaurants. No card needed.'**
+  String get ownerIntroFree;
+
+  /// No description provided for @ownerIntroHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to get your shop on MachiNow'**
+  String get ownerIntroHow;
+
+  /// No description provided for @ownerIntroStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account, so only you can change your shop'**
+  String get ownerIntroStep1;
+
+  /// No description provided for @ownerIntroStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your shop, with photos of your business permit and shop front'**
+  String get ownerIntroStep2;
+
+  /// No description provided for @ownerIntroStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'We check it\'s really yours, usually within 1–2 days'**
+  String get ownerIntroStep3;
+
+  /// No description provided for @ownerIntroStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Go live and update your seats with one tap'**
+  String get ownerIntroStep4;
+
+  /// No description provided for @setupCustomerInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'For your shop\'s page (optional)'**
+  String get setupCustomerInfo;
+
+  /// No description provided for @setupCustomerInfoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers see this before they decide to come.'**
+  String get setupCustomerInfoBody;
+
+  /// No description provided for @setupAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Street address'**
+  String get setupAddress;
+
+  /// No description provided for @setupAddressHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1-2-3 Oyamacho, Itabashi-ku'**
+  String get setupAddressHint;
+
+  /// No description provided for @setupNoLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Words only, no links please.'**
+  String get setupNoLinks;
+
+  /// No description provided for @setupOpens.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens'**
+  String get setupOpens;
+
+  /// No description provided for @setupCloses.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes'**
+  String get setupCloses;
+
+  /// No description provided for @setupBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'We close between lunch and dinner'**
+  String get setupBreak;
+
+  /// No description provided for @setupBreakStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Break starts'**
+  String get setupBreakStarts;
+
+  /// No description provided for @setupBreakEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Break ends'**
+  String get setupBreakEnds;
+
+  /// No description provided for @setupHoursInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the hours: each time must be later than the one before.'**
+  String get setupHoursInvalid;
+
+  /// No description provided for @setupClosedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on'**
+  String get setupClosedOn;
+
+  /// No description provided for @setupMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Short menu, one dish per line'**
+  String get setupMenu;
+
+  /// No description provided for @setupMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chicken momo ¥800\nThali set ¥1,200'**
+  String get setupMenuHint;
+
+  /// No description provided for @setupMenuTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {lines} dishes, please.'**
+  String setupMenuTooLong(int lines);
+
+  /// No description provided for @setupShowPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show our phone number to customers'**
+  String get setupShowPhone;
+
+  /// No description provided for @setupNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check your connection and try again.'**
+  String get setupNotSaved;
+
+  /// No description provided for @notSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get notSetTime;
 }
 
-class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
   const _AppLocalizationsDelegate();
 
   @override
@@ -2851,7 +3291,8 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ja'].contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ja'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;

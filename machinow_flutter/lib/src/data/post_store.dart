@@ -24,6 +24,9 @@ class PostStore {
   /// Fires when posts change from somewhere else (the live server).
   Stream<void> get changes => const Stream.empty();
 
+  /// Reads the posts again. Nothing to do when they live on this phone.
+  Future<void> refresh() async {}
+
   /// Every stored post, newest first. Sample posts are added on first use.
   List<ShopPost> get all {
     final cached = _cache;

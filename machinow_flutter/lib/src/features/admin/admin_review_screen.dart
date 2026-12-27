@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
+import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
 import '../../domain/shop_checks.dart';
 import '../../services/maps_links.dart';
@@ -118,7 +119,10 @@ class _PendingShop extends StatelessWidget {
                     style: TextStyle(color: palette.inkFaint, fontSize: 13),
                   ),
                 const SizedBox(height: Insets.sm),
-                detail(Icons.place_outlined, r.area),
+                detail(
+                  Icons.place_outlined,
+                  [r.area, if (r.address.isNotEmpty) r.address].join(' · '),
+                ),
                 detail(
                   Icons.restaurant_menu_rounded,
                   [
@@ -134,6 +138,9 @@ class _PendingShop extends StatelessWidget {
                   r.permitNumber.isEmpty ? l10n.adminNoPermit : r.permitNumber,
                 ),
                 if (r.specialDish.isNotEmpty) detail(Icons.star_outline_rounded, r.specialDish),
+                if (r.openHours.isNotEmpty)
+                  detail(Icons.schedule_rounded, formatOpenHours(r.openHours)),
+                if (r.menu.isNotEmpty) detail(Icons.menu_book_rounded, r.menu),
                 const SizedBox(height: Insets.md),
                 _Flags(flags: state.reviewFlagsFor(r)),
                 _CheckPhotos(state: state, restaurantId: r.id),

@@ -33,7 +33,7 @@ void main() {
     final saved = state.restaurants.firstWhere(
       (r) => r.hasJoined && r.level != QuickLevel.seatsFree,
     );
-    await state.setFollowing(saved.id, follow: true);
+    await state.setNotify(saved.id, on: true);
     await state.setSeatAlertsOn(false);
     final alerts = <Restaurant>[];
     final sub = state.seatAlerts.listen(alerts.add);
@@ -47,10 +47,12 @@ void main() {
 
   test('delete my data clears saved places and settings but keeps the shop', () async {
     final state = await makeState(prefs: {'my_restaurant_id': 'shop1'});
-    await state.setFollowing('r1', follow: true);
+    await state.setSaved('r1', on: true);
+    await state.setNotify('r1', on: true);
     await state.setTheme('dark');
     await state.deleteCustomerData();
-    expect(state.followedIds, isEmpty);
+    expect(state.savedIds, isEmpty);
+    expect(state.isNotifying('r1'), isFalse);
     expect(state.theme, isNull);
     expect(state.seatAlertsOn, isTrue);
     state.dispose();

@@ -1,7 +1,7 @@
 name: machinow
 description: "MachiNow: see how busy Indian and Nepali restaurants in Tokyo are before you go."
 publish_to: 'none'
-version: 0.8.0+2
+version: 0.9.0+3
 
 environment:
   sdk: ^3.14.2
@@ -33,6 +33,9 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  assets:
+    # Loaded by lib/main.dart after the first screen, not before it.
+    - assets/fonts/NotoSansJP-400.ttf
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -45,9 +48,6 @@ flutter:
           weight: 700
         - asset: assets/fonts/PlusJakartaSans-800.ttf
           weight: 800
-    - family: NotoSansJP
-      fonts:
-        - asset: assets/fonts/NotoSansJP-400.ttf
     - family: AppEmoji
       fonts:
         - asset: assets/fonts/NotoColorEmoji-subset.ttf

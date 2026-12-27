@@ -10,6 +10,25 @@ const _streetDetourFactor = 1.3;
 int walkMinutes(double meters) =>
     (meters * _streetDetourFactor / _walkMetersPerMinute).round().clamp(1, 1 << 20);
 
+/// Longer than this and nobody would walk, so no walking time is shown.
+const maxWalkMinutes = 45;
+
+/// Minutes on foot, or null when it is too far to walk.
+int? sensibleWalkMinutes(double meters) {
+  final minutes = walkMinutes(meters);
+  return minutes > maxWalkMinutes ? null : minutes;
+}
+
+/// [660, 900, 1020, 1500] -> "11:00–15:00, 17:00–1:00"
+String formatOpenHours(List<int> minutes) => [
+  for (var i = 0; i + 1 < minutes.length; i += 2)
+    '${formatClock(minutes[i])}–${formatClock(minutes[i + 1])}',
+].join(', ');
+
+/// Minutes after midnight as "11:00". Past 24:00 wraps to the next morning.
+String formatClock(int minutes) =>
+    '${minutes ~/ 60 % 24}:${(minutes % 60).toString().padLeft(2, '0')}';
+
 String formatDistance(double meters) {
   final roundedMeters = (meters / 10).round() * 10;
   if (roundedMeters < 1000) return '$roundedMeters m';

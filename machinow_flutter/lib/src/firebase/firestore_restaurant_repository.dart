@@ -15,12 +15,15 @@ import '../services/account_service.dart';
 /// only ever read approved shops; the owner also sees their own (pending)
 /// shop, and the admin sees everything.
 class FirestoreRestaurantRepository implements RestaurantRepository {
-  FirestoreRestaurantRepository(this._db, this._account);
+  FirestoreRestaurantRepository(this._db, this._account, {required this._ready});
 
   static const collection = 'restaurants';
 
   final FirebaseFirestore _db;
   final AccountService _account;
+
+  /// The guest sign-in. Reading before it would read everything twice.
+  final Future<void> _ready;
 
   CollectionReference<Map<String, dynamic>> get _shops => _db.collection(collection);
 
@@ -87,9 +90,11 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     }
 
     controller = StreamController<List<Restaurant>>(
-      onListen: () {
-        resubscribe();
+      onListen: () async {
+        await _ready;
+        if (controller.isClosed || !controller.hasListener) return;
         accountChanges = _account.changes.listen((_) => resubscribe());
+        await resubscribe();
       },
       onCancel: () async {
         await accountChanges?.cancel();

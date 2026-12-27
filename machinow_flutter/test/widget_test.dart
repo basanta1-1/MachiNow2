@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app.dart';
+import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/features/customer/restaurant_card.dart';
 import 'package:machinow/src/features/staff/setup_screen.dart';
+import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/services/share_service.dart';
 import 'package:machinow/src/state/app_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,12 +15,17 @@ Future<AppState> pumpApp(
   ShareService share = const ShareService(),
   Map<String, Object> prefs = const {'role': 'customer'},
   bool isAdmin = true,
+  LocationService location = const FakeLocation(),
+  Size size = const Size(390, 844),
+  double textScale = 1,
 }) async {
-  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final state = await tester.runAsync(
-    () => makeState(share: share, prefs: prefs, isAdmin: isAdmin),
+    () => makeState(share: share, prefs: prefs, isAdmin: isAdmin, location: location),
   );
   await tester.pumpWidget(MachiNowApp(state: state!));
   await tester.pumpAndSettle();
@@ -43,6 +50,14 @@ Future<void> openOwnerSide(WidgetTester tester) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text('Switch to restaurant owner'));
   await tester.pumpAndSettle();
+  // First what owners get, then the account.
+  await tester.scrollUntilVisible(
+    find.text('Sign up your restaurant'),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
+  await tester.tap(find.text('Sign up your restaurant'));
+  await tester.pumpAndSettle();
   // Guests sign in before they can run a shop.
   await tester.tap(find.text('Continue with Google'));
   await tester.pumpAndSettle();
@@ -58,9 +73,9 @@ void main() {
     final state = await pumpApp(tester);
 
     expect(find.textContaining('Spice Garden'), findsOneWidget);
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Biryani'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Biryani'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Spice Garden'), findsNothing);
     expect(find.textContaining('Biryani Palace'), findsOneWidget);
@@ -71,8 +86,10 @@ void main() {
     expect(find.text('Directions'), findsOneWidget);
     await tester.tap(find.text('Notify me'));
     await tester.pumpAndSettle();
-    expect(find.text('Following'), findsOneWidget);
-    expect(state.isFollowing(state.nearbyRestaurants(cuisine: 'Biryani').single.id), isTrue);
+    expect(find.text('Alert on'), findsOneWidget);
+    final id = state.nearbyRestaurants(filters: {PlaceFilter.biryani}).single.id;
+    expect(state.isNotifying(id), isTrue);
+    expect(state.isSaved(id), isFalse, reason: 'alerts and saving are separate');
 
     // Customers get no buttons that change the status.
     expect(find.text('Full'), findsNothing);
@@ -208,9 +225,9 @@ void main() {
 
   testWidgets('hearting a card saves it and it shows in the Saved tab', (tester) async {
     final state = await pumpApp(tester);
-    await tester.tap(find.byTooltip('Save and get seat alerts').first);
+    await tester.tap(find.byTooltip('Save').first);
     await tester.pumpAndSettle();
-    expect(state.followedIds, hasLength(1));
+    expect(state.savedIds, hasLength(1));
 
     await tester.tap(find.text('Saved').last);
     await tester.pumpAndSettle();
@@ -379,9 +396,9 @@ void main() {
 
   testWidgets('typing a search clears a dish chip so every match shows', (tester) async {
     final state = await pumpApp(tester);
-    await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Biryani'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ChoiceChip, 'Biryani'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Biryani'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'momo');
     await tester.pumpAndSettle();

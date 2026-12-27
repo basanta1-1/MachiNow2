@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../theme/header_styles.dart';
 import '../../widgets/common.dart';
 import 'auth_screen.dart';
+import 'owner_intro_screen.dart';
 
 /// First launch: "I'm hungry" or "I run a restaurant". Asked once; the
 /// answer is remembered and can be changed in Settings.
@@ -154,7 +155,9 @@ extension on _WelcomeScreenState {
     note: l10n.ownerAccountWhy,
     primaryLabel: l10n.ownerSignUp,
     primaryIcon: Icons.storefront_rounded,
-    onPrimary: () => _openAuth(UserRole.owner, signUp: true),
+    onPrimary: () =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => OwnerIntroScreen(state: state))),
     secondaryLabel: l10n.ownerLogIn,
     onSecondary: () => _openAuth(UserRole.owner, signUp: false),
     onBack: () => _pick(null),

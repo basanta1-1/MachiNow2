@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
+import '../../widgets/common.dart';
 import 'customer_view.dart';
 import '../feed/story_viewer.dart';
 import 'restaurant_card.dart';
@@ -17,6 +19,7 @@ class SavedView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final saved = state.savedRestaurants();
+    final alertsOnly = state.alertOnlyRestaurants();
     final textTheme = Theme.of(context).textTheme;
     return CustomScrollView(
       slivers: [
@@ -33,39 +36,50 @@ class SavedView extends StatelessWidget {
             ),
           ),
         ),
-        if (saved.isEmpty)
+        if (saved.isEmpty && alertsOnly.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
             child: _Empty(onExplore: () => state.selectTab(AppTab.explore)),
           )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xxl),
-            sliver: SliverList.separated(
-              itemCount: saved.length,
-              separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
-              itemBuilder: (context, i) {
-                final r = saved[i];
-                return RestaurantCard(
-                  key: ValueKey(r.id),
-                  restaurant: r,
-                  distanceMeters: state.distanceTo(r),
-                  now: state.now,
-                  photo: state.photoOf(r.id),
-                  onOpenStory: state.todaysPostsOf(r.id).isEmpty
-                      ? null
-                      : () => openStories(context, state, r),
-                  storySeen: !state.hasUnseenStory(r),
-                  saved: true,
-                  onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
-                  onTap: () => openRestaurant(context, state, r.id),
-                );
-              },
+        else ...[
+          _cards(context, saved),
+          if (alertsOnly.isNotEmpty) ...[
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+              sliver: SliverToBoxAdapter(child: SectionLabel(context.l10n.savedAlertsOnly)),
             ),
-          ),
+            _cards(context, alertsOnly),
+          ],
+        ],
       ],
     );
   }
+
+  Widget _cards(BuildContext context, List<Restaurant> shops) => SliverPadding(
+    padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
+    sliver: SliverList.separated(
+      itemCount: shops.length,
+      separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
+      itemBuilder: (context, i) {
+        final r = shops[i];
+        return RestaurantCard(
+          key: ValueKey(r.id),
+          restaurant: r,
+          distanceMeters: state.distanceTo(r),
+          fromCustomer: state.usingRealLocation,
+          now: state.now,
+          photo: state.photoOf(r.id),
+          onOpenStory: state.todaysPostsOf(r.id).isEmpty
+              ? null
+              : () => openStories(context, state, r),
+          storySeen: !state.hasUnseenStory(r),
+          saved: state.isSaved(r.id),
+          onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
+          onTap: () => openRestaurant(context, state, r.id),
+        );
+      },
+    ),
+  );
 }
 
 class _Empty extends StatelessWidget {

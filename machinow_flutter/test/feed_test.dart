@@ -79,7 +79,7 @@ void main() {
 
     test('saved shops come first', () async {
       final far = state.feed().last.restaurant;
-      await state.setFollowing(far.id, follow: true);
+      await state.setSaved(far.id, on: true);
       final feed = state.feed();
       expect(feed.first.restaurant.id, far.id);
       expect(feed.first.fromSaved, isTrue);

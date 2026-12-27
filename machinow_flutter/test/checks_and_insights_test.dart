@@ -136,8 +136,8 @@ void main() {
 
       // Taps on someone else's shop are counted for that shop.
       await state.recordInsight('sample-1', InsightKind.view);
-      await state.setFollowing('sample-1', follow: true);
-      expect(state.isFollowing('sample-1'), isTrue);
+      await state.setSaved('sample-1', on: true);
+      expect(state.isSaved('sample-1'), isTrue);
     });
 
     test('insight totals cover today or the last 7 days', () async {
@@ -164,8 +164,8 @@ void main() {
       expect(state.shopsWithPostsToday().last.id, 'sample-1');
 
       final far = before.last;
-      await state.setFollowing(far, follow: true);
-      await state.setFollowing('sample-1', follow: true);
+      await state.setSaved(far, on: true);
+      await state.setSaved('sample-1', on: true);
       final after = state.shopsWithPostsToday().map((r) => r.id).toList();
       expect(after.take(2), [far, 'sample-1'], reason: 'saved, in the order saved');
     });
