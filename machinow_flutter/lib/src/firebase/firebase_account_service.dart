@@ -225,6 +225,8 @@ class FirebaseAccountService implements AccountService {
       ),
       _db.collection('shopChecks').doc(uid),
       _db.collection('restaurants').doc(uid),
+      // After the shop: the rules keep it for as long as the shop exists.
+      _db.collection('shopContacts').doc(uid),
     ];
     for (var start = 0; start < docs.length; start += 400) {
       final batch = _db.batch();

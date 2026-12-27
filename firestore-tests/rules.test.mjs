@@ -1,5 +1,5 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, setDoc, getDoc, updateDoc, collection, getDocs, query, where, addDoc, serverTimestamp, Timestamp, deleteDoc, limit, increment } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, collection, getDocs, query, where, addDoc, serverTimestamp, Timestamp, deleteDoc, limit, increment, writeBatch } from 'firebase/firestore';
 import fs from 'fs';
 
 const env = await initializeTestEnvironment({
@@ -10,9 +10,12 @@ const shop = (id, extra = {}) => ({
   id, name: 'Everest Momo', area: 'Shibuya', cuisines: ['momo'], lat: 35.66, lng: 139.7,
   hasJoined: true, isOpen: true, updatedAt: 1765000000000, level: 'seatsFree', countsSeats: false,
   seats: 20, seatsTaken: 0, peopleWaiting: 0, waitMinutes: 0, busyHours: [12, 19], priceLevel: 1,
-  isVerified: false, review: 'pending', phone: '03-0000-0000', mapsUrl: '', createdAt: 1765000000000,
+  isVerified: false, review: 'pending', phone: '', mapsUrl: '', createdAt: 1765000000000,
   specialDish: '', permitNumber: '', ...extra,
 });
+const contact = { phone: '03-0000-0000' };
+const signUp = (db, id, extra = {}, details = contact) => writeBatch(db)
+  .set(doc(db, 'restaurants', id), shop(id, extra)).set(doc(db, 'shopContacts', id), details).commit();
 const owner = env.authenticatedContext('owner1', { firebase: { sign_in_provider: 'google.com' }, email: 'o@example.com', email_verified: true }).firestore();
 const other = env.authenticatedContext('owner2', { firebase: { sign_in_provider: 'password' }, email: 'p@example.com' }).firestore();
 const guest = env.authenticatedContext('guest1', { firebase: { sign_in_provider: 'anonymous' } }).firestore();
@@ -23,11 +26,15 @@ const nobody = env.unauthenticatedContext().firestore();
 let n = 0, bad = 0;
 async function check(name, p) { n++; try { await p; console.log('ok  ', name); } catch (e) { bad++; console.log('FAIL', name, e.message.split('\n')[0]); } }
 
-await check('guest cannot create a shop', assertFails(setDoc(doc(guest, 'restaurants/guest1'), shop('guest1'))));
-await check('owner cannot create a shop under another id', assertFails(setDoc(doc(owner, 'restaurants/owner2'), shop('owner2'))));
-await check('owner cannot create already-approved shop', assertFails(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1', { review: 'approved' }))));
-await check('owner cannot add unknown fields', assertFails(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1', { hack: 1 }))));
-await check('owner creates pending shop', assertSucceeds(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1'))));
+await check('guest cannot create a shop', assertFails(signUp(guest, 'guest1')));
+await check('owner cannot create a shop under another id', assertFails(signUp(owner, 'owner2')));
+await check('owner cannot create already-approved shop', assertFails(signUp(owner, 'owner1', { review: 'approved' })));
+await check('owner cannot add unknown fields', assertFails(signUp(owner, 'owner1', { hack: 1 })));
+await check('shop without a phone number refused', assertFails(setDoc(doc(owner, 'restaurants/owner1'), shop('owner1'))));
+await check('shop with an empty phone number refused', assertFails(signUp(owner, 'owner1', {}, { phone: '' })));
+await check('phone in the public document refused', assertFails(signUp(owner, 'owner1', { phone: '03-0000-0000' })));
+await check('permit number in the public document refused', assertFails(signUp(owner, 'owner1', { permitNumber: '123' })));
+await check('owner creates pending shop', assertSucceeds(signUp(owner, 'owner1')));
 await check('guest cannot read pending shop', assertFails(getDoc(doc(guest, 'restaurants/owner1'))));
 await check('owner reads own pending shop', assertSucceeds(getDoc(doc(owner, 'restaurants/owner1'))));
 await check('owner reads own missing doc', assertSucceeds(getDoc(doc(other, 'restaurants/owner2'))));
@@ -57,7 +64,8 @@ await check('guest reports', assertSucceeds(addDoc(collection(guest, 'reports'),
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
 
 // The shop's page: hours, menu, phone switch, address and the demo label.
-await check('owner adds hours, menu and phone, stays approved', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { openHours: [660, 900, 1020, 1500], closedDays: [1], menu: 'Chicken momo ¥800\nThali set ¥1,200', showPhone: true })));
+await check('owner shows a phone number nobody checked, refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { showPhone: true, phone: '090-9999-9999' })));
+await check('owner adds hours, menu and phone, stays approved', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { openHours: [660, 900, 1020, 1500], closedDays: [1], menu: 'Chicken momo ¥800\nThali set ¥1,200', showPhone: true, phone: '03-0000-0000' })));
 await check('owner cannot change address and stay approved', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { address: '1-2-3 Oyamacho' })));
 await check('address with a link refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { address: 'www.scam.com', review: 'pending', isVerified: false })));
 await check('menu with a link refused', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { menu: 'Momo\nhttps://scam.com' })));
@@ -67,7 +75,7 @@ await check('owner cannot mark own shop as demo', assertFails(updateDoc(doc(owne
 await check('admin marks a shop as demo', assertSucceeds(updateDoc(doc(admin, 'restaurants/owner1'), { isDemo: true })));
 await check('owner updates seats on a demo shop', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { seatsTaken: 3 })));
 await check('owner cannot remove the demo label', assertFails(updateDoc(doc(owner, 'restaurants/owner1'), { isDemo: false })));
-await check('new shop cannot start as demo', assertFails(setDoc(doc(other, 'restaurants/owner2'), shop('owner2', { isDemo: true }))));
+await check('new shop cannot start as demo', assertFails(signUp(other, 'owner2', { isDemo: true })));
 await check('owner adds address -> pending ok', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { address: '1-2-3 Oyamacho, Itabashi-ku', review: 'pending', isVerified: false })));
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
 await check('post without a photo refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
@@ -107,7 +115,7 @@ await check('guest cannot save post photo', assertFails(setDoc(doc(guest, 'photo
 await check('signed-out cannot read posts', assertFails(getDocs(query(collection(nobody, 'posts'), where('createdAt', '>', Timestamp.fromMillis(Date.now() - 23 * 3600 * 1000))))));
 await check('signed-out cannot report', assertFails(addDoc(collection(nobody, 'reports'), { reporterUid: 'x', targetId: 'owner1', reason: 'spam', createdAt: serverTimestamp() })));
 await check('guest cannot read reports', assertFails(getDocs(collection(guest, 'reports'))));
-await check('second owner creates pending shop', assertSucceeds(setDoc(doc(other, 'restaurants/owner2'), shop('owner2'))));
+await check('second owner creates pending shop', assertSucceeds(signUp(other, 'owner2')));
 await check('owner cannot mark self verified', assertFails(updateDoc(doc(other, 'restaurants/owner2'), { isVerified: true })));
 await check('pending owner still cannot save post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'e'.repeat(32)), { data: 'abc', owner: 'owner2' })));
 await check('other owner cannot delete shop', assertFails(deleteDoc(doc(other, 'restaurants/owner1'))));
@@ -134,6 +142,34 @@ await check('admin warns again', assertSucceeds(setDoc(doc(admin, 'warnings/owne
 await check('admin lists warnings', assertSucceeds(getDocs(collection(admin, 'warnings'))));
 await check('admin dismisses a report', assertSucceeds(getDocs(collection(admin, 'reports')).then((s) => deleteDoc(doc(admin, 'reports', s.docs[0].id)))));
 
+// Phone and permit numbers: the owner and the admin only.
+await check('guest cannot read a contact', assertFails(getDoc(doc(guest, 'shopContacts/owner1'))));
+await check('signed-out cannot read a contact', assertFails(getDoc(doc(nobody, 'shopContacts/owner1'))));
+await check('other owner cannot read a contact', assertFails(getDoc(doc(other, 'shopContacts/owner1'))));
+await check('other owner cannot list contacts', assertFails(getDocs(collection(other, 'shopContacts'))));
+await check('fake admin cannot list contacts', assertFails(getDocs(collection(fakeAdmin, 'shopContacts'))));
+await check('owner reads own contact', assertSucceeds(getDoc(doc(owner, 'shopContacts/owner1'))));
+await check('admin lists contacts', assertSucceeds(getDocs(collection(admin, 'shopContacts'))));
+await check('other owner cannot write a contact', assertFails(setDoc(doc(other, 'shopContacts/owner1'), contact)));
+await check('contact with unknown fields refused', assertFails(setDoc(doc(owner, 'shopContacts/owner1'), { ...contact, hack: 1 })));
+await check('approved owner cannot change the phone alone', assertFails(setDoc(doc(owner, 'shopContacts/owner1'), { phone: '090-1111-1111' })));
+await check('approved owner cannot delete the contact', assertFails(deleteDoc(doc(owner, 'shopContacts/owner1'))));
+await check('owner hides the phone, stays approved', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { showPhone: false, phone: '' })));
+await check('new phone with the shop back in review ok', assertSucceeds(writeBatch(owner)
+  .set(doc(owner, 'shopContacts/owner1'), { phone: '090-1111-1111' })
+  .update(doc(owner, 'restaurants/owner1'), { review: 'pending', isVerified: false }).commit()));
+// A shop saved by an older app, with its numbers in the public document.
+const oldApp = env.authenticatedContext('owner3', { firebase: { sign_in_provider: 'google.com' }, email: 'q@example.com', email_verified: true }).firestore();
+const makeOld = (id) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'restaurants', id), shop(id, { review: 'approved', isVerified: true, phone: '03-3333-3333', permitNumber: '99' })));
+const move = (db, id, details) => writeBatch(db).set(doc(db, 'shopContacts', id), details)
+  .set(doc(db, 'restaurants', id), shop(id, { review: 'approved', isVerified: true })).commit();
+await makeOld('owner3');
+await makeOld('owner4');
+await check('owner cannot swap the number while moving it', assertFails(move(oldApp, 'owner3', { phone: '090-2222-2222', permitNumber: '99' })));
+await check('owner moves old numbers, stays approved', assertSucceeds(move(oldApp, 'owner3', { phone: '03-3333-3333', permitNumber: '99' })));
+await check('admin moves old numbers', assertSucceeds(move(admin, 'owner4', { phone: '03-3333-3333', permitNumber: '99' })));
+await check('admin deletes a shop and its contact', assertSucceeds(writeBatch(admin).delete(doc(admin, 'restaurants/owner4')).delete(doc(admin, 'shopContacts/owner4')).commit()));
+
 // Account deletion: everything the owner stored can be found and removed.
 await check('owner lists all own posts, even old ones', assertSucceeds(getDocs(query(collection(owner, 'posts'), where('restaurantId', '==', 'owner1')))));
 await check('other owner cannot list owner posts without the 24h filter', assertFails(getDocs(query(collection(other, 'posts'), where('restaurantId', '==', 'owner1')))));
@@ -145,7 +181,7 @@ await check('other owner cannot delete insights', assertFails(deleteDoc(doc(othe
 await check('owner deletes own insights', assertSucceeds(deleteDoc(doc(owner, 'insights/owner1/days/2026-12-11'))));
 await check('other owner cannot delete warning', assertFails(deleteDoc(doc(other, 'warnings/owner1'))));
 await check('owner deletes own warning', assertSucceeds(deleteDoc(doc(owner, 'warnings/owner1'))));
-await check('owner deletes own shop', assertSucceeds(deleteDoc(doc(owner, 'restaurants/owner1'))));
+await check('owner deletes own shop and contact', assertSucceeds(writeBatch(owner).delete(doc(owner, 'restaurants/owner1')).delete(doc(owner, 'shopContacts/owner1')).commit()));
 
 console.log(`\n${n - bad}/${n} passed`);
 await env.cleanup();

@@ -2311,7 +2311,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifyPanelBody.
   ///
   /// In en, this message translates to:
-  /// **'Only the MachiNow team sees these. We call once or match your Google Maps listing, then your shop goes live.'**
+  /// **'The MachiNow team uses these to check your shop. Your phone number stays private unless you choose to show it. We call once or match your Google Maps listing, then your shop goes live.'**
   String get verifyPanelBody;
 
   /// No description provided for @shopPhone.

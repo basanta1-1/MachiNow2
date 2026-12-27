@@ -1227,7 +1227,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get verifyPanelBody =>
-      'MachiNow運営だけが確認します。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
+      'MachiNow運営がお店の確認に使います。電話番号は、表示を選ばない限り公開されません。一度お電話するかGoogleマップの掲載情報と照合し、確認後に公開されます。';
 
   @override
   String get shopPhone => 'お店の電話番号';

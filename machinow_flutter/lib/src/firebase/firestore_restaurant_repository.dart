@@ -14,10 +14,15 @@ import '../services/account_service.dart';
 /// shop and the rules can check ownership without an extra field. Customers
 /// only ever read approved shops; the owner also sees their own (pending)
 /// shop, and the admin sees everything.
+///
+/// Anyone can read an approved shop's document, so the phone number and permit
+/// number live in `shopContacts`, which only the owner and the admin can read.
+/// The public document has the phone number only while the owner shows it.
 class FirestoreRestaurantRepository implements RestaurantRepository {
   FirestoreRestaurantRepository(this._db, this._account, {required this._ready});
 
   static const collection = 'restaurants';
+  static const contactsCollection = 'shopContacts';
 
   final FirebaseFirestore _db;
   final AccountService _account;
@@ -26,6 +31,12 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   final Future<void> _ready;
 
   CollectionReference<Map<String, dynamic>> get _shops => _db.collection(collection);
+
+  CollectionReference<Map<String, dynamic>> get _contactDocs => _db.collection(contactsCollection);
+
+  /// The contact details this account may read, by shop id.
+  var _contacts = <String, ShopContact>{};
+  final _moving = <String>{};
 
   @override
   Stream<List<Restaurant>> watchAll() {
@@ -39,10 +50,14 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     // "still loading" from "no shop yet".
     var listReady = false;
     var ownReady = false;
+    var contactsReady = false;
 
     void emit() {
-      if (controller.isClosed || !listReady || !ownReady) return;
-      controller.add(List.unmodifiable({...approved, if (own != null) own!.id: own!}.values));
+      if (controller.isClosed || !listReady || !ownReady || !contactsReady) return;
+      final shops = {...approved, if (own != null) own!.id: own!};
+      controller.add(
+        List.unmodifiable([for (final r in shops.values) withContact(r, _contacts[r.id])]),
+      );
     }
 
     void onError(Object error) {
@@ -53,10 +68,25 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       emit();
     }
 
+    void onContactsError(Object error) {
+      debugPrint('Contact details could not be read: $error');
+      contactsReady = true;
+      emit();
+    }
+
+    // Only for shops this account may change: every shop for the admin, else
+    // its own.
+    void moveOldContacts(Iterable<Restaurant> shops) {
+      for (final r in shops) {
+        if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) continue;
+        unawaited(_moveContact(r.id));
+      }
+    }
+
     Future<void> resubscribe() async {
       final uid = _account.uid;
       final admin = _account.isAdmin;
-      final key = '$uid/$admin';
+      final key = '$uid/$admin/${_account.provider != null}';
       if (key == watchingKey) return;
       watchingKey = key;
       for (final s in subscriptions) {
@@ -65,8 +95,13 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       subscriptions.clear();
       approved = {};
       own = null;
+      _contacts = {};
       listReady = false;
       ownReady = uid == null || admin;
+      // Guests have no shop, so there is nothing private to read.
+      final signedIn = _account.provider != null;
+      contactsReady = !signedIn;
+      var contactsLoaded = false;
 
       final query = admin ? _shops : _shops.where('review', isEqualTo: ReviewStatus.approved.name);
       subscriptions.add(
@@ -74,17 +109,41 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
           final shops = snapshot.docs.map((doc) => _read(doc.id, doc.data())).nonNulls;
           approved = {for (final r in shops) r.id: r};
           listReady = true;
+          if (admin && contactsLoaded) moveOldContacts(approved.values);
           emit();
         }, onError: onError),
       );
+      if (admin) {
+        subscriptions.add(
+          _contactDocs.snapshots().listen((snapshot) {
+            _contacts = {for (final doc in snapshot.docs) doc.id: ShopContact.fromJson(doc.data())};
+            contactsReady = true;
+            contactsLoaded = true;
+            moveOldContacts(approved.values);
+            emit();
+          }, onError: onContactsError),
+        );
+      }
       if (uid != null && !admin) {
         subscriptions.add(
           _shops.doc(uid).snapshots().listen((doc) {
             final data = doc.data();
             own = data == null ? null : _read(doc.id, data);
             ownReady = true;
+            if (own != null && contactsLoaded) moveOldContacts([own!]);
             emit();
           }, onError: onError),
+        );
+        if (!signedIn) return;
+        subscriptions.add(
+          _contactDocs.doc(uid).snapshots().listen((doc) {
+            final data = doc.data();
+            _contacts = {if (data != null) uid: ShopContact.fromJson(data)};
+            contactsReady = true;
+            contactsLoaded = true;
+            if (own != null) moveOldContacts([own!]);
+            emit();
+          }, onError: onContactsError),
         );
       }
     }
@@ -106,11 +165,45 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     return controller.stream;
   }
 
+  /// Both documents change together, so the public one never holds a number
+  /// the private one doesn't.
   @override
-  Future<void> upsert(Restaurant restaurant) => _shops.doc(restaurant.id).set(restaurant.toJson());
+  Future<void> upsert(Restaurant restaurant) {
+    final batch = _db.batch()..set(_shops.doc(restaurant.id), publicShopData(restaurant));
+    final contact = ShopContact.of(restaurant);
+    // Empty also means "could not be read", so it never replaces a number.
+    if (contact.phone.isNotEmpty && contact != _contacts[restaurant.id]) {
+      batch.set(_contactDocs.doc(restaurant.id), contact.toJson(), SetOptions(merge: true));
+    }
+    return batch.commit();
+  }
 
   @override
-  Future<void> remove(String id) => _shops.doc(id).delete();
+  Future<void> remove(String id) {
+    final batch = _db.batch()
+      ..delete(_shops.doc(id))
+      ..delete(_contactDocs.doc(id));
+    return batch.commit();
+  }
+
+  /// Shops saved before `shopContacts` existed have their numbers in the
+  /// public document. Moves them out, once per shop and run of the app.
+  Future<void> _moveContact(String id) async {
+    if (!_moving.add(id)) return;
+    try {
+      await _db.runTransaction((transaction) async {
+        final saved = await transaction.get(_contactDocs.doc(id));
+        final data = (await transaction.get(_shops.doc(id))).data();
+        final shop = data == null ? null : _read(id, data);
+        if (shop == null || saved.exists) return;
+        transaction
+          ..set(_contactDocs.doc(id), ShopContact.of(shop).toJson())
+          ..set(_shops.doc(id), publicShopData(shop));
+      });
+    } on Exception catch (e) {
+      debugPrint('Contact details of $id not moved: $e');
+    }
+  }
 
   /// The live app has no sample restaurants.
   @override
@@ -129,6 +222,50 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     }
   }
 }
+
+/// What only the owner and the MachiNow team may read about a shop.
+@immutable
+class ShopContact {
+  const ShopContact({this.phone = '', this.permitNumber = ''});
+
+  ShopContact.of(Restaurant r) : this(phone: r.phone, permitNumber: r.permitNumber);
+
+  factory ShopContact.fromJson(Map<String, dynamic> json) => ShopContact(
+    phone: json['phone'] is String ? json['phone'] as String : '',
+    permitNumber: json['permitNumber'] is String ? json['permitNumber'] as String : '',
+  );
+
+  final String phone;
+  final String permitNumber;
+
+  Map<String, Object?> toJson() => {
+    'phone': phone,
+    if (permitNumber.isNotEmpty) 'permitNumber': permitNumber,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShopContact && other.phone == phone && other.permitNumber == permitNumber;
+
+  @override
+  int get hashCode => Object.hash(phone, permitNumber);
+}
+
+/// The document everyone can read.
+Map<String, Object?> publicShopData(Restaurant r) => {
+  ...r.toJson(),
+  'phone': r.showPhone ? r.phone : '',
+  'permitNumber': '',
+};
+
+/// The shop with its private details filled back in, for its owner and the
+/// admin. Everyone else has no [contact] and gets what the public document has.
+Restaurant withContact(Restaurant r, ShopContact? contact) => contact == null
+    ? r
+    : r.copyWith(
+        phone: contact.phone.isEmpty ? r.phone : contact.phone,
+        permitNumber: contact.permitNumber.isEmpty ? r.permitNumber : contact.permitNumber,
+      );
 
 /// On the web, Firestore numbers can arrive as doubles even when they were
 /// saved as whole numbers. The app's JSON reader expects ints for counts and

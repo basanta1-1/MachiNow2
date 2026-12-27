@@ -12,6 +12,8 @@ rules_version = '2';
 //   back to "pending" until the admin approves it.
 // - Reports, support messages and shop-check photos are readable by the
 //   admin only.
+// - A shop's phone and permit number are readable by its owner and the admin
+//   only, unless the owner chooses to show the phone number.
 // - Everything not listed here is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -58,6 +60,19 @@ service cloud.firestore {
         && d.get('isDemo', false) is bool;
     }
 
+    function contactPath(shopId) {
+      return /databases/$(database)/documents/shopContacts/$(shopId);
+    }
+
+    // Anyone can read an approved shop, so its phone number is here only while
+    // the owner shows it, and then it is the number the admin checked.
+    function keepsContactPrivate(d, shopId) {
+      return d.permitNumber == ''
+        && (d.phone == ''
+            || (d.get('showPhone', false) == true
+                && d.phone == getAfter(contactPath(shopId)).data.phone));
+    }
+
     function validShop(d, shopId) {
       return d.keys().hasOnly([
           'id', 'name', 'area', 'cuisines', 'lat', 'lng', 'hasJoined', 'isOpen',
@@ -82,14 +97,16 @@ service cloud.firestore {
         && d.review in ['pending', 'approved', 'rejected']
         && isText(d.phone, 20) && isText(d.mapsUrl, 300)
         && isText(d.specialDish, 40) && isText(d.permitNumber, 30)
-        && validShopPage(d);
+        && validShopPage(d)
+        && keepsContactPrivate(d, shopId);
     }
 
     // Name, place and contact are what the admin checks, so changing any of
-    // them sends the shop back for review.
+    // them sends the shop back for review. shopContacts does the same for the
+    // phone and permit number.
     function changesCheckedDetails() {
       return request.resource.data.diff(resource.data).affectedKeys()
-        .hasAny(['name', 'area', 'address', 'lat', 'lng', 'phone', 'mapsUrl', 'permitNumber']);
+        .hasAny(['name', 'area', 'address', 'lat', 'lng', 'mapsUrl']);
     }
 
     function ownerUpdateKeepsReview() {
@@ -117,7 +134,9 @@ service cloud.firestore {
         && validShop(request.resource.data, shopId)
         && request.resource.data.review == 'pending'
         && request.resource.data.isVerified == false
-        && request.resource.data.get('isDemo', false) == false;
+        && request.resource.data.get('isDemo', false) == false
+        // Sign-up needs a phone number.
+        && getAfter(contactPath(shopId)).data.phone.size() >= 9;
 
       allow update: if isAdmin() && validShop(request.resource.data, shopId);
 
@@ -131,6 +150,37 @@ service cloud.firestore {
                 && !changesCheckedDetails()));
 
       allow delete: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+    }
+
+    // Phone and permit number (id = shop id), saved together with the shop.
+    match /shopContacts/{shopId} {
+      function shopAfter() {
+        return getAfter(/databases/$(database)/documents/restaurants/$(shopId)).data;
+      }
+
+      function shopBefore() {
+        return get(/databases/$(database)/documents/restaurants/$(shopId)).data;
+      }
+
+      // The numbers this shop already has. Older shops kept them in the
+      // public document, and moving them here is not a change.
+      function sameAsBefore() {
+        return resource != null
+          ? request.resource.data == resource.data
+          : request.resource.data.phone == shopBefore().phone
+            && request.resource.data.get('permitNumber', '') == shopBefore().permitNumber;
+      }
+
+      allow read: if isAdmin() || (realAccount() && request.auth.uid == shopId);
+      allow create, update: if (isAdmin() || (realAccount() && request.auth.uid == shopId))
+        && request.resource.data.keys().hasOnly(['phone', 'permitNumber'])
+        && isText(request.resource.data.phone, 20)
+        && isText(request.resource.data.get('permitNumber', ''), 30)
+        && (isAdmin() || shopAfter().review == 'pending' || sameAsBefore());
+      // Goes with the shop, never before it.
+      allow delete: if isAdmin()
+        || (realAccount() && request.auth.uid == shopId
+            && !existsAfter(/databases/$(database)/documents/restaurants/$(shopId)));
     }
 
     // Private photos for the admin check (permit, storefront), small JPEGs

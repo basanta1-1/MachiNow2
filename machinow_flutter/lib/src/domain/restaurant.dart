@@ -105,8 +105,9 @@ class Restaurant {
   /// start as pending until an admin checks them.
   final ReviewStatus review;
 
-  /// The shop's public phone number and its Google Maps listing, given at
-  /// sign-up so an admin can check the shop is real.
+  /// The shop's phone number and its Google Maps listing, given at sign-up so
+  /// an admin can check the shop is real. Customers' copies have the number
+  /// only when [showPhone] is on.
   final String phone;
   final String mapsUrl;
 
