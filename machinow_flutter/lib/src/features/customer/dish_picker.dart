@@ -26,9 +26,9 @@ class DishPicker extends StatelessWidget {
     alignment: Alignment.centerLeft,
     // Side by side on a phone, not spread across a tablet.
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 460),
+      constraints: const BoxConstraints(maxWidth: 420),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+        padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [for (final f in dishes) Expanded(child: _dish(context, f))],
@@ -58,7 +58,7 @@ class DishPicker extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: on ? palette.brand : Colors.transparent, width: 3),
                 ),
-                child: DishPicture(dishPicture([filter.tag!]), size: 64, faded: !enabled),
+                child: DishPicture(dishPicture([filter.tag!]), size: 52, faded: !enabled),
               ),
               const SizedBox(height: 2),
               Text(

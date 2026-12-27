@@ -41,32 +41,6 @@ void main() {
     expect(formatAgo(ja, now.subtract(const Duration(minutes: 5)), now), '5分前');
   });
 
-  group('customer wording', () {
-    const base = Restaurant(id: 'r', name: 'n', area: 'a', latitude: 0, longitude: 0, seats: 10);
-
-    test('no wait line when people can sit right away', () {
-      expect(waitText(en, base), isNull);
-    });
-
-    test('asks at the door when busy without a posted wait', () {
-      expect(waitText(en, base.withLevel(QuickLevel.full)), 'Ask at the door');
-    });
-
-    test('shows the posted wait', () {
-      final r = base.withLevel(QuickLevel.full).withWaitMinutes(20);
-      expect(waitText(en, r), '~20 min wait');
-      expect(waitText(ja, r), '待ち約20分');
-    });
-
-    test('counted seats sentence, with plurals', () {
-      final r = base.copyWith(countsSeats: true, seatsTaken: 9);
-      expect(seatsSentence(en, r), '1 seat open of 10');
-      expect(seatsSentence(en, r.withSeatsTakenChangedBy(-1)), '2 seats open of 10');
-      expect(seatsSentence(en, r.withSeatsTakenChangedBy(1)), 'All 10 seats taken');
-      expect(seatsSentence(ja, r), '10席中 1席空き');
-    });
-  });
-
   test('every status has a label in both languages', () {
     for (final status in LiveStatus.values) {
       expect(statusLabel(en, status), isNotEmpty);

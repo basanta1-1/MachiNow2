@@ -118,10 +118,10 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
           fit: StackFit.expand,
           children: [
             RestaurantCover(
-              shopId: r.id,
               cuisines: r.cuisines,
               photo: state.postPhoto(post) ?? state.photoOf(r.id),
               pictureSize: 230,
+              ground: AppColors.charcoal,
             ),
             // Shades so white text stays readable on any photo.
             const DecoratedBox(
@@ -149,12 +149,7 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                     const SizedBox(height: Insets.md),
                     Row(
                       children: [
-                        ShopAvatar(
-                          shopId: r.id,
-                          cuisines: r.cuisines,
-                          photo: state.photoOf(r.id),
-                          size: 36,
-                        ),
+                        ShopAvatar(cuisines: r.cuisines, photo: state.photoOf(r.id), size: 36),
                         const SizedBox(width: Insets.sm),
                         Expanded(
                           child: Text(
@@ -189,21 +184,6 @@ class _StoryViewerState extends State<StoryViewer> with SingleTickerProviderStat
                     const SizedBox(height: Insets.lg),
                     Row(
                       children: [
-                        ListenableBuilder(
-                          listenable: state,
-                          builder: (context, _) {
-                            final liked = state.isLiked(post.id);
-                            return IconButton(
-                              tooltip: l10n.feedLike,
-                              onPressed: () => state.toggleLike(post.id),
-                              icon: Icon(
-                                liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                                color: liked ? context.palette.brand : Colors.white,
-                                size: 30,
-                              ),
-                            );
-                          },
-                        ),
                         const Spacer(),
                         if (widget.showShopButton)
                           FilledButton.icon(

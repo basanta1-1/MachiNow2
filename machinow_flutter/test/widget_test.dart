@@ -87,7 +87,7 @@ void main() {
 
     await tester.tap(find.textContaining('Biryani Palace'));
     await tester.pumpAndSettle();
-    expect(find.text('Right now'), findsOneWidget);
+    expect(find.text('Confirmed 8 min ago'), findsOneWidget);
     expect(find.text('Directions'), findsOneWidget);
     await tester.tap(find.text('Notify me'));
     await tester.pumpAndSettle();
@@ -294,7 +294,7 @@ void main() {
 
   testWidgets('first launch asks once: hungry or restaurant, then remembers', (tester) async {
     final state = await pumpApp(tester, prefs: const {});
-    expect(find.text("I'm hungry"), findsOneWidget);
+    expect(find.text("Find a place to eat"), findsOneWidget);
     expect(find.text('I run a restaurant'), findsOneWidget);
 
     await tester.tap(find.text('I run a restaurant'));
@@ -362,7 +362,7 @@ void main() {
 
   testWidgets('customers can explore without signing in', (tester) async {
     final state = await pumpApp(tester, prefs: const {});
-    await tester.tap(find.text("I'm hungry"));
+    await tester.tap(find.text("Find a place to eat"));
     await tester.pumpAndSettle();
     expect(find.text('Log in or sign up'), findsOneWidget);
     await tester.tap(find.text('Explore without signing in'));

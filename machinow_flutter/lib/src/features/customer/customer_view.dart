@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/insights_store.dart';
@@ -9,14 +7,15 @@ import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
-import '../../widgets/common.dart';
 import '../settings/settings_view.dart';
 import 'dish_picker.dart';
-import 'nearest_free_card.dart';
+import 'best_place_card.dart';
+import 'directions_button.dart';
 import 'restaurant_row.dart';
 import 'restaurant_detail_screen.dart';
 
-/// Nearby tab: how many places have seats free, search, filters, restaurants.
+/// Nearby tab: how many places have seats free, the best one to go to, search,
+/// filters, and the rest grouped by answer.
 class CustomerView extends StatefulWidget {
   const CustomerView({super.key, required this.state});
 
@@ -41,169 +40,154 @@ class _CustomerViewState extends State<CustomerView> {
 
   @override
   void dispose() {
+    _scroll.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  /// From here on the list has two columns and the search sits beside the
-  /// headline: tablets and desktop.
+  /// From here on the answer stays on the left while the list scrolls beside
+  /// it: tablets and desktop.
   static const wideFrom = 760.0;
   static const _maxWidth = 1120.0;
 
+  final _scroll = ScrollController();
+
+  bool get _narrowing => _query.trim().isNotEmpty || _filters.isNotEmpty;
+
+  /// Whoever searches or filters wants the matches, so on a phone the answer
+  /// card steps aside and the list starts at the top.
+  void _change(VoidCallback change) {
+    final before = _narrowing;
+    setState(change);
+    if (before != _narrowing && _scroll.hasClients) _scroll.jumpTo(0);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final results = state.nearbyRestaurants(
-      query: _query,
-      filters: _filters,
-      sort: state.sortOrder,
-    );
-    // Places someone can go to now come first, whatever the sorting.
-    final nearest = _nearestFree(results);
-    final now = results.where((r) => r != nearest && _isLive(r.statusAt(state.now))).toList();
-    final others = results.where((r) => !_isLive(r.statusAt(state.now))).toList();
-
+    final results = state.nearbyRestaurants(query: _query, filters: _filters);
     return LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= wideFrom;
-        final side = math.max(0.0, (constraints.maxWidth - _maxWidth) / 2) + (wide ? Insets.lg : 0);
-        final gutter = EdgeInsets.symmetric(horizontal: side);
-        return CustomScrollView(
-          slivers: [
-            SliverPadding(
-              padding: gutter,
-              sliver: SliverToBoxAdapter(child: _header(wide: wide)),
+        final showsAnswer = wide || !_narrowing;
+        final best = showsAnswer ? _bestPlace() : null;
+        final header = _header(best: best, showsAnswer: showsAnswer);
+        final list = [
+          SliverToBoxAdapter(
+            child: DishPicker(
+              picked: _filters,
+              available: state.hasLoaded ? state.usefulFilters : null,
+              onTap: _toggle,
             ),
-            SliverPadding(
-              padding: gutter,
-              sliver: SliverToBoxAdapter(
-                child: DishPicker(
-                  picked: _filters,
-                  available: state.hasLoaded ? state.usefulFilters : null,
-                  onTap: _toggle,
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: gutter,
-              sliver: SliverToBoxAdapter(child: _filterTabs()),
-            ),
-            if (nearest != null)
-              SliverPadding(
-                padding: gutter.add(
-                  const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xs),
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: NearestFreeCard(
-                    restaurant: nearest,
-                    distanceMeters: state.distanceTo(nearest),
-                    now: state.now,
-                    photo: state.photoOf(nearest.id),
-                    onTap: () => openRestaurant(context, state, nearest.id),
+          ),
+          SliverToBoxAdapter(child: _filterTabs()),
+          ..._results(results, best: _narrowing ? null : best),
+          if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
+        ];
+        if (!wide) {
+          return CustomScrollView(
+            controller: _scroll,
+            slivers: [
+              SliverToBoxAdapter(child: header),
+              ...list,
+            ],
+          );
+        }
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: _maxWidth),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(width: 400, child: SingleChildScrollView(primary: false, child: header)),
+                Expanded(
+                  child: CustomScrollView(
+                    controller: _scroll,
+                    slivers: [
+                      const SliverToBoxAdapter(child: SizedBox(height: Insets.lg)),
+                      ...list,
+                    ],
                   ),
-                ),
-              ),
-            if (results.isEmpty)
-              SliverToBoxAdapter(
-                child: !state.hasLoaded
-                    ? const Padding(
-                        padding: EdgeInsets.all(Insets.xxl),
-                        child: Center(child: CircularProgressIndicator()),
-                      )
-                    : _EmptyResults(
-                        noneYet: !state.restaurants.any((r) => r.isApproved),
-                        filterCount: _filters.length,
-                        onClearFilters: _filters.isEmpty ? null : _clearFilters,
-                        onClearSearch: _query.isEmpty ? null : _clearSearch,
-                      ),
-              )
-            else ...[
-              SliverPadding(
-                padding: gutter,
-                sliver: SliverToBoxAdapter(child: _resultsHeader(results.length)),
-              ),
-              if (now.isNotEmpty)
-                SliverPadding(
-                  padding: gutter,
-                  sliver: _rows(now, columns: wide ? 2 : 1),
-                ),
-              if (others.isNotEmpty) ...[
-                SliverPadding(
-                  padding: gutter.add(
-                    const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, 0),
-                  ),
-                  sliver: SliverToBoxAdapter(child: SectionLabel(context.l10n.homeOthers)),
-                ),
-                SliverPadding(
-                  padding: gutter,
-                  sliver: _rows(others, columns: wide ? 2 : 1),
                 ),
               ],
-            ],
-            if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
-          ],
+            ),
+          ),
         );
       },
     );
   }
 
-  /// The place to go to right now, or null when no free seats are confirmed.
-  /// Not while searching: whoever types a name wants that shop first.
-  Restaurant? _nearestFree(List<Restaurant> results) {
-    if (_query.trim().isNotEmpty) return null;
-    final free = results.where(state.isConfirmedFree).toList()
-      ..sort((a, b) => state.distanceTo(a).compareTo(state.distanceTo(b)));
-    return free.firstOrNull;
+  /// The nearest place with confirmed free seats, or else the shortest wait
+  /// posted lately. Null when no shop confirmed either.
+  Restaurant? _bestPlace() {
+    final nearest = state.nearbyRestaurants();
+    final free = nearest.where(state.isConfirmedFree).firstOrNull;
+    if (free != null) return free;
+    final waits = nearest.where(
+      (r) =>
+          r.answerAt(state.now) == Answer.busy && r.waitMinutes > 0 && (!state.isLive || !r.isDemo),
+    );
+    return waits.fold<Restaurant?>(
+      null,
+      (best, r) => best == null || r.waitMinutes < best.waitMinutes ? r : best,
+    );
   }
 
-  static bool _isLive(LiveStatus status) => switch (status) {
-    LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full => true,
-    LiveStatus.closed || LiveStatus.outdated || LiveStatus.noLiveData => false,
-  };
+  List<Widget> _results(List<Restaurant> results, {required Restaurant? best}) {
+    final l10n = context.l10n;
+    if (results.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: !state.hasLoaded
+              ? const Padding(
+                  padding: EdgeInsets.all(Insets.xxl),
+                  child: Center(child: CircularProgressIndicator()),
+                )
+              : _EmptyResults(
+                  noneYet: !state.restaurants.any((r) => r.isApproved),
+                  filterCount: _filters.length,
+                  onClearFilters: _filters.isEmpty ? null : _clearFilters,
+                  onClearSearch: _query.isEmpty ? null : _clearSearch,
+                ),
+        ),
+      ];
+    }
+    final bestIsFree = best?.answerAt(state.now) == Answer.free;
+    return [
+      if (_narrowing)
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
+            child: Text(
+              l10n.placesMatch(results.length),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.palette.inkMuted),
+            ),
+          ),
+        ),
+      ...groupedRows(
+        context,
+        state: state,
+        shops: [
+          for (final r in results)
+            if (r.id != best?.id) r,
+        ],
+        freeTitle: bestIsFree ? l10n.groupAlsoFree : null,
+        matched: (r) => matchedTags(r, query: _query, filters: _filters),
+      ),
+    ];
+  }
 
-  Widget _rows(List<Restaurant> shops, {required int columns}) => RestaurantRows(
-    state: state,
-    shops: shops,
-    columns: columns,
-    matched: (r) => matchedTags(r, query: _query, filters: _filters),
-  );
-
-  Widget _header({required bool wide}) {
+  Widget _header({required Restaurant? best, required bool showsAnswer}) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final palette = context.palette;
-    final answer = Semantics(
-      header: true,
-      child: Text(
-        state.hasLoaded ? l10n.homeSeatsFree(state.seatsFreeCount) : l10n.homeChecking,
-        style: text.displaySmall,
-      ),
-    );
-    final place = Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        Text(
-          state.isLocating ? l10n.locating : locationLabel(context, state),
-          style: text.bodyMedium?.copyWith(color: palette.inkMuted),
-        ),
-        if (!state.isLocating)
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 48),
-              padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
-            ),
-            onPressed: () => RestaurantActions.locate(context, state),
-            child: Text(state.usingRealLocation ? l10n.updateLocation : l10n.useMyLocation),
-          )
-        else
-          const SizedBox(height: 48),
-      ],
-    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, 0),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            key: const ValueKey('brand'),
             children: [
               Text('MachiNow', style: text.titleMedium?.copyWith(color: palette.brandDark)),
               if (!state.isLive) ...[
@@ -221,38 +205,69 @@ class _CustomerViewState extends State<CustomerView> {
               SettingsButton(state: state),
             ],
           ),
-          if (wide)
-            Padding(
-              padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [answer, place],
-                    ),
-                  ),
-                  const SizedBox(width: Insets.xl),
-                  Expanded(child: _search()),
-                ],
+          if (showsAnswer) ...[
+            Semantics(
+              header: true,
+              child: Text(
+                state.hasLoaded ? l10n.homeSeatsFree(state.seatsFreeCount) : l10n.homeChecking,
+                style: text.displaySmall,
               ),
-            )
-          else ...[
-            const SizedBox(height: Insets.xs),
-            answer,
-            place,
-            _search(),
-            const SizedBox(height: Insets.sm),
+            ),
+            _place(),
+            if (best != null) ...[
+              BestPlaceCard(
+                restaurant: best,
+                distanceMeters: state.distanceTo(best),
+                now: state.now,
+                photo: state.photoOf(best.id),
+                onTap: () => openRestaurant(context, state, best.id),
+                directions: DirectionsButton(
+                  state: state,
+                  restaurant: best,
+                  style: best.answerAt(state.now) == Answer.free
+                      ? FilledButton.styleFrom(
+                          backgroundColor: AppColors.ivory,
+                          foregroundColor: AppColors.charcoal,
+                          minimumSize: const Size(0, 48),
+                        )
+                      : FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                ),
+              ),
+              const SizedBox(height: Insets.lg),
+            ],
           ],
+          KeyedSubtree(key: const ValueKey('search'), child: _search()),
         ],
       ),
     );
   }
 
+  Widget _place() => Wrap(
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      Text(
+        state.isLocating ? context.l10n.locating : locationLabel(context, state),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.inkMuted),
+      ),
+      if (!state.isLocating)
+        TextButton(
+          style: TextButton.styleFrom(
+            minimumSize: const Size(48, 48),
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
+          ),
+          onPressed: () => RestaurantActions.locate(context, state),
+          child: Text(
+            state.usingRealLocation ? context.l10n.updateLocation : context.l10n.useMyLocation,
+          ),
+        )
+      else
+        const SizedBox(height: 48),
+    ],
+  );
+
   Widget _search() => TextField(
     controller: _searchController,
-    onChanged: (value) => setState(() {
+    onChanged: (value) => _change(() {
       // A search replaces the dish picked earlier, so Curry doesn't hide the
       // momo places. Seats free and the like stay on.
       if (_query.isEmpty && value.isNotEmpty) _filters.removeWhere((f) => f.isFoodChoice);
@@ -272,11 +287,11 @@ class _CustomerViewState extends State<CustomerView> {
     ),
   );
 
-  /// "All" and "Seats free" stay put; the rest scrolls beside them, so there
-  /// is always a visible way back.
+  /// "Clear" stays put while the rest scrolls, so there is always a visible way
+  /// back. Seats need no filter: the list is grouped by them.
   Widget _filterTabs() {
     final useful = state.usefulFilters;
-    final scrolling = PlaceFilter.values.where(
+    final shown = PlaceFilter.values.where(
       (f) =>
           f != PlaceFilter.seatsFree &&
           f.kind != FilterKind.dish &&
@@ -289,20 +304,16 @@ class _CustomerViewState extends State<CustomerView> {
       child: Row(
         children: [
           const SizedBox(width: Insets.lg - FilterTab.gap),
-          FilterTab(
-            label: context.l10n.filterAll,
-            selected: _filters.isEmpty,
-            onTap: _clearFilters,
-          ),
-          // Seats come and go by the minute, so this one is never greyed out.
-          _tab(PlaceFilter.seatsFree, enabled: true),
-          Container(width: 1, height: 20, color: context.palette.line),
+          if (_filters.isNotEmpty) ...[
+            FilterTab(label: context.l10n.clear, selected: false, onTap: _clearFilters),
+            Container(width: 1, height: 20, color: context.palette.line),
+          ],
           Expanded(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  for (final f in scrolling)
+                  for (final f in shown)
                     _tab(
                       f,
                       enabled: !state.hasLoaded || useful.contains(f) || _filters.contains(f),
@@ -326,101 +337,87 @@ class _CustomerViewState extends State<CustomerView> {
     );
   }
 
-  void _toggle(PlaceFilter filter) => setState(() {
+  void _toggle(PlaceFilter filter) => _change(() {
     if (!_filters.remove(filter)) _filters.add(filter);
   });
 
-  void _clearFilters() => setState(_filters.clear);
+  void _clearFilters() => _change(_filters.clear);
 
-  void _clearSearch() => setState(() {
+  void _clearSearch() => _change(() {
     _searchController.clear();
     _query = '';
   });
-
-  Widget _resultsHeader(int count) {
-    final palette = context.palette;
-    final l10n = context.l10n;
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: palette.inkMuted);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Insets.lg),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: Insets.sm,
-            children: [
-              Text(l10n.resultsCount(count), style: muted),
-              if (_filters.isNotEmpty)
-                TextButton(
-                  onPressed: _clearFilters,
-                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                  child: Text(l10n.clearFilters(_filters.length)),
-                ),
-            ],
-          ),
-          _SortMenu(value: state.sortOrder, onChanged: state.setSortOrder),
-        ],
-      ),
-    );
-  }
 }
 
 /// Opens a restaurant's page. Shared by every list and by alerts.
 void openRestaurant(BuildContext context, AppState state, String id) {
   state.recordInsight(id, InsightKind.view);
   Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    WidePageRoute<void>(
       builder: (_) => RestaurantDetailScreen(state: state, restaurantId: id),
     ),
   );
 }
 
-/// Restaurants under each other, or in two columns with a line under each row.
+/// [shops] under the three answers: free now, open but busy, not sure. Keeps
+/// the order of [shops] inside each. Shared by Nearby and Saved.
+List<Widget> groupedRows(
+  BuildContext context, {
+  required AppState state,
+  required List<Restaurant> shops,
+  String? freeTitle,
+  Set<String> Function(Restaurant r)? matched,
+  bool withBell = false,
+}) {
+  final l10n = context.l10n;
+  return [
+    for (final answer in Answer.values)
+      if (shops.where((r) => r.answerAt(state.now) == answer).toList() case final group
+          when group.isNotEmpty) ...[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.xl, Insets.lg, 0),
+          sliver: SliverToBoxAdapter(
+            child: Semantics(
+              header: true,
+              child: Text(switch (answer) {
+                Answer.free => freeTitle ?? l10n.groupFree,
+                Answer.busy => l10n.groupBusy,
+                Answer.unsure => l10n.homeOthers,
+              }, style: Theme.of(context).textTheme.titleLarge),
+            ),
+          ),
+        ),
+        RestaurantRows(state: state, shops: group, matched: matched, withBell: withBell),
+      ],
+  ];
+}
+
+/// Restaurants under each other with a line under each.
 class RestaurantRows extends StatelessWidget {
   const RestaurantRows({
     super.key,
     required this.state,
     required this.shops,
-    this.columns = 1,
     this.matched,
+    this.withBell = false,
   });
 
   final AppState state;
   final List<Restaurant> shops;
-  final int columns;
   final Set<String> Function(Restaurant r)? matched;
+
+  /// Adds a switch for the seats-free alert to each row.
+  final bool withBell;
 
   @override
   Widget build(BuildContext context) => SliverList.builder(
-    itemCount: (shops.length / columns).ceil(),
-    itemBuilder: (context, i) {
-      final row = shops.skip(i * columns).take(columns).toList();
-      if (columns == 1) return _lined(context, _row(context, row.single));
-      return IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var c = 0; c < columns; c++) ...[
-              if (c > 0) const SizedBox(width: Insets.xxl),
-              Expanded(
-                child: c < row.length
-                    ? _lined(context, _row(context, row[c]))
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ],
-        ),
-      );
-    },
-  );
-
-  Widget _lined(BuildContext context, Widget child) => DecoratedBox(
-    decoration: BoxDecoration(
-      border: Border(bottom: BorderSide(color: context.palette.line)),
+    itemCount: shops.length,
+    itemBuilder: (context, i) => DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: context.palette.line)),
+      ),
+      child: _row(context, shops[i]),
     ),
-    child: child,
   );
 
   Widget _row(BuildContext context, Restaurant r) => RestaurantRow(
@@ -432,6 +429,10 @@ class RestaurantRows extends StatelessWidget {
     photo: state.photoOf(r.id),
     saved: state.isSaved(r.id),
     onToggleSave: () => RestaurantActions.toggleSave(context, state, r),
+    onToggleNotify: withBell && r.hasJoined
+        ? () => RestaurantActions.toggleNotify(context, state, r)
+        : null,
+    notifying: state.isNotifying(r.id),
     onTap: () => openRestaurant(context, state, r.id),
   );
 }
@@ -490,45 +491,6 @@ class FilterTab extends StatelessWidget {
       ),
     );
     return tooltip == null ? tab : Tooltip(message: tooltip, child: tab);
-  }
-}
-
-class _SortMenu extends StatelessWidget {
-  const _SortMenu({required this.value, required this.onChanged});
-
-  final SortOrder value;
-  final ValueChanged<SortOrder> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    String label(SortOrder order) => switch (order) {
-      SortOrder.nearest => l10n.sortNearest,
-      SortOrder.seatsFreeFirst => l10n.sortSeatsFree,
-    };
-    return PopupMenuButton<SortOrder>(
-      tooltip: l10n.sortTooltip,
-      initialValue: value,
-      onSelected: onChanged,
-      itemBuilder: (_) => [
-        for (final order in SortOrder.values)
-          PopupMenuItem(value: order, child: Text(label(order))),
-      ],
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label(value),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: context.palette.ink, fontWeight: FontWeight.w700),
-            ),
-            const Icon(Icons.arrow_drop_down_rounded),
-          ],
-        ),
-      ),
-    );
   }
 }
 

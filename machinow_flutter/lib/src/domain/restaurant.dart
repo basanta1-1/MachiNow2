@@ -10,6 +10,10 @@ enum QuickLevel { seatsFree, gettingBusy, full }
 /// in by a customer.
 enum LiveStatus { seatsFree, normal, busy, full, closed, outdated, noLiveData }
 
+/// Can someone eat there now? Only what the shop confirmed lately counts;
+/// anything older, closed or missing is [unsure].
+enum Answer { free, busy, unsure }
+
 /// Where a shop is in MachiNow's check that it is real.
 enum ReviewStatus { pending, approved, rejected }
 
@@ -213,6 +217,15 @@ class Restaurant {
 
   bool isConfirmed(DateTime now) => updatedAt != null && now.difference(updatedAt!) <= confirmedFor;
 
+  Answer answerAt(DateTime now) {
+    final live = switch (statusAt(now)) {
+      LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full => true,
+      LiveStatus.closed || LiveStatus.outdated || LiveStatus.noLiveData => false,
+    };
+    if (!live || !isConfirmed(now)) return Answer.unsure;
+    return hasSeatsNow(now) ? Answer.free : Answer.busy;
+  }
+
   static const _dayMinutes = 24 * 60;
 
   bool _servesAt(int minutes) {
@@ -220,6 +233,20 @@ class Restaurant {
       if (minutes >= openHours[i] && minutes < openHours[i + 1]) return true;
     }
     return false;
+  }
+
+  /// When the posted hours running now end, in minutes after midnight, or null
+  /// outside them.
+  int? closesAt(DateTime now) {
+    if (openHours.isEmpty || !isWithinHours(now)) return null;
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    for (final m in [minutes, minutes + _dayMinutes]) {
+      for (var i = 0; i + 1 < openHours.length; i += 2) {
+        if (m >= openHours[i] && m < openHours[i + 1]) return openHours[i + 1];
+      }
+    }
+    return null;
   }
 
   /// The next time the posted hours start, in minutes after midnight, or null

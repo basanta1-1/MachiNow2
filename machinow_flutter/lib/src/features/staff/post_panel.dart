@@ -87,8 +87,7 @@ class _MyPost extends StatelessWidget {
                 Text(post.text, maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),
                 Text(
-                  '${postKindLabel(context.l10n, post.kind)} · ${context.l10n.postHoursLeft(hours)}'
-                  ' · ♥ ${state.likeCount(post)}',
+                  '${postKindLabel(context.l10n, post.kind)} · ${context.l10n.postHoursLeft(hours)}',
                   style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
                 ),
               ],

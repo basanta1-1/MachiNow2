@@ -27,30 +27,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearSearch => 'Clear search';
 
   @override
-  String get filterAll => 'All';
-
-  @override
   String get filterSeatsFree => 'Seats free';
-
-  @override
-  String resultsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count restaurants',
-      one: '1 restaurant',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get sortTooltip => 'Sort';
-
-  @override
-  String get sortNearest => 'Nearest first';
-
-  @override
-  String get sortSeatsFree => 'Seats free first';
 
   @override
   String get useMyLocation => 'Use my location';
@@ -94,35 +71,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String willNotify(String name) {
     return 'While MachiNow is open, we\'ll tell you when $name has seats free.';
   }
-
-  @override
-  String get notJoinedLong =>
-      'This restaurant hasn\'t joined MachiNow yet, so there are no live updates.';
-
-  @override
-  String get closedNow => 'Closed right now.';
-
-  @override
-  String get outdatedLong =>
-      'Staff have not posted an update for a while, so we are not showing an old status.';
-
-  @override
-  String get rightNow => 'Right now';
-
-  @override
-  String get metricSeatsOpen => 'Seats open';
-
-  @override
-  String get metricWaiting => 'Waiting';
-
-  @override
-  String get metricWait => 'Wait';
-
-  @override
-  String get metricNone => 'None';
-
-  @override
-  String get metricAsk => 'Ask';
 
   @override
   String get usuallyBusy => 'Usually busy';
@@ -368,37 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sentenceSeatsFree => 'Seats available now';
-
-  @override
-  String get sentenceGettingBusy => 'Getting busy, you may wait a little';
-
-  @override
-  String get sentenceFull => 'All seats taken right now';
-
-  @override
-  String sentenceAllSeatsTaken(int seats) {
-    return 'All $seats seats taken';
-  }
-
-  @override
-  String sentenceSeatsOpenOf(int count, int seats) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count seats open of $seats',
-      one: '1 seat open of $seats',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get askAtDoor => 'Ask at the door';
-
-  @override
-  String waitSuffix(String wait) {
-    return '$wait wait';
-  }
 
   @override
   String get noWait => 'No wait';
@@ -459,13 +377,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedTitle => 'Today';
 
   @override
-  String get feedSubtitle => 'Today\'s specials and live seats near you';
-
-  @override
-  String get feedFromSaved => 'From your saved spots';
-
-  @override
-  String get feedNearby => 'Near you';
+  String get feedSubtitle =>
+      'Specials and news from places near you. Gone after 24 hours.';
 
   @override
   String get feedEmptyTitle => 'Nothing posted yet';
@@ -473,12 +386,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get feedEmptyBody =>
       'This is where restaurants post today\'s specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.';
-
-  @override
-  String get feedSeatsFreeCaption => 'Seats free right now. Walk over!';
-
-  @override
-  String get feedLike => 'Like';
 
   @override
   String get postKindSpecial => 'Today\'s special';
@@ -551,9 +458,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get storySeeShop => 'See restaurant';
-
-  @override
-  String get storyOpen => 'See today\'s posts';
 
   @override
   String get detailToday => 'Today';
@@ -652,11 +556,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get specialDishInvalid => 'Just the dish name, please.';
-
-  @override
-  String knownFor(String dish) {
-    return 'Known for $dish';
-  }
 
   @override
   String get settingsHelp => 'Help';
@@ -823,10 +722,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedTitle => 'Saved spots';
-
-  @override
-  String get savedSubtitle =>
-      'Places you hearted. For a seats-free alert, open one and tap Notify me.';
 
   @override
   String get savedEmptyTitle => 'Nothing saved yet';
@@ -1177,23 +1072,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreOptions => 'More';
 
   @override
-  String get welcomeHeadline =>
-      'Live seats at Nepali and Indian spots near you';
-
-  @override
-  String get roleHungry => 'I\'m hungry';
-
-  @override
-  String get roleHungryBody => 'Find a place with seats free now';
+  String get welcomeHeadline => 'Find a seat before you walk there';
 
   @override
   String get roleOwner => 'I run a restaurant';
-
-  @override
-  String get roleOwnerBody => 'Tell nearby customers you have seats';
-
-  @override
-  String get roleSwitchLater => 'You can switch any time in Settings.';
 
   @override
   String get settingsRole => 'Using MachiNow as';
@@ -1583,16 +1465,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get directionsNote => 'Opens Google Maps in a new tab.';
-
-  @override
-  String get directionsNoteApp => 'Opens your maps app.';
-
-  @override
-  String get directionsNoteShibuya =>
-      'The route starts from where you are, not from Shibuya.';
-
-  @override
   String get notifyOn => 'Alert on';
 
   @override
@@ -1623,9 +1495,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savedAlertsOnly => 'Alerts on, not saved';
 
   @override
-  String get infoTitle => 'Before you go';
-
-  @override
   String get infoAddress => 'Address';
 
   @override
@@ -1633,9 +1502,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infoPhone => 'Phone';
-
-  @override
-  String get infoPrice => 'Price per person';
 
   @override
   String get infoMenu => 'Menu';
@@ -1655,12 +1521,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infoMenuNote => 'Prices are set by the restaurant and may change.';
-
-  @override
-  String get busyLegendBusy => 'Usually busy';
-
-  @override
-  String get busyLegendQuiet => 'Usually quieter';
 
   @override
   String get busyLegendNow => 'Now';
@@ -1773,21 +1633,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notSetTime => 'Not set';
 
   @override
-  String closedOpensToday(String time) {
-    return 'Closed right now. Opens at $time.';
-  }
-
-  @override
-  String closedOpensTomorrow(String time) {
-    return 'Closed right now. Opens tomorrow at $time.';
-  }
-
-  @override
-  String closedOpensOn(String day, String time) {
-    return 'Closed right now. Opens $day at $time.';
-  }
-
-  @override
   String get saveWaiting =>
       'No answer from the server yet. Keep the app open: this is sent as soon as you\'re connected.';
 
@@ -1872,13 +1717,82 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filterOpenNow => 'Open now';
 
   @override
-  String get homeNearestFree => 'Nearest with free seats';
-
-  @override
   String get homeOthers => 'Closed or not confirmed';
 
   @override
   String headWaitMinutes(int minutes) {
     return 'About $minutes min wait';
+  }
+
+  @override
+  String get groupFree => 'Free now';
+
+  @override
+  String get groupAlsoFree => 'Also free now';
+
+  @override
+  String get groupBusy => 'Open, but busy';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get findPlace => 'Find a place to eat';
+
+  @override
+  String get welcomeSub =>
+      'Nepali and Indian restaurants. Their own staff post the free seats.';
+
+  @override
+  String get fromShibuyaStation => 'from Shibuya Station';
+
+  @override
+  String get infoVisit => 'Visit';
+
+  @override
+  String get call => 'Call';
+
+  @override
+  String peopleWaitingNow(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people waiting',
+      one: '1 person waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String placesMatch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places match',
+      one: '1 place matches',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String openUntil(String time) {
+    return 'Open until $time';
+  }
+
+  @override
+  String busyAt(String hours) {
+    return 'Usually busy $hours';
+  }
+
+  @override
+  String savedFreeCount(int free, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      free,
+      locale: localeName,
+      other: '$free of $total saved places have free seats',
+      one: '1 of $total saved places has free seats',
+      zero: 'None of your $total saved places has confirmed free seats',
+    );
+    return '$_temp0';
   }
 }

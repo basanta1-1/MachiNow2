@@ -10,7 +10,6 @@ import 'common.dart';
 class ShopAvatar extends StatelessWidget {
   const ShopAvatar({
     super.key,
-    required this.shopId,
     required this.cuisines,
     this.photo,
     this.size = 40,
@@ -20,8 +19,6 @@ class ShopAvatar extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// Decides the colour of the cloth.
-  final String shopId;
   final List<String> cuisines;
   final Uint8List? photo;
   final double size;
@@ -38,7 +35,6 @@ class ShopAvatar extends StatelessWidget {
     final picture = SizedBox.square(
       dimension: inner,
       child: RestaurantCover(
-        shopId: shopId,
         cuisines: cuisines,
         photo: photo,
         pictureSize: inner * 0.86,

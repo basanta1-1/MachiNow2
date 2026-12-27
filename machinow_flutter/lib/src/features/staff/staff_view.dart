@@ -214,11 +214,7 @@ class _PhotoPanel extends StatelessWidget {
         children: [
           SizedBox(
             height: 150,
-            child: RestaurantCover(
-              shopId: restaurant.id,
-              cuisines: restaurant.cuisines,
-              photo: photo,
-            ),
+            child: RestaurantCover(cuisines: restaurant.cuisines, photo: photo),
           ),
           Padding(
             padding: const EdgeInsets.all(Insets.lg),

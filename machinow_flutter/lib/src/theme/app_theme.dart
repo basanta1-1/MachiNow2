@@ -8,8 +8,6 @@ abstract final class AppColors {
   static const charcoal = Color(0xFF211C18);
   static const ivory = Color(0xFFFAF6EE);
   static const mustard = Color(0xFFE9B44C);
-  static const sage = Color(0xFFC9D3B8);
-  static const clay = Color(0xFFE3A58B);
   static const indigo = Color(0xFF34496B);
 }
 
@@ -329,7 +327,7 @@ class _ReadablePage extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final page = route.isFirst ? child : ReadableWidth(child: child);
+    final page = route.isFirst || route is WidePageRoute ? child : ReadableWidth(child: child);
     return (_transition ?? const FadeForwardsPageTransitionsBuilder()).buildTransitions(
       route,
       context,
@@ -338,6 +336,11 @@ class _ReadablePage extends PageTransitionsBuilder {
       page,
     );
   }
+}
+
+/// A page that lays itself out on wide screens instead of being one column.
+class WidePageRoute<T> extends MaterialPageRoute<T> {
+  WidePageRoute({required super.builder});
 }
 
 /// Centres [child] in a column that is comfortable to read.

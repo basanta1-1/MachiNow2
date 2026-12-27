@@ -7,67 +7,67 @@ import '../domain/restaurant.dart';
 import '../text/texts.dart';
 import '../theme/app_theme.dart';
 
-/// The cloth a shop hangs over its door: out while it serves, taken in when it
-/// is closed. The shop's dish is drawn on it; a photo of the shop replaces it.
+/// A shop's picture in a list. The cloth hangs out only where free seats are
+/// confirmed, so the colour itself is the answer: a busy place is a plain
+/// square, a closed or unconfirmed one a bare rod. A photo of the shop replaces
+/// the drawn dish.
 class Noren extends StatelessWidget {
   const Noren({
     super.key,
     required this.restaurant,
     this.photo,
-    this.isOut = true,
-    this.size = 104,
+    required this.answer,
+    this.size = 88,
   });
 
   final Restaurant restaurant;
   final Uint8List? photo;
 
-  /// False for a closed shop: the cloth is grey and has no slits.
-  final bool isOut;
+  final Answer answer;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final bytes = photo;
-    if (bytes != null) {
-      final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: context.palette.fill,
-          borderRadius: const BorderRadius.all(Corners.sm),
-          image: DecorationImage(
-            image: ResizeImage(MemoryImage(bytes), width: pixels),
-            fit: BoxFit.cover,
-          ),
-        ),
-      );
-    }
     final palette = context.palette;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _NorenPainter(
-          cloth: isOut ? norenColors(restaurant.id).$1 : palette.fill,
-          rod: palette.ink,
-          isOut: isOut,
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(top: size * 0.1, bottom: size * 0.08),
-          child: Center(
-            child: DishPicture(
-              dishPictureOf(restaurant),
-              size: size * 0.8,
-              // Nothing is served now, so the dish steps back too.
-              faded: !isOut,
+    final unsure = answer == Answer.unsure;
+    final bytes = photo;
+    final free = answer == Answer.free;
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    final picture = bytes != null
+        ? Padding(
+            padding: EdgeInsets.only(top: answer == Answer.busy ? 0 : _smallRod),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: palette.fill,
+                image: DecorationImage(
+                  image: ResizeImage(MemoryImage(bytes), width: pixels),
+                  fit: BoxFit.cover,
+                  opacity: unsure ? 0.5 : 1,
+                ),
+              ),
+              child: const SizedBox.expand(),
             ),
+          )
+        : Center(
+            child: DishPicture(dishPictureOf(restaurant), size: size * 0.8, faded: unsure),
+          );
+    return SizedBox.square(
+      dimension: size,
+      child: switch (answer) {
+        Answer.busy => ColoredBox(color: palette.fill, child: picture),
+        _ => CustomPaint(
+          painter: _NorenPainter(
+            cloth: free ? AppColors.indigo : null,
+            rod: unsure ? palette.inkFaint : palette.ink,
           ),
+          child: picture,
         ),
-      ),
+      },
     );
   }
 }
+
+const _smallRod = 3.0;
 
 /// One of the drawn dishes in assets/dishes/. Decoration: the words beside it
 /// say the same, so screen readers skip it.
@@ -91,49 +91,57 @@ class DishPicture extends StatelessWidget {
 
 String dishPictureOf(Restaurant r) => dishPicture(r.cuisines, specialDish: r.specialDish);
 
-/// A large noren with anything on it: the welcome screen and the nearest place
-/// with free seats.
-class NorenCloth extends StatelessWidget {
-  const NorenCloth({super.key, required this.color, required this.child, this.strips = 96});
+/// The large version, with anything on it: the best place on the home screen,
+/// the top of a shop's page, and the welcome screen. Text on it takes [inkOn].
+class ShopSign extends StatelessWidget {
+  const ShopSign({
+    super.key,
+    required this.answer,
+    required this.child,
+    this.color = AppColors.indigo,
+    this.strips = 32,
+  });
 
+  final Answer answer;
+  final Widget child;
   final Color color;
 
-  /// How far the strips hang below [child].
+  /// How far the strips of the cloth hang below [child].
   final double strips;
-  final Widget child;
+
+  static Color inkOn(BuildContext context, Answer answer) =>
+      answer == Answer.free ? AppColors.ivory : context.palette.ink;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _NorenPainter(cloth: color, rod: context.palette.ink, isOut: true, strips: strips),
-    // The strips hang below what is on the cloth.
-    child: Padding(
-      padding: EdgeInsets.only(bottom: strips),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return switch (answer) {
+      Answer.busy => ColoredBox(color: palette.fill, child: child),
+      Answer.free => CustomPaint(
+        painter: _NorenPainter(cloth: color, rod: palette.ink, strips: strips),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: strips),
+          child: child,
+        ),
+      ),
+      Answer.unsure => CustomPaint(
+        painter: _NorenPainter(cloth: null, rod: palette.inkFaint, strips: 0),
+        child: child,
+      ),
+    };
+  }
 }
 
 /// The dish a shop is known for: its own special, or its main cuisine.
 String dishOf(BuildContext context, Restaurant r) =>
     r.specialDish.isNotEmpty ? r.specialDish : cuisineName(context, signatureTag(r.cuisines));
 
-/// Cloth and ink for a shop. Always the same one, so a shop is recognised.
-(Color, Color) norenColors(String shopId) {
-  const cloths = [
-    (AppColors.mustard, AppColors.charcoal),
-    (AppColors.indigo, AppColors.ivory),
-    (AppColors.clay, AppColors.charcoal),
-    (AppColors.sage, AppColors.charcoal),
-  ];
-  return cloths[shopId.codeUnits.fold(0, (sum, unit) => sum + unit) % cloths.length];
-}
-
 class _NorenPainter extends CustomPainter {
-  const _NorenPainter({required this.cloth, required this.rod, required this.isOut, this.strips});
+  const _NorenPainter({required this.cloth, required this.rod, this.strips});
 
-  final Color cloth;
+  /// Null draws the bare rod.
+  final Color? cloth;
   final Color rod;
-  final bool isOut;
 
   /// Set on a large cloth; a small one is slit for a third of its height.
   final double? strips;
@@ -142,38 +150,51 @@ class _NorenPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final hanging = strips;
     final large = hanging != null;
-    final rodHeight = large ? 6.0 : 3.0;
+    final rodHeight = large ? 6.0 : _smallRod;
     final slit = large ? 4.0 : 2.0;
-    final paint = Paint()..color = cloth;
     final inset = large ? 8.0 : size.width * 0.04;
     final width = size.width - inset * 2;
-    if (isOut) {
+    if (cloth case final color?) {
+      final paint = Paint()..color = color;
       final slitTop = hanging != null ? size.height - hanging : size.height * 0.68;
       // One piece at the top, three strips below: drawn, not cut out, so it
       // needs no clipping while the list scrolls.
       canvas.drawRect(Rect.fromLTWH(inset, 0, width, slitTop), paint);
       final strip = (width - slit * 2) / 3;
       for (var i = 0; i < 3; i++) {
-        canvas.drawRect(
-          Rect.fromLTRB(
-            inset + i * (strip + slit),
-            slitTop - 0.5,
-            inset + i * (strip + slit) + strip,
-            size.height,
-          ),
-          paint,
-        );
+        final left = inset + i * (strip + slit);
+        canvas.drawRect(Rect.fromLTRB(left, slitTop - 0.5, left + strip, size.height), paint);
       }
-    } else {
-      canvas.drawRect(Rect.fromLTWH(inset, 0, width, size.height), paint);
     }
     canvas.drawRRect(
       RRect.fromLTRBR(0, 0, size.width, rodHeight, Radius.circular(rodHeight / 2)),
-      Paint()..color = isOut ? rod : rod.withValues(alpha: 0.35),
+      Paint()..color = rod,
     );
   }
 
   @override
   bool shouldRepaint(_NorenPainter old) =>
-      old.cloth != cloth || old.rod != rod || old.isOut != isOut || old.strips != strips;
+      old.cloth != cloth || old.rod != rod || old.strips != strips;
+}
+
+/// The shop's own photo, or else its drawn dish, on a [ShopSign].
+class ShopPicture extends StatelessWidget {
+  const ShopPicture(this.restaurant, {super.key, this.photo, required this.size});
+
+  final Restaurant restaurant;
+  final Uint8List? photo;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = photo;
+    if (bytes == null) return DishPicture(dishPictureOf(restaurant), size: size);
+    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
+    return Image(
+      image: ResizeImage(MemoryImage(bytes), width: pixels),
+      width: size,
+      height: size,
+      fit: BoxFit.cover,
+    );
+  }
 }

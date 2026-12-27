@@ -19,6 +19,8 @@ class RestaurantRow extends StatelessWidget {
     required this.onTap,
     required this.saved,
     required this.onToggleSave,
+    this.onToggleNotify,
+    this.notifying = false,
     this.photo,
     this.matched = const {},
   });
@@ -29,6 +31,10 @@ class RestaurantRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool saved;
   final VoidCallback onToggleSave;
+
+  /// Shows a bell under the heart, on the Saved tab.
+  final VoidCallback? onToggleNotify;
+  final bool notifying;
   final Uint8List? photo;
 
   /// Tags the current search or filters hit, so the list shows why.
@@ -40,7 +46,7 @@ class RestaurantRow extends StatelessWidget {
     final palette = context.palette;
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final status = r.statusAt(now);
+    final answer = r.answerAt(now);
     final muted = text.bodySmall?.copyWith(color: palette.inkMuted);
     final note = confirmedText(l10n, r, now);
     final tags = r.cuisines.where(matched.contains);
@@ -59,26 +65,16 @@ class RestaurantRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  statusHeadline(context, r, now),
-                                  style: text.titleLarge?.copyWith(
-                                    color: StatusStyle.of(context, status).foreground,
-                                  ),
-                                ),
-                                if (note != null) Text(note, style: muted),
-                              ],
-                            ),
-                          ),
-                          SaveButton(shopName: r.name, saved: saved, onPressed: onToggleSave),
-                        ],
+                      Text(
+                        statusHeadline(context, r, now),
+                        style: text.titleLarge?.copyWith(
+                          // A status nobody confirmed lately never looks live.
+                          color: answer == Answer.unsure
+                              ? palette.inkMuted
+                              : StatusStyle.of(context, r.statusAt(now)).foreground,
+                        ),
                       ),
+                      if (note != null) Text(note, style: muted),
                       const SizedBox(height: Insets.xs),
                       Text(r.name, style: text.titleMedium),
                       // Two short lines rather than one that breaks anywhere.
@@ -101,16 +97,33 @@ class RestaurantRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                Column(
+                  children: [
+                    SaveButton(shopName: r.name, saved: saved, onPressed: onToggleSave),
+                    if (onToggleNotify case final toggle?)
+                      MergeSemantics(
+                        child: Semantics(
+                          label: r.name,
+                          toggled: notifying,
+                          child: IconButton(
+                            tooltip: notifying ? l10n.notifyOn : l10n.notifyMe,
+                            onPressed: toggle,
+                            icon: Icon(
+                              notifying
+                                  ? Icons.notifications_active_rounded
+                                  : Icons.notifications_none_rounded,
+                              color: notifying ? palette.brand : palette.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
                 // With very large text the words need the room.
                 if (MediaQuery.textScalerOf(context).scale(10) <= 15) ...[
                   const SizedBox(width: Insets.sm),
                   ExcludeSemantics(
-                    child: Noren(
-                      restaurant: r,
-                      photo: photo,
-                      size: 112,
-                      isOut: status != LiveStatus.closed,
-                    ),
+                    child: Noren(restaurant: r, photo: photo, answer: answer),
                   ),
                 ],
               ],

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
+import '../../domain/restaurant.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/noren.dart';
 import 'auth_screen.dart';
@@ -50,8 +51,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, 0),
-                    child: NorenCloth(
+                    child: ShopSign(
+                      answer: Answer.free,
                       color: palette.brand,
+                      strips: 88,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: constraints.maxHeight * 0.4),
                         child: Padding(
@@ -78,11 +81,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   letterSpacing: -0.4,
                                 ),
                               ),
-                              const SizedBox(height: Insets.xl),
-                              const Align(
-                                alignment: Alignment.centerRight,
-                                child: DishPicture('momo', size: 208),
+                              const SizedBox(height: Insets.sm),
+                              Text(
+                                l10n.welcomeSub,
+                                style: TextStyle(
+                                  color: palette.onBrand,
+                                  fontSize: 16,
+                                  height: 1.45,
+                                ),
                               ),
+                              const SizedBox(height: Insets.xl),
+                              const Align(child: DishPicture('momo', size: 208)),
                               const SizedBox(height: Insets.lg),
                             ],
                           ),
@@ -116,30 +125,17 @@ extension on _WelcomeScreenState {
     key: const ValueKey('roles'),
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const SizedBox(height: Insets.xxl),
-      _RoleCard(
-        picture: const DishPicture('curry', size: 60),
-        title: l10n.roleHungry,
-        body: l10n.roleHungryBody,
-        onTap: () => _pick(UserRole.customer),
+      const SizedBox(height: Insets.xl),
+      FilledButton(
+        onPressed: () => _pick(UserRole.customer),
+        style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+        child: Text(l10n.findPlace),
       ),
-      const SizedBox(height: Insets.md),
-      _RoleCard(
-        // The curtain over the shop's own door.
-        picture: NorenCloth(
-          color: context.palette.brand,
-          strips: 18,
-          child: const SizedBox(width: 56, height: 30),
-        ),
-        title: l10n.roleOwner,
-        body: l10n.roleOwnerBody,
-        onTap: () => _pick(UserRole.owner),
-      ),
-      const SizedBox(height: Insets.lg),
-      Text(
-        l10n.roleSwitchLater,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: context.palette.inkMuted),
+      const SizedBox(height: Insets.sm),
+      TextButton(
+        onPressed: () => _pick(UserRole.owner),
+        style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
+        child: Text(l10n.roleOwner),
       ),
     ],
   );
@@ -230,60 +226,6 @@ class _ChoicePanel extends StatelessWidget {
           label: Text(context.l10n.back),
         ),
       ],
-    );
-  }
-}
-
-class _RoleCard extends StatelessWidget {
-  const _RoleCard({
-    required this.picture,
-    required this.title,
-    required this.body,
-    required this.onTap,
-  });
-
-  final Widget picture;
-  final String title;
-  final String body;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Material(
-      color: palette.surface,
-      borderRadius: const BorderRadius.all(Corners.lg),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Insets.lg),
-          child: Row(
-            children: [
-              SizedBox.square(dimension: 60, child: Center(child: picture)),
-              const SizedBox(width: Insets.lg),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: palette.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(body, style: TextStyle(color: palette.inkMuted)),
-                  ],
-                ),
-              ),
-              Icon(Icons.arrow_forward_rounded, color: palette.inkMuted),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

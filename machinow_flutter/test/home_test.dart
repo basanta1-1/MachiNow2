@@ -3,9 +3,11 @@ import 'package:machinow/src/app.dart';
 import 'package:machinow/src/data/local_restaurant_repository.dart';
 import 'package:machinow/src/domain/cuisines.dart';
 import 'package:machinow/src/domain/restaurant.dart';
+import 'package:machinow/src/features/customer/customer_view.dart';
 import 'package:machinow/src/features/customer/dish_picker.dart';
-import 'package:machinow/src/features/customer/nearest_free_card.dart';
+import 'package:machinow/src/features/customer/best_place_card.dart';
 import 'package:machinow/src/features/customer/restaurant_row.dart';
+import 'package:machinow/src/features/home/home_shell.dart';
 import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/state/app_state.dart';
 import 'package:machinow/src/theme/app_theme.dart';
@@ -74,7 +76,7 @@ Future<AppState> pumpHome(
 Finder inRow(String id, String text) => find.descendant(
   of: find.ancestor(
     of: find.textContaining('Shop $id', findRichText: true),
-    matching: find.byWidgetPredicate((w) => w is RestaurantRow || w is NearestFreeCard),
+    matching: find.byWidgetPredicate((w) => w is RestaurantRow || w is BestPlaceCard),
   ),
   matching: find.text(text),
 );
@@ -86,9 +88,10 @@ void main() {
       shop('b', age: const Duration(minutes: 45)),
       shop('c'),
     ]);
-    final card = find.byType(NearestFreeCard);
+    final card = find.byType(BestPlaceCard);
     Finder on(String text) => find.descendant(of: card, matching: find.text(text));
-    expect(on('Nearest with free seats'), findsOne);
+    expect(on('Seats free'), findsOne);
+    expect(on('Directions'), findsOne);
     expect(on('Shop c'), findsOne);
     expect(on('Confirmed 2 min ago'), findsOne);
     expect(find.text('Shop c'), findsOne);
@@ -101,13 +104,13 @@ void main() {
 
   testWidgets('no big card when free seats are only a guess, or while searching', (tester) async {
     await pumpHome(tester, [shop('a', age: const Duration(minutes: 45)), shop('b', open: false)]);
-    expect(find.byType(NearestFreeCard), findsNothing);
+    expect(find.byType(BestPlaceCard), findsNothing);
 
     await pumpHome(tester, [shop('a')]);
-    expect(find.byType(NearestFreeCard), findsOne);
+    expect(find.byType(BestPlaceCard), findsOne);
     await tester.enterText(find.byType(TextField), 'momo');
     await tester.pumpAndSettle();
-    expect(find.byType(NearestFreeCard), findsNothing);
+    expect(find.byType(BestPlaceCard), findsNothing);
     expect(inRow('a', 'Seats free'), findsOne);
   });
 
@@ -168,11 +171,12 @@ void main() {
     expect(inRow('a', 'Getting busy'), findsOne);
     expect(inRow('b', '1 seat free'), findsOne);
     expect(find.text('1 place has free seats'), findsOne);
-    await tester.tap(find.text('Seats free').first);
-    await tester.pumpAndSettle();
-    expect(find.text('1 restaurant'), findsOne);
-    expect(find.byType(NearestFreeCard), findsOne);
-    expect(find.byType(RestaurantRow), findsNothing);
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(
+      find.descendant(of: find.byType(BestPlaceCard), matching: find.text('Shop b')),
+      findsOne,
+    );
+    expect(top('Open, but busy'), lessThan(top('Shop a')));
   });
 
   testWidgets('rows still fit with text twice as large on a small phone', (tester) async {
@@ -210,19 +214,75 @@ void main() {
     ]);
     await tester.tap(find.text('Open now'));
     await tester.pumpAndSettle();
-    expect(find.text('2 restaurants'), findsOne);
+    expect(find.text('2 places match'), findsOne);
     expect(inRow('a', 'Seats free'), findsOne);
     expect(inRow('c', 'Seats not confirmed'), findsOne);
   });
 
-  testWidgets('a tablet shows two columns, a phone one', (tester) async {
-    final shops = [shop('a', level: QuickLevel.full), shop('b', level: QuickLevel.full)];
-    double top(String id) =>
-        tester.getTopLeft(find.textContaining('Shop $id', findRichText: true)).dy;
+  test('only a lately confirmed status counts as an answer', () {
+    Answer answer(Restaurant r) => r.answerAt(testNow);
+    expect(answer(shop('a')), Answer.free);
+    expect(answer(shop('a', level: QuickLevel.full)), Answer.busy);
+    for (final r in [
+      shop('a', age: const Duration(minutes: 31)),
+      shop('a', open: false),
+      shop('a', joined: false),
+    ]) {
+      expect(answer(r), Answer.unsure);
+    }
+  });
+
+  test('the closing time is that of the hours running now', () {
+    // testNow is 21:30 in Tokyo.
+    int? closes(List<int> hours) => shop('a', hours: hours).closesAt(testNow);
+    expect(closes([11 * 60, 15 * 60, 17 * 60, 22 * 60]), 22 * 60);
+    expect(closes([17 * 60, 25 * 60]), 25 * 60);
+    expect(closes([11 * 60, 15 * 60]), isNull);
+    expect(closes([]), isNull);
+  });
+
+  testWidgets('a shop page with nothing confirmed says to call first', (tester) async {
+    final state = await pumpHome(tester, [
+      shop('a', joined: false).copyWith(phone: '03-1234-5678', showPhone: true),
+      shop('b'),
+    ]);
+    openRestaurant(tester.element(find.byType(HomeTabs)), state, 'a');
+    await tester.pumpAndSettle();
+    expect(find.text('No live seat info'), findsOne);
+    expect(find.widgetWithText(FilledButton, 'Call'), findsOne);
+    expect(find.widgetWithText(OutlinedButton, 'Directions'), findsOne);
+  });
+
+  testWidgets('a full shop page says how many wait, or to ask at the door', (tester) async {
+    final state = await pumpHome(tester, [
+      shop('a', counts: true, taken: 10).withPeopleWaitingChangedBy(2),
+    ]);
+    openRestaurant(tester.element(find.byType(HomeTabs)), state, 'a');
+    await tester.pumpAndSettle();
+    expect(find.text('Full'), findsOne);
+    expect(find.text('2 people waiting'), findsOne);
+    expect(find.text('Ask at the door'), findsOne);
+  });
+
+  testWidgets('a tablet shows the answer beside the list, a phone above it', (tester) async {
+    final shops = [shop('a'), shop('b', level: QuickLevel.full)];
+    final card = find.byType(BestPlaceCard);
+    final row = find.byType(RestaurantRow);
     await pumpHome(tester, shops, size: const Size(834, 1194));
-    expect(top('a'), top('b'));
+    expect(tester.getTopRight(card).dx, lessThan(tester.getTopLeft(row).dx));
     await pumpHome(tester, shops);
-    expect(top('a'), isNot(top('b')));
+    expect(tester.getBottomLeft(card).dy, lessThan(tester.getTopLeft(row).dy));
+  });
+
+  testWidgets('without free seats the card shows the shortest confirmed wait', (tester) async {
+    await pumpHome(tester, [
+      shop('a', level: QuickLevel.full, wait: 30),
+      shop('b', level: QuickLevel.gettingBusy, wait: 10),
+      shop('c', level: QuickLevel.full, wait: 5, age: const Duration(minutes: 40)),
+    ]);
+    final card = find.byType(BestPlaceCard);
+    expect(find.descendant(of: card, matching: find.text('About 10 min wait')), findsOne);
+    expect(find.text('No confirmed free seats right now'), findsOne);
   });
 
   for (final (name, p, brightness) in [

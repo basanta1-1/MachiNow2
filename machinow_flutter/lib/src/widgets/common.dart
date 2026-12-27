@@ -112,18 +112,6 @@ class Tag extends StatelessWidget {
 }
 
 /// Marks a made-up shop.
-class DemoTag extends StatelessWidget {
-  const DemoTag({super.key});
-
-  @override
-  Widget build(BuildContext context) => Tag(
-    context.l10n.demoTag,
-    icon: Icons.science_outlined,
-    color: context.palette.canvas,
-    background: context.palette.inkMuted,
-  );
-}
-
 /// Rounded panel with a hairline border. A [Material], so list tiles
 /// and ink splashes inside it draw correctly.
 class Panel extends StatelessWidget {
@@ -161,26 +149,27 @@ class SectionLabel extends StatelessWidget {
   }
 }
 
-/// A restaurant's cover: the owner's photo, or its drawn dish on a plain cloth colour.
+/// A restaurant's cover: the owner's photo, or its drawn dish on a plain ground.
 ///
 /// Drawn without clip layers (rounded corners come from the decoration):
 /// clipping was a costly part of each scrolled frame on the web.
 class RestaurantCover extends StatelessWidget {
   const RestaurantCover({
     super.key,
-    required this.shopId,
     required this.cuisines,
     this.photo,
     this.pictureSize = 120,
     this.borderRadius = BorderRadius.zero,
+    this.ground,
   });
 
-  /// Decides the colour of the cloth.
-  final String shopId;
   final List<String> cuisines;
   final Uint8List? photo;
   final double pictureSize;
   final BorderRadius borderRadius;
+
+  /// Behind the drawn dish.
+  final Color? ground;
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +193,7 @@ class RestaurantCover extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: borderRadius, color: norenColors(shopId).$1),
+      decoration: BoxDecoration(borderRadius: borderRadius, color: ground ?? context.palette.fill),
       child: Center(child: DishPicture(dishPicture(cuisines), size: pictureSize)),
     );
   }

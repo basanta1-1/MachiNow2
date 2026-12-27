@@ -102,43 +102,6 @@ String shortWalkText(AppLocalizations l, double meters) => switch (sensibleWalkM
   null => formatDistance(meters),
 };
 
-/// Longer sentence for the detail screen.
-String seatsSentence(AppLocalizations l, Restaurant r) {
-  if (!r.countsSeats) {
-    return switch (r.level) {
-      QuickLevel.seatsFree => l.sentenceSeatsFree,
-      QuickLevel.gettingBusy => l.sentenceGettingBusy,
-      QuickLevel.full => l.sentenceFull,
-    };
-  }
-  if (r.seatsOpen == 0) return l.sentenceAllSeatsTaken(r.seats);
-  return l.sentenceSeatsOpenOf(r.seatsOpen, r.seats);
-}
-
-/// Wait to show customers, or null when they can sit right away.
-String? waitText(AppLocalizations l, Restaurant r) {
-  if (!r.isOpen || r.canSitNow) return null;
-  if (r.waitNotPosted) return l.askAtDoor;
-  return l.waitSuffix(formatWait(l, r.waitMinutes));
-}
-
-/// "Closed right now. Opens at 17:00."
-String closedSentence(BuildContext context, Restaurant r, DateTime now) {
-  final l = context.l10n;
-  // Switched off by the owner during opening hours: nobody knows until when.
-  final next = r.isWithinHours(now) ? null : r.nextOpening(now);
-  if (next == null) return l.closedNow;
-  final time = formatClock(next.minutes);
-  return switch (next.daysAhead) {
-    0 => l.closedOpensToday(time),
-    1 => l.closedOpensTomorrow(time),
-    final days => l.closedOpensOn(
-      weekdayName(context, (shopTime(now).weekday - 1 + days) % 7 + 1),
-      time,
-    ),
-  };
-}
-
 String? bestTimeText(AppLocalizations l, List<int> busyHours, DateTime now) =>
     switch (bestTime(busyHours, now)) {
       QuieterFrom(:final hour) => l.hintQuieterFrom(hour),

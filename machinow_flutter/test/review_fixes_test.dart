@@ -201,33 +201,21 @@ void main() {
     });
   });
 
-  test('the sort order is remembered', () async {
-    final state = await makeState(prefs: {'sort_order': 'seatsFreeFirst'});
-    expect(state.sortOrder, SortOrder.seatsFreeFirst);
-    await state.deleteCustomerData();
-    expect(state.sortOrder, SortOrder.nearest);
-    state.dispose();
-  });
-
-  testWidgets('"All" and "Seats free" stay on screen while the other filters scroll', (
-    tester,
-  ) async {
+  testWidgets('"Clear" stays on screen while the other filters scroll', (tester) async {
     final state = await pumpApp(tester);
-    await tester.drag(find.widgetWithText(FilterTab, 'Under ¥1,000'), const Offset(-600, 0));
+    final clear = find.widgetWithText(FilterTab, 'Clear');
+    expect(clear, findsNothing);
+    for (final name in ['Halal', 'Indian']) {
+      await tester.ensureVisible(find.widgetWithText(FilterTab, name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterTab, name));
+      await tester.pumpAndSettle();
+    }
+    expect(clear.hitTestable(), findsOneWidget);
+    expect(find.text('1 place matches'), findsOneWidget);
+    await tester.tap(clear);
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(FilterTab, 'All').hitTestable(), findsOneWidget);
-    final seatsFree = find.widgetWithText(FilterTab, 'Seats free');
-    expect(seatsFree.hitTestable(), findsOneWidget);
-
-    await tester.tap(seatsFree);
-    await tester.ensureVisible(find.widgetWithText(FilterTab, 'Indian'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterTab, 'Indian'));
-    await tester.pumpAndSettle();
-    expect(find.text('Clear 2 filters'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilterTab, 'All'));
-    await tester.pumpAndSettle();
-    expect(find.text('Clear 2 filters'), findsNothing);
+    expect(clear, findsNothing);
     await finish(tester, state);
   });
 
@@ -262,6 +250,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('¥1,200'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.text('03-0000-0101'),
       200,
       scrollable: find.byType(Scrollable).first,
     );

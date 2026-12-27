@@ -6,12 +6,11 @@ import '../../domain/restaurant.dart';
 import '../../domain/shop_time.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/common.dart';
 
-/// "Before you go": address, hours, phone, price and a short menu. What the
-/// restaurant hasn't added is said plainly instead of left out.
-class RestaurantInfo extends StatelessWidget {
-  const RestaurantInfo({super.key, required this.restaurant, required this.now});
+/// Address, hours and phone. What the restaurant hasn't added is said plainly
+/// instead of left out.
+class VisitInfo extends StatelessWidget {
+  const VisitInfo({super.key, required this.restaurant, required this.now});
 
   final Restaurant restaurant;
   final DateTime now;
@@ -21,98 +20,119 @@ class RestaurantInfo extends StatelessWidget {
     final r = restaurant;
     final l10n = context.l10n;
     final palette = context.palette;
-    final menu = r.menuLines;
     final showsPhone = r.showPhone && isValidPhone(r.phone);
     final missing = [
       if (r.address.isEmpty) l10n.infoAddress,
       if (r.openHours.isEmpty) l10n.infoHours,
       if (!showsPhone) l10n.infoPhone,
-      if (menu.isEmpty) l10n.infoMenu,
+      if (r.menuLines.isEmpty) l10n.infoMenu,
     ];
     final closedToday = r.closedDays.contains(shopTime(now).weekday);
-    return Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionLabel(l10n.infoTitle),
-          if (r.address.isNotEmpty)
-            _Row(
-              icon: Icons.place_outlined,
-              label: l10n.infoAddress,
-              child: SelectableText(r.address, style: _valueStyle),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (r.address.isNotEmpty)
+          _Row(
+            icon: Icons.place_outlined,
+            label: l10n.infoAddress,
+            child: SelectableText(r.address, style: _valueStyle),
+          ),
+        if (r.openHours.isNotEmpty)
+          _Row(
+            icon: Icons.schedule_rounded,
+            label: l10n.infoHours,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(formatOpenHours(r.openHours), style: _valueStyle),
+                if (r.closedDays.isNotEmpty)
+                  Text(
+                    [
+                      l10n.infoClosedOn(
+                        [for (final d in r.closedDays) weekdayName(context, d)].join(', '),
+                      ),
+                      if (closedToday) l10n.infoClosedToday,
+                    ].join(' · '),
+                    style: TextStyle(color: palette.inkMuted),
+                  ),
+              ],
             ),
-          if (r.openHours.isNotEmpty)
-            _Row(
-              icon: Icons.schedule_rounded,
-              label: l10n.infoHours,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(formatOpenHours(r.openHours), style: _valueStyle),
-                  if (r.closedDays.isNotEmpty)
-                    Text(
-                      [
-                        l10n.infoClosedOn(
-                          [for (final d in r.closedDays) weekdayName(context, d)].join(', '),
-                        ),
-                        if (closedToday) l10n.infoClosedToday,
-                      ].join(' · '),
-                      style: TextStyle(color: palette.inkMuted),
-                    ),
-                ],
-              ),
-            ),
-          if (showsPhone)
-            _Row(
-              icon: Icons.call_outlined,
-              label: l10n.infoPhone,
-              child: Link(
-                uri: Uri(scheme: 'tel', path: r.phone.replaceAll(' ', '')),
-                builder: (context, call) => InkWell(
-                  onTap: call,
-                  child: Text(
-                    r.phone,
-                    style: _valueStyle.copyWith(
-                      color: palette.brandDark,
-                      decoration: TextDecoration.underline,
-                    ),
+          ),
+        if (showsPhone)
+          _Row(
+            icon: Icons.call_outlined,
+            label: l10n.infoPhone,
+            child: Link(
+              uri: phoneLink(r),
+              builder: (context, call) => InkWell(
+                onTap: call,
+                child: Text(
+                  r.phone,
+                  style: _valueStyle.copyWith(
+                    color: palette.brandDark,
+                    decoration: TextDecoration.underline,
                   ),
                 ),
               ),
             ),
-          if (r.priceLevel > 0)
-            _Row(
-              icon: Icons.payments_outlined,
-              label: l10n.infoPrice,
-              child: Text(priceDescription(l10n, r.priceLevel), style: _valueStyle),
-            ),
-          if (menu.isNotEmpty)
-            _Row(
-              icon: Icons.restaurant_menu_rounded,
-              label: l10n.infoMenu,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final line in menu) _MenuLine(line),
-                  const SizedBox(height: Insets.xs),
-                  Text(
-                    l10n.infoMenuNote,
-                    style: TextStyle(color: palette.inkMuted, fontSize: 12.5),
-                  ),
-                ],
-              ),
-            ),
-          if (missing.isNotEmpty)
-            Text(
-              l10n.infoMissing(missing.join(context.isJapanese ? '、' : ', ')),
-              style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.4),
-            ),
-        ],
-      ),
+          ),
+        if (missing.isNotEmpty)
+          Text(
+            l10n.infoMissing(missing.join(context.isJapanese ? '、' : ', ')),
+            style: TextStyle(color: palette.inkMuted, fontSize: 14, height: 1.4),
+          ),
+      ],
     );
   }
 
   static const _valueStyle = TextStyle(fontWeight: FontWeight.w600, fontSize: 15, height: 1.4);
+}
+
+Uri phoneLink(Restaurant r) => Uri(scheme: 'tel', path: r.phone.replaceAll(' ', ''));
+
+/// A part of the restaurant page: a line, a heading, and what belongs to it.
+class InfoSection extends StatelessWidget {
+  const InfoSection({super.key, required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    margin: const EdgeInsets.only(top: Insets.xl),
+    padding: const EdgeInsets.only(top: Insets.lg),
+    decoration: BoxDecoration(
+      border: Border(top: BorderSide(color: context.palette.line)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+        const SizedBox(height: Insets.md),
+        child,
+      ],
+    ),
+  );
+}
+
+/// The short menu the restaurant typed, prices lined up on the right.
+class ShopMenu extends StatelessWidget {
+  const ShopMenu({super.key, required this.lines});
+
+  final List<String> lines;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final line in lines) _MenuLine(line),
+      const SizedBox(height: Insets.xs),
+      Text(
+        context.l10n.infoMenuNote,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.inkMuted),
+      ),
+    ],
+  );
 }
 
 class _Row extends StatelessWidget {
@@ -136,7 +156,7 @@ class _Row extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: TextStyle(color: palette.inkMuted, fontSize: 13)),
+                Text(label, style: TextStyle(color: palette.inkMuted, fontSize: 14)),
                 child,
               ],
             ),
@@ -158,7 +178,7 @@ class _MenuLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final match = _price.firstMatch(line);
-    const style = TextStyle(fontSize: 15, height: 1.5);
+    const style = TextStyle(fontSize: 16, height: 1.8);
     if (match == null) return Text(line, style: style);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

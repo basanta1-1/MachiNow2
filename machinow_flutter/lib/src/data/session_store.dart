@@ -50,10 +50,6 @@ class SessionStore {
   }
 
   /// How the Explore list is ordered, or null for the default.
-  String? get sortOrder => _prefs.getString(_sortKey);
-
-  Future<void> setSortOrder(String order) => _prefs.setString(_sortKey, order);
-
   /// 'en' or 'ja' when the user picked a language; null = follow the phone.
   String? get languageCode => _prefs.getString(_languageKey);
 

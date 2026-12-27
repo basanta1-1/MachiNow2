@@ -105,7 +105,6 @@ class _PendingShop extends StatelessWidget {
           SizedBox(
             height: 110,
             child: RestaurantCover(
-              shopId: r.id,
               cuisines: r.cuisines,
               photo: state.photoOf(r.id),
               pictureSize: 90,
