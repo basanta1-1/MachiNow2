@@ -13,6 +13,16 @@ import 'post_panel.dart';
 import 'setup_screen.dart';
 import '../../text/texts.dart';
 
+Future<void> _tap(
+  BuildContext context,
+  AppState state,
+  Restaurant Function(Restaurant current) change,
+) => _saveTap(context, () => state.updateMyRestaurant(change));
+
+/// Staff must never believe that customers see something they don't.
+Future<void> _saveTap(BuildContext context, Future<void> Function() save) =>
+    saveWithFeedback(context, save, failed: context.l10n.statusNotSaved);
+
 /// Restaurant side: the live screen staff keep open. One tap updates customers.
 class StaffView extends StatelessWidget {
   const StaffView({super.key, required this.state});
@@ -90,7 +100,7 @@ class StaffView extends StatelessWidget {
               ),
               subtitle: Text(context.l10n.countSeatsSubtitle),
               value: r.countsSeats,
-              onChanged: (on) => state.updateMyRestaurant((current) => current.withCountMode(on)),
+              onChanged: (on) => _tap(context, state, (current) => current.withCountMode(on)),
             ),
           ),
         ],
@@ -99,7 +109,7 @@ class StaffView extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: state.canUndo ? state.undo : null,
+                onPressed: state.canUndo ? () => _saveTap(context, state.undo) : null,
                 icon: const Icon(Icons.undo_rounded),
                 label: Text(context.l10n.undo),
               ),
@@ -253,7 +263,8 @@ class _OverviewPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
-    final outdated = r.isOpen && r.isOutdated(state.now);
+    final outsideHours = r.isOpen && !r.isWithinHours(state.now);
+    final outdated = r.isOpen && !outsideHours && r.isOutdated(state.now);
     return Panel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,9 +285,8 @@ class _OverviewPanel extends StatelessWidget {
               const SizedBox(width: Insets.sm),
               Switch(
                 value: r.isOpen,
-                onChanged: (open) => state.updateMyRestaurant(
-                  (current) => open ? current.opened() : current.closed(),
-                ),
+                onChanged: (open) =>
+                    _tap(context, state, (current) => open ? current.opened() : current.closed()),
               ),
             ],
           ),
@@ -296,24 +306,35 @@ class _OverviewPanel extends StatelessWidget {
             const SizedBox(height: Insets.md),
             _ReviewNote(rejected: r.review == ReviewStatus.rejected),
           ],
+          if (outsideHours) ...[
+            const SizedBox(height: Insets.md),
+            _StatusNote(context.l10n.outsideHoursWarning),
+          ],
           if (outdated) ...[
             const SizedBox(height: Insets.md),
-            Container(
-              padding: const EdgeInsets.all(Insets.md),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFF3D3),
-                borderRadius: BorderRadius.all(Corners.sm),
-              ),
-              child: Text(
-                context.l10n.outdatedWarning,
-                style: const TextStyle(color: Color(0xFF6B4E00), height: 1.35),
-              ),
-            ),
+            _StatusNote(context.l10n.outdatedWarning),
           ],
         ],
       ),
     );
   }
+}
+
+/// Why customers don't see the status the owner picked.
+class _StatusNote extends StatelessWidget {
+  const _StatusNote(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(Insets.md),
+    decoration: const BoxDecoration(
+      color: Color(0xFFFFF3D3),
+      borderRadius: BorderRadius.all(Corners.sm),
+    ),
+    child: Text(text, style: const TextStyle(color: Color(0xFF6B4E00), height: 1.35)),
+  );
 }
 
 class _QuickPanel extends StatelessWidget {
@@ -338,7 +359,7 @@ class _QuickPanel extends StatelessWidget {
               borderRadius: const BorderRadius.all(Corners.md),
               child: InkWell(
                 borderRadius: const BorderRadius.all(Corners.md),
-                onTap: () => state.updateMyRestaurant((current) => current.withLevel(level)),
+                onTap: () => _tap(context, state, (current) => current.withLevel(level)),
                 child: SizedBox(
                   height: 96,
                   child: Column(
@@ -410,10 +431,10 @@ class _CountsPanel extends StatelessWidget {
                 ? context.l10n.allSeatsTaken
                 : context.l10n.seatsOpenCount(r.seatsOpen),
             onMinus: r.seatsTaken > 0
-                ? () => state.updateMyRestaurant((c) => c.withSeatsTakenChangedBy(-1))
+                ? () => _tap(context, state, (c) => c.withSeatsTakenChangedBy(-1))
                 : null,
             onPlus: r.seatsTaken < r.seats
-                ? () => state.updateMyRestaurant((c) => c.withSeatsTakenChangedBy(1))
+                ? () => _tap(context, state, (c) => c.withSeatsTakenChangedBy(1))
                 : null,
           ),
           const Divider(height: Insets.xl),
@@ -422,9 +443,9 @@ class _CountsPanel extends StatelessWidget {
             value: '${r.peopleWaiting}',
             hint: context.l10n.countPeopleNotGroups,
             onMinus: r.peopleWaiting > 0
-                ? () => state.updateMyRestaurant((c) => c.withPeopleWaitingChangedBy(-1))
+                ? () => _tap(context, state, (c) => c.withPeopleWaitingChangedBy(-1))
                 : null,
-            onPlus: () => state.updateMyRestaurant((c) => c.withPeopleWaitingChangedBy(1)),
+            onPlus: () => _tap(context, state, (c) => c.withPeopleWaitingChangedBy(1)),
           ),
         ],
       ),
@@ -504,7 +525,7 @@ class _WaitPanel extends StatelessWidget {
                   ),
                   selected: restaurant.waitMinutes == minutes,
                   showCheckmark: false,
-                  onSelected: (_) => state.updateMyRestaurant((c) => c.withWaitMinutes(minutes)),
+                  onSelected: (_) => _tap(context, state, (c) => c.withWaitMinutes(minutes)),
                 ),
             ],
           ),

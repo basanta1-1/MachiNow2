@@ -36,7 +36,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
 
   /// The contact details this account may read, by shop id.
   var _contacts = <String, ShopContact>{};
-  final _moving = <String>{};
+  final _moves = <String, Future<void>>{};
 
   @override
   Stream<List<Restaurant>> watchAll() {
@@ -79,7 +79,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     void moveOldContacts(Iterable<Restaurant> shops) {
       for (final r in shops) {
         if (_contacts.containsKey(r.id) || (r.phone.isEmpty && r.permitNumber.isEmpty)) continue;
-        unawaited(_moveContact(r.id));
+        unawaited(_moveContactOnce(r.id));
       }
     }
 
@@ -179,6 +179,31 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   }
 
   @override
+  Future<void> update(Restaurant before, Restaurant after) async {
+    final id = after.id;
+    // The rules refuse any change to a shop that still has its numbers in the
+    // public document, so those move out first.
+    if (!_contacts.containsKey(id) && (before.phone.isNotEmpty || before.permitNumber.isNotEmpty)) {
+      await _moveContactOnce(id);
+    }
+    final changes = changedFields(before, after);
+    final contact = ShopContact.of(after);
+    final batch = _db.batch();
+    var empty = true;
+    if (changes.isNotEmpty) {
+      empty = false;
+      batch.update(_shops.doc(id), {
+        for (final e in changes.entries) e.key: e.value ?? FieldValue.delete(),
+      });
+    }
+    if (contact.phone.isNotEmpty && contact != ShopContact.of(before)) {
+      empty = false;
+      batch.set(_contactDocs.doc(id), contact.toJson(), SetOptions(merge: true));
+    }
+    if (!empty) await batch.commit();
+  }
+
+  @override
   Future<void> remove(String id) {
     final batch = _db.batch()
       ..delete(_shops.doc(id))
@@ -186,10 +211,11 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     return batch.commit();
   }
 
+  Future<void> _moveContactOnce(String id) => _moves[id] ??= _moveContact(id);
+
   /// Shops saved before `shopContacts` existed have their numbers in the
   /// public document. Moves them out, once per shop and run of the app.
   Future<void> _moveContact(String id) async {
-    if (!_moving.add(id)) return;
     try {
       await _db.runTransaction((transaction) async {
         final saved = await transaction.get(_contactDocs.doc(id));
@@ -202,6 +228,8 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       });
     } on Exception catch (e) {
       debugPrint('Contact details of $id not moved: $e');
+      // The next save tries again.
+      unawaited(_moves.remove(id));
     }
   }
 
@@ -257,6 +285,18 @@ Map<String, Object?> publicShopData(Restaurant r) => {
   'phone': r.showPhone ? r.phone : '',
   'permitNumber': '',
 };
+
+/// The public fields that differ between two versions of a shop. A null value
+/// means the field is gone (the owner emptied it).
+Map<String, Object?> changedFields(Restaurant before, Restaurant after) {
+  final was = publicShopData(before);
+  final now = publicShopData(after);
+  bool same(Object? a, Object? b) => a is List && b is List ? listEquals(a, b) : a == b;
+  return {
+    for (final key in {...was.keys, ...now.keys})
+      if (!same(was[key], now[key])) key: now[key],
+  };
+}
 
 /// The shop with its private details filled back in, for its owner and the
 /// admin. Everyone else has no [contact] and gets what the public document has.

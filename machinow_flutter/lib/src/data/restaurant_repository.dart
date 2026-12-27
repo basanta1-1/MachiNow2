@@ -9,8 +9,13 @@ abstract interface class RestaurantRepository {
   /// Every restaurant, emitted again whenever one changes.
   Stream<List<Restaurant>> watchAll();
 
-  /// Adds a restaurant, or replaces the one with the same id.
+  /// Adds a restaurant, or replaces all of the one with the same id.
   Future<void> upsert(Restaurant restaurant);
+
+  /// Saves only what differs between [before] and [after], two versions of the
+  /// same restaurant. A status tap, an approval and a menu edit made at the
+  /// same time on different phones all survive.
+  Future<void> update(Restaurant before, Restaurant after);
 
   /// Removes a restaurant for good (account deletion).
   Future<void> remove(String id);

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'cuisines.dart';
+import 'shop_time.dart';
 
 /// What staff pick with one tap in quick mode.
 enum QuickLevel { seatsFree, gettingBusy, full }
@@ -172,9 +173,45 @@ class Restaurant {
 
   LiveStatus statusAt(DateTime now) {
     if (!hasJoined) return LiveStatus.noLiveData;
-    if (!isOpen) return LiveStatus.closed;
+    if (!isOpen || !isWithinHours(now)) return LiveStatus.closed;
     if (isOutdated(now)) return LiveStatus.outdated;
     return countsSeats ? _countedStatus() : _quickStatus();
+  }
+
+  /// False when the shop's own opening hours say it is closed at [now]. A shop
+  /// that gave no hours is only closed on its closed days.
+  bool isWithinHours(DateTime now) {
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    bool closedOn(int weekday) => closedDays.contains(weekday);
+    if (openHours.isEmpty) return !closedOn(at.weekday);
+    final yesterday = at.weekday == DateTime.monday ? DateTime.sunday : at.weekday - 1;
+    return !closedOn(at.weekday) && _servesAt(minutes) ||
+        // After midnight, last night's hours may still be running.
+        !closedOn(yesterday) && _servesAt(minutes + _dayMinutes);
+  }
+
+  static const _dayMinutes = 24 * 60;
+
+  bool _servesAt(int minutes) {
+    for (var i = 0; i + 1 < openHours.length; i += 2) {
+      if (minutes >= openHours[i] && minutes < openHours[i + 1]) return true;
+    }
+    return false;
+  }
+
+  /// The next time the posted hours start, in minutes after midnight, or null
+  /// when the shop gave no hours or never opens.
+  ({int minutes, int daysAhead})? nextOpening(DateTime now) {
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    for (var day = 0; day <= 7; day++) {
+      if (closedDays.contains((at.weekday - 1 + day) % 7 + 1)) continue;
+      for (var i = 0; i + 1 < openHours.length; i += 2) {
+        if (day > 0 || openHours[i] > minutes) return (minutes: openHours[i], daysAhead: day);
+      }
+    }
+    return null;
   }
 
   LiveStatus _quickStatus() => switch (level) {
@@ -258,6 +295,37 @@ class Restaurant {
   );
 
   Restaurant opened() => copyWith(isOpen: true);
+
+  /// This shop with the staff tap that turned [before] into [after] taken
+  /// back. Everything else (menu, review, a colleague's later tap on another
+  /// field) stays as it is now.
+  Restaurant withoutTap(Restaurant before, Restaurant after) {
+    T? old<T>(T was, T became) => was == became ? null : was;
+    return copyWith(
+      isOpen: old(before.isOpen, after.isOpen),
+      level: old(before.level, after.level),
+      countsSeats: old(before.countsSeats, after.countsSeats),
+      seatsTaken: old(before.seatsTaken, after.seatsTaken),
+      peopleWaiting: old(before.peopleWaiting, after.peopleWaiting),
+      waitMinutes: old(before.waitMinutes, after.waitMinutes),
+    );
+  }
+
+  /// The setup form's answers on top of what [current] says now: the live
+  /// status and the admin's decisions may have changed while the form was open.
+  Restaurant keepingLiveStateOf(Restaurant current) => copyWith(
+    isOpen: current.isOpen,
+    updatedAt: current.updatedAt,
+    level: current.level,
+    countsSeats: current.countsSeats,
+    seatsTaken: current.seatsTaken,
+    peopleWaiting: current.peopleWaiting,
+    waitMinutes: current.waitMinutes,
+    review: current.review,
+    isVerified: current.isVerified,
+    isDemo: current.isDemo,
+    createdAt: current.createdAt,
+  );
 
   Restaurant touched(DateTime now) => copyWith(updatedAt: now);
 

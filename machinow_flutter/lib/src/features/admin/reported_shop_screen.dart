@@ -136,21 +136,8 @@ class ReportedShopScreen extends StatelessWidget {
     if (done) navigator.pop();
   }
 
-  /// Runs [action], then says [success] or that it failed.
-  Future<bool> _run(BuildContext context, Future<void> Function() action, String success) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.sendFailed;
-    var done = true;
-    try {
-      await action();
-    } on Exception {
-      done = false;
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(done ? success : failed)));
-    return done;
-  }
+  Future<bool> _run(BuildContext context, Future<void> Function() action, String success) =>
+      saveWithFeedback(context, action, done: success, failed: context.l10n.sendFailed);
 
   static Future<bool> _confirm(
     BuildContext context,

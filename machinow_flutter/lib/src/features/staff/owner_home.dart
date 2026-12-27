@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../services/status_shortcuts.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
+import '../../widgets/actions.dart';
 import '../settings/settings_view.dart';
 import 'staff_view.dart';
 
@@ -52,7 +53,13 @@ class _OwnerHomeState extends State<OwnerHome> {
   void _onShortcut(String type) {
     final level = StatusShortcuts.levelFor(type);
     if (level == null) return;
-    state.updateMyRestaurant((r) => r.isOpen ? r.copyWith(countsSeats: false).withLevel(level) : r);
+    saveWithFeedback(
+      context,
+      () => state.updateMyRestaurant(
+        (r) => r.isOpen ? r.copyWith(countsSeats: false).withLevel(level) : r,
+      ),
+      failed: context.l10n.statusNotSaved,
+    );
   }
 
   @override

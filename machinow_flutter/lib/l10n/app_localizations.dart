@@ -3279,6 +3279,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not set'**
   String get notSetTime;
+
+  /// No description provided for @closedOpensToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed right now. Opens at {time}.'**
+  String closedOpensToday(String time);
+
+  /// No description provided for @closedOpensTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed right now. Opens tomorrow at {time}.'**
+  String closedOpensTomorrow(String time);
+
+  /// No description provided for @closedOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed right now. Opens {day} at {time}.'**
+  String closedOpensOn(String day, String time);
+
+  /// No description provided for @saveWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the server yet. Keep the app open: this is sent as soon as you\'re connected.'**
+  String get saveWaiting;
+
+  /// No description provided for @statusNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved. Customers still see your last status. Try again.'**
+  String get statusNotSaved;
+
+  /// No description provided for @outsideHoursWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.'**
+  String get outsideHoursWarning;
 }
 
 class _AppLocalizationsDelegate

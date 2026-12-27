@@ -39,6 +39,10 @@ class LocalRestaurantRepository implements RestaurantRepository {
     await _save(next);
   }
 
+  /// One phone, one writer: the whole restaurant can be written.
+  @override
+  Future<void> update(Restaurant before, Restaurant after) => upsert(after);
+
   @override
   Future<void> remove(String id) async {
     await _save(_load().where((r) => r.id != id).toList());

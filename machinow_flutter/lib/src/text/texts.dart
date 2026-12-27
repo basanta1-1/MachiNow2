@@ -9,6 +9,7 @@ import '../domain/formatters.dart';
 import '../domain/place_filters.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_post.dart';
+import '../domain/shop_time.dart';
 
 export '../../l10n/app_localizations.dart';
 
@@ -82,6 +83,23 @@ String? waitText(AppLocalizations l, Restaurant r) {
   if (!r.isOpen || r.canSitNow) return null;
   if (r.waitNotPosted) return l.askAtDoor;
   return l.waitSuffix(formatWait(l, r.waitMinutes));
+}
+
+/// "Closed right now. Opens at 17:00."
+String closedSentence(BuildContext context, Restaurant r, DateTime now) {
+  final l = context.l10n;
+  // Switched off by the owner during opening hours: nobody knows until when.
+  final next = r.isWithinHours(now) ? null : r.nextOpening(now);
+  if (next == null) return l.closedNow;
+  final time = formatClock(next.minutes);
+  return switch (next.daysAhead) {
+    0 => l.closedOpensToday(time),
+    1 => l.closedOpensTomorrow(time),
+    final days => l.closedOpensOn(
+      weekdayName(context, (shopTime(now).weekday - 1 + days) % 7 + 1),
+      time,
+    ),
+  };
 }
 
 String? bestTimeText(AppLocalizations l, List<int> busyHours, DateTime now) =>

@@ -8,6 +8,7 @@ import '../../domain/shop_checks.dart';
 import '../../services/location_service.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../../text/texts.dart';
 import 'hours_editor.dart';
@@ -181,29 +182,30 @@ class _SetupScreenState extends State<SetupScreen> {
       menu: _menu.text.trim(),
       showPhone: _showPhone,
     );
-    final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     setState(() => _saving = true);
-    final notSaved = context.l10n.setupNotSaved;
-    try {
-      await widget.state.saveMyRestaurant(updated);
-    } on Exception catch (e) {
-      debugPrint('Shop not saved: $e');
-      if (mounted) setState(() => _saving = false);
-      messenger.showSnackBar(SnackBar(content: Text(notSaved)));
-      return;
+    final saved = await saveWithFeedback(
+      context,
+      () => _saveAll(updated),
+      done: _isNew ? context.l10n.sentForReview : context.l10n.setupSaved,
+    );
+    if (!mounted) return;
+    if (saved) {
+      navigator.pop();
+    } else {
+      setState(() => _saving = false);
     }
+  }
+
+  /// The shop first: its photos may only be added once it exists.
+  Future<void> _saveAll(Restaurant updated) async {
     final permit = _permitPhoto;
     final storefront = _storefrontPhoto;
+    await widget.state.saveMyRestaurant(updated);
     if (permit != null) await widget.state.setCheckPhoto(_id, CheckPhoto.permit, permit);
     if (storefront != null) {
       await widget.state.setCheckPhoto(_id, CheckPhoto.storefront, storefront);
     }
-    if (!mounted) return;
-    navigator.pop();
-    messenger.showSnackBar(
-      SnackBar(content: Text(_isNew ? context.l10n.sentForReview : context.l10n.setupSaved)),
-    );
   }
 
   @override

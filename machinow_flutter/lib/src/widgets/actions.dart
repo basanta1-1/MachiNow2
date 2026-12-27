@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/insights_store.dart';
@@ -9,6 +11,46 @@ import '../services/share_service.dart';
 import '../state/app_state.dart';
 import '../text/texts.dart';
 import '../theme/app_theme.dart';
+
+/// How long to wait for the server before saying that a save is still on its
+/// way. Offline, Firestore keeps the change and sends it later.
+const _slowSave = Duration(seconds: 8);
+
+/// Runs [save] and always tells the person when it did not work: [failed], or
+/// that it is still waiting for a connection. Says [done] when it did work.
+Future<bool> saveWithFeedback(
+  BuildContext context,
+  Future<void> Function() save, {
+  String? done,
+  String? failed,
+}) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final l10n = context.l10n;
+  void say(String message, {bool problem = false}) {
+    if (!messenger.mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: Duration(seconds: problem ? 8 : 4),
+          content: Text(message),
+        ),
+      );
+  }
+
+  final slow = Timer(_slowSave, () => say(l10n.saveWaiting, problem: true));
+  try {
+    await save();
+    if (done != null) say(done);
+    return true;
+  } on Exception catch (e) {
+    debugPrint('Not saved: $e');
+    say(failed ?? l10n.setupNotSaved, problem: true);
+    return false;
+  } finally {
+    slow.cancel();
+  }
+}
 
 /// Actions used from more than one screen, with their snackbars.
 abstract final class RestaurantActions {

@@ -134,7 +134,9 @@ class AppState extends ChangeNotifier {
   bool _usingRealLocation = false;
   Future<LocationProblem?>? _locating;
   bool _disposed = false;
-  final List<Restaurant> _undoStack = [];
+
+  /// The shop before and after each staff tap, latest last.
+  final List<({Restaurant before, Restaurant after})> _undoStack = [];
 
   DateTime get now => _clock();
   List<Restaurant> get restaurants => _restaurants;
@@ -678,9 +680,10 @@ class AppState extends ChangeNotifier {
   ///
   /// Editing setup (name, seats, hours) is not a status update, so it keeps
   /// the old update time: an outdated status stays marked as outdated.
-  Future<void> saveMyRestaurant(Restaurant restaurant) async {
-    final before = restaurantById(restaurant.id);
+  Future<void> saveMyRestaurant(Restaurant edited) async {
+    final before = restaurantById(edited.id);
     final isNew = before == null;
+    final restaurant = isNew ? edited : edited.keepingLiveStateOf(before);
     // New shops, rejected ones saved again, and approved ones whose name,
     // place or contact changed all wait for an admin check.
     final needsReview =
@@ -690,28 +693,47 @@ class AppState extends ChangeNotifier {
     final toSave = needsReview
         ? restaurant.copyWith(review: ReviewStatus.pending, isVerified: false)
         : restaurant;
-    await _repository.upsert(isNew ? toSave.copyWith(createdAt: now).touched(now) : toSave);
+    await (isNew
+        ? _repository.upsert(toSave.copyWith(createdAt: now).touched(now))
+        : _repository.update(before, toSave));
     await _session.setMyRestaurantId(restaurant.id);
     _undoStack.clear();
     notifyListeners();
   }
 
-  /// Applies one staff tap, remembers the previous state for Undo, and saves.
+  /// Applies one staff tap, remembers it for Undo, and saves. Throws when it
+  /// could not be saved; the tap is then forgotten.
   Future<void> updateMyRestaurant(Restaurant Function(Restaurant current) change) async {
     final current = myRestaurant;
     if (current == null) return;
     final next = change(current);
     if (identical(next, current)) return;
-    _undoStack.add(current);
+    // Remembered before the save, which can take as long as the phone is
+    // offline.
+    final tap = (before: current, after: next);
+    _undoStack.add(tap);
     if (_undoStack.length > _maxUndoSteps) _undoStack.removeAt(0);
-    await _repository.upsert(next.touched(now));
+    try {
+      await _repository.update(current, next.touched(now));
+    } on Exception {
+      _undoStack.remove(tap);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   Future<void> undo() async {
-    if (_undoStack.isEmpty) return;
-    final previous = _undoStack.removeLast();
-    // Undo is a fresh update too: customers should see it as current.
-    await _repository.upsert(previous.touched(now));
+    final current = myRestaurant;
+    if (_undoStack.isEmpty || current == null) return;
+    final tap = _undoStack.removeLast();
+    try {
+      // Undo is a fresh update too: customers should see it as current.
+      await _repository.update(current, current.withoutTap(tap.before, tap.after).touched(now));
+    } on Exception {
+      _undoStack.add(tap);
+      notifyListeners();
+      rethrow;
+    }
   }
 
   // Admin review
@@ -731,20 +753,20 @@ class AppState extends ChangeNotifier {
   Future<void> approveShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.upsert(r.copyWith(review: ReviewStatus.approved, isVerified: true));
+    await _repository.update(r, r.copyWith(review: ReviewStatus.approved, isVerified: true));
   }
 
   /// Admin: labels a made-up shop, so nobody mistakes it for a real one.
   Future<void> setDemo(String id, {required bool on}) async {
     final r = restaurantById(id);
     if (!isAdmin || r == null) return;
-    await _repository.upsert(r.copyWith(isDemo: on));
+    await _repository.update(r, r.copyWith(isDemo: on));
   }
 
   Future<void> rejectShop(String id) async {
     final r = restaurantById(id);
     if (r == null) return;
-    await _repository.upsert(r.copyWith(review: ReviewStatus.rejected, isVerified: false));
+    await _repository.update(r, r.copyWith(review: ReviewStatus.rejected, isVerified: false));
   }
 
   // Photos

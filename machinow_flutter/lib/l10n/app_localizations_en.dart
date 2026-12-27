@@ -1873,4 +1873,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notSetTime => 'Not set';
+
+  @override
+  String closedOpensToday(String time) {
+    return 'Closed right now. Opens at $time.';
+  }
+
+  @override
+  String closedOpensTomorrow(String time) {
+    return 'Closed right now. Opens tomorrow at $time.';
+  }
+
+  @override
+  String closedOpensOn(String day, String time) {
+    return 'Closed right now. Opens $day at $time.';
+  }
+
+  @override
+  String get saveWaiting =>
+      'No answer from the server yet. Keep the app open: this is sent as soon as you\'re connected.';
+
+  @override
+  String get statusNotSaved =>
+      'Not saved. Customers still see your last status. Try again.';
+
+  @override
+  String get outsideHoursWarning =>
+      'It is outside the opening hours you posted, so customers see \"Closed\". If you are open now, change the hours in Edit setup.';
 }

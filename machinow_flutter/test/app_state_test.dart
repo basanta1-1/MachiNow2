@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:machinow/src/data/local_restaurant_repository.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/domain/place_filters.dart';
 import 'package:machinow/src/state/app_state.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
 
@@ -45,10 +47,15 @@ void main() {
 
   test('editing setup does not make an old status look fresh', () async {
     final old = testNow.subtract(const Duration(hours: 5));
-    await state.saveMyRestaurant(myShop());
-    await pumpEventQueue();
-    // Pretend the last status tap was 5 hours ago.
-    await state.saveMyRestaurant(state.myRestaurant!.copyWith(updatedAt: old));
+    // The last status tap was 5 hours ago.
+    SharedPreferences.setMockInitialValues({});
+    final repository = LocalRestaurantRepository(
+      await SharedPreferences.getInstance(),
+      clock: () => testNow,
+    );
+    await repository.upsert(myShop().copyWith(updatedAt: old));
+    final state = await makeState(prefs: {'my_restaurant_id': 'mine'}, repository: repository);
+    addTearDown(state.dispose);
     await pumpEventQueue();
     await state.saveMyRestaurant(state.myRestaurant!.copyWith(name: 'Renamed'));
     await pumpEventQueue();
