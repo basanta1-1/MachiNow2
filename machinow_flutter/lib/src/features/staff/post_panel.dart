@@ -45,7 +45,7 @@ class PostPanel extends StatelessWidget {
           if (full)
             Text(
               l10n.postLimit(ShopPost.maxLivePerShop),
-              style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+              style: TextStyle(color: context.palette.inkMuted, fontSize: 14),
             )
           else
             FilledButton.icon(
@@ -88,7 +88,7 @@ class _MyPost extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   '${postKindLabel(context.l10n, post.kind)} · ${context.l10n.postHoursLeft(hours)}',
-                  style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
+                  style: TextStyle(color: context.palette.inkMuted, fontSize: 14),
                 ),
               ],
             ),
@@ -206,7 +206,7 @@ class _PostComposerState extends State<PostComposer> {
                   Flexible(
                     child: Text(
                       l10n.postNeedsPhoto,
-                      style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+                      style: TextStyle(color: context.palette.inkMuted, fontSize: 14),
                     ),
                   ),
                 ],
@@ -261,7 +261,7 @@ class _PhotoPicker extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   l10n.postPhotoRequired,
-                  style: TextStyle(color: palette.inkMuted, fontSize: 13),
+                  style: TextStyle(color: palette.inkMuted, fontSize: 14),
                 ),
               ],
             ),

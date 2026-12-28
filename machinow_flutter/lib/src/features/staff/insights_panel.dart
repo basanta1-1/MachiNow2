@@ -73,7 +73,7 @@ class _InsightsPanelState extends State<InsightsPanel> {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: context.palette.inkMuted, fontSize: 12),
+                        style: TextStyle(color: context.palette.inkMuted, fontSize: 14),
                       ),
                     ],
                   ),
@@ -83,7 +83,7 @@ class _InsightsPanelState extends State<InsightsPanel> {
           const SizedBox(height: Insets.sm),
           Text(
             widget.state.isLive ? l10n.insightsLiveNote : l10n.insightsPreviewNote,
-            style: TextStyle(color: context.palette.inkFaint, fontSize: 12),
+            style: TextStyle(color: context.palette.inkFaint, fontSize: 14),
           ),
         ],
       ),

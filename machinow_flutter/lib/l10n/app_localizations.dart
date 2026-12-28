@@ -302,7 +302,7 @@ abstract class AppLocalizations {
   /// No description provided for @customersSee.
   ///
   /// In en, this message translates to:
-  /// **'Customers see '**
+  /// **'Customers see'**
   String get customersSee;
 
   /// No description provided for @lastUpdate.
@@ -310,12 +310,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last update {ago}'**
   String lastUpdate(String ago);
-
-  /// No description provided for @outdatedWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.'**
-  String get outdatedWarning;
 
   /// No description provided for @levelSeatsFree.
   ///
@@ -1214,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqCustomerA1.
   ///
   /// In en, this message translates to:
-  /// **'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.'**
+  /// **'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 30 minutes it says it may have changed, and after 90 minutes it is hidden.'**
   String get faqCustomerA1;
 
   /// No description provided for @faqCustomerQ2.
@@ -1274,7 +1268,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqOwnerA1.
   ///
   /// In en, this message translates to:
-  /// **'One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.'**
+  /// **'One tap on Seats free, Getting busy or Full. If nothing changed, tap \"Still the same\": after 30 minutes customers no longer see a status as confirmed.'**
   String get faqOwnerA1;
 
   /// No description provided for @faqOwnerQ2.
@@ -3081,6 +3075,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{free, plural, =0{None of your {total} saved places has confirmed free seats} =1{1 of {total} saved places has free seats} other{{free} of {total} saved places have free seats}}'**
   String savedFreeCount(int free, int total);
+
+  /// No description provided for @confirmSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Still the same'**
+  String get confirmSame;
+
+  /// No description provided for @confirmDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed just now.'**
+  String get confirmDone;
+
+  /// No description provided for @confirmBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm again by {time}, or customers see it as not confirmed.'**
+  String confirmBy(String time);
+
+  /// No description provided for @confirmLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers no longer see this as confirmed. If nothing changed, tap \"Still the same\".'**
+  String get confirmLate;
+
+  /// No description provided for @openShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the shop'**
+  String get openShop;
+
+  /// No description provided for @closeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Close for now'**
+  String get closeShop;
+
+  /// No description provided for @shortcutClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your shop is set to Closed. Open it first, then set the status.'**
+  String get shortcutClosed;
+
+  /// No description provided for @shortcutDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as \"{status}\".'**
+  String shortcutDone(String status);
+
+  /// No description provided for @ownerMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your page'**
+  String get ownerMore;
+
+  /// No description provided for @customersWillSee.
+  ///
+  /// In en, this message translates to:
+  /// **'After approval, customers will see'**
+  String get customersWillSee;
+
+  /// No description provided for @statusChangedMeanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'Not confirmed: the status was changed on another phone. Check it and tap again.'**
+  String get statusChangedMeanwhile;
 }
 
 class _AppLocalizationsDelegate

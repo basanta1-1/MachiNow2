@@ -20,6 +20,14 @@ abstract interface class RestaurantRepository {
   /// can be older than what the server has.
   Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}});
 
+  /// Marks the status as still right at [at], and changes nothing else. Throws
+  /// a [StatusChangedException] when it is no longer the one in [seen].
+  Future<void> confirm(Restaurant seen, DateTime at);
+
+  /// The restaurant as it is on the server right now, or null when there is
+  /// none. Fails without a connection instead of answering with an old copy.
+  Future<Restaurant?> latest(String id);
+
   /// Puts a shop live, as the admin has [seen] it. Throws a
   /// [ShopChangedException] when its checked details have changed since.
   Future<void> approve(Restaurant seen);
@@ -38,4 +46,9 @@ abstract interface class RestaurantRepository {
 /// looking at it, so the new details have not been checked yet.
 class ShopChangedException implements Exception {
   const ShopChangedException();
+}
+
+/// Another phone changed the shop's status, so there was nothing to confirm.
+class StatusChangedException implements Exception {
+  const StatusChangedException();
 }

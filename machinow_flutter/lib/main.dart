@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -21,6 +23,7 @@ import 'src/firebase/firestore_photo_store.dart';
 import 'src/firebase/firestore_post_store.dart';
 import 'src/firebase/firestore_restaurant_repository.dart';
 import 'src/services/account_service.dart';
+import 'src/services/server_clock.dart';
 import 'src/state/app_state.dart';
 
 /// `--dart-define=MACHINOW_BACKEND=firebase` builds the live app. Without it
@@ -37,6 +40,8 @@ Future<void> main() async {
   ).wait;
 
   AccountService? account;
+  FirebaseAccountService? live;
+  ServerClock? clock;
   RestaurantRepository repository = LocalRestaurantRepository(prefs);
   var posts = PostStore(prefs);
   var photos = PhotoStore(prefs);
@@ -44,14 +49,20 @@ Future<void> main() async {
   var reports = ReportStore(prefs);
   var insights = InsightsStore(prefs);
   if (_backend == 'firebase') {
-    final live = FirebaseAccountService(FirebaseAuth.instance, FirebaseFirestore.instance);
+    live = FirebaseAccountService(FirebaseAuth.instance, FirebaseFirestore.instance);
     account = live;
+    clock = ServerClock(live.serverTime);
     repository = FirestoreRestaurantRepository(FirebaseFirestore.instance, live, ready: live.ready);
-    posts = FirestorePostStore(prefs, FirebaseFirestore.instance, ready: live.ready);
-    photos = FirestorePhotoStore(prefs, FirebaseFirestore.instance, () => live.uid);
+    posts = FirestorePostStore(
+      prefs,
+      FirebaseFirestore.instance,
+      ready: live.ready,
+      clock: clock.now,
+    );
+    photos = FirestorePhotoStore(prefs, FirebaseFirestore.instance, () => live?.uid);
     support = FirestoreSupportStore(prefs, FirebaseFirestore.instance, live);
     reports = FirestoreReportStore(prefs, FirebaseFirestore.instance, live);
-    insights = FirestoreInsightsStore(prefs, FirebaseFirestore.instance);
+    insights = FirestoreInsightsStore(prefs, FirebaseFirestore.instance, clock: clock.now);
   }
 
   if (account != null) ErrorWidget.builder = _errorCard;
@@ -66,7 +77,21 @@ Future<void> main() async {
     posts: posts,
     insights: insights,
     support: support,
+    clock: clock?.now,
   );
+  if ((live, clock) case (final account?, final clock?)) {
+    Future<void> correct() async {
+      final before = clock.now();
+      await account.ready;
+      await clock.syncIfNeeded();
+      // Everything is drawn again twice a minute anyway.
+      if (clock.now().difference(before).abs() > const Duration(minutes: 1)) state.refresh();
+    }
+
+    unawaited(correct());
+    Timer.periodic(const Duration(minutes: 1), (_) => correct());
+    AppLifecycleListener(onResume: correct);
+  }
   // Japanese screens wait for their font; everyone else sees the app first.
   final language =
       state.languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;

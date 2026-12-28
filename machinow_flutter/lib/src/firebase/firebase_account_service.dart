@@ -46,6 +46,13 @@ class FirebaseAccountService implements AccountService {
     }
   }
 
+  /// The server's clock, read from a new sign-in token: Firebase writes the
+  /// time of issue into it. Null before someone is signed in; see [ready].
+  Future<DateTime?> serverTime() async {
+    final token = await _user?.getIdTokenResult(true);
+    return token?.issuedAtTime;
+  }
+
   Future<void> _refresh() async {
     final user = _user;
     final uid = user?.uid;

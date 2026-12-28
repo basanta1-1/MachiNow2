@@ -125,16 +125,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get closed => 'Closed';
 
   @override
-  String get customersSee => 'Customers see ';
+  String get customersSee => 'Customers see';
 
   @override
   String lastUpdate(String ago) {
     return 'Last update $ago';
   }
-
-  @override
-  String get outdatedWarning =>
-      'No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.';
 
   @override
   String get levelSeatsFree => 'Seats free';
@@ -643,7 +639,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqCustomerA1 =>
-      'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.';
+      'Yes. Only the restaurant\'s own staff can change it, and each card shows when they last did. After 30 minutes it says it may have changed, and after 90 minutes it is hidden.';
 
   @override
   String get faqCustomerQ2 => 'How do I get told when a place frees up?';
@@ -678,7 +674,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqOwnerA1 =>
-      'One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.';
+      'One tap on Seats free, Getting busy or Full. If nothing changed, tap \"Still the same\": after 30 minutes customers no longer see a status as confirmed.';
 
   @override
   String get faqOwnerQ2 => 'Why can\'t customers see my shop yet?';
@@ -1795,4 +1791,44 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get confirmSame => 'Still the same';
+
+  @override
+  String get confirmDone => 'Confirmed just now.';
+
+  @override
+  String confirmBy(String time) {
+    return 'Confirm again by $time, or customers see it as not confirmed.';
+  }
+
+  @override
+  String get confirmLate =>
+      'Customers no longer see this as confirmed. If nothing changed, tap \"Still the same\".';
+
+  @override
+  String get openShop => 'Open the shop';
+
+  @override
+  String get closeShop => 'Close for now';
+
+  @override
+  String get shortcutClosed =>
+      'Your shop is set to Closed. Open it first, then set the status.';
+
+  @override
+  String shortcutDone(String status) {
+    return 'Saved as \"$status\".';
+  }
+
+  @override
+  String get ownerMore => 'Your page';
+
+  @override
+  String get customersWillSee => 'After approval, customers will see';
+
+  @override
+  String get statusChangedMeanwhile =>
+      'Not confirmed: the status was changed on another phone. Check it and tap again.';
 }

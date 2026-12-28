@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/report_store.dart';
-
+import '../../domain/formatters.dart';
 import '../../domain/restaurant.dart';
+import '../../domain/shop_time.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/noren.dart';
 import '../../services/maps_links.dart';
 import '../../widgets/actions.dart';
 import 'insights_panel.dart';
@@ -45,42 +47,20 @@ class StaffView extends StatelessWidget {
     }
     if (r == null) return _Welcome(onStart: () => _openSetup(context));
 
-    final status = r.statusAt(state.now);
     return ListView(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.lg, Insets.lg, Insets.xxl),
+      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
       children: [
         if (state.myUnseenWarning case final warning?) ...[
           _WarningBanner(warning: warning, onAcknowledge: state.acknowledgeMyWarning),
           const SizedBox(height: Insets.lg),
         ],
-        if (state.showShortcutTip) ...[
-          _ShortcutTip(onDismiss: state.dismissShortcutTip),
+        if (!r.isApproved) ...[
+          _ReviewNote(rejected: r.review == ReviewStatus.rejected),
           const SizedBox(height: Insets.lg),
         ],
-        _PhotoPanel(state: state, restaurant: r),
+        _CustomerSign(state: state, restaurant: r),
         const SizedBox(height: Insets.lg),
-        _OverviewPanel(state: state, restaurant: r, status: status),
-        const SizedBox(height: Insets.md),
-        FilledButton.tonalIcon(
-          onPressed: () => RestaurantActions.shareTextAndConfirm(
-            context,
-            state,
-            // Generated parameters are alphabetical: link, name, status.
-            context.l10n.staffShareText(
-              MapsLinks.googleDirections(r.latitude, r.longitude).toString(),
-              r.name,
-              statusLabel(context.l10n, status),
-            ),
-          ),
-          icon: const Icon(Icons.campaign_rounded),
-          label: Text(context.l10n.staffShareStatus),
-        ),
-        const SizedBox(height: Insets.lg),
-        PostPanel(state: state, restaurant: r),
-        const SizedBox(height: Insets.lg),
-        InsightsPanel(state: state),
         if (r.isOpen) ...[
-          const SizedBox(height: Insets.lg),
           if (r.countsSeats)
             _CountsPanel(state: state, restaurant: r)
           else
@@ -89,24 +69,29 @@ class StaffView extends StatelessWidget {
             const SizedBox(height: Insets.lg),
             _WaitPanel(state: state, restaurant: r),
           ],
-          const SizedBox(height: Insets.lg),
-          Panel(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.xs),
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                context.l10n.countSeatsTitle,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text(context.l10n.countSeatsSubtitle),
-              value: r.countsSeats,
-              onChanged: (on) => _tap(context, state, (current) => current.withCountMode(on)),
-            ),
+          // Outside its hours a shop shows as closed: nothing to confirm.
+          if (r.isWithinHours(state.now)) ...[
+            const SizedBox(height: Insets.lg),
+            _Confirm(state: state, restaurant: r),
+          ],
+        ] else
+          FilledButton(
+            onPressed: () => _tap(context, state, (current) => current.opened()),
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 64)),
+            child: Text(context.l10n.openShop),
           ),
-        ],
-        const SizedBox(height: Insets.xl),
+        const SizedBox(height: Insets.md),
         Row(
           children: [
+            if (r.isOpen) ...[
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: () => _tap(context, state, (current) => current.closed()),
+                  child: Text(context.l10n.closeShop),
+                ),
+              ),
+              const SizedBox(width: Insets.md),
+            ],
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: state.canUndo ? () => _saveTap(context, state.undo) : null,
@@ -114,15 +99,51 @@ class StaffView extends StatelessWidget {
                 label: Text(context.l10n.undo),
               ),
             ),
-            const SizedBox(width: Insets.md),
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => _openSetup(context),
-                icon: const Icon(Icons.edit_outlined),
-                label: Text(context.l10n.editSetup),
-              ),
-            ),
           ],
+        ),
+        if (r.isOpen)
+          SwitchListTile(
+            contentPadding: const EdgeInsets.symmetric(vertical: Insets.sm),
+            title: Text(
+              context.l10n.countSeatsTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            subtitle: Text(context.l10n.countSeatsSubtitle),
+            value: r.countsSeats,
+            onChanged: (on) => _tap(context, state, (current) => current.withCountMode(on)),
+          ),
+        if (state.showShortcutTip) ...[
+          const SizedBox(height: Insets.md),
+          _ShortcutTip(onDismiss: state.dismissShortcutTip),
+        ],
+        const SizedBox(height: Insets.xl),
+        PostPanel(state: state, restaurant: r),
+        const SizedBox(height: Insets.lg),
+        InsightsPanel(state: state),
+        const SizedBox(height: Insets.xl),
+        SectionLabel(context.l10n.ownerMore),
+        const SizedBox(height: Insets.xs),
+        _PhotoPanel(state: state, restaurant: r),
+        const SizedBox(height: Insets.md),
+        OutlinedButton.icon(
+          onPressed: () => _openSetup(context),
+          icon: const Icon(Icons.edit_outlined),
+          label: Text(context.l10n.editSetup),
+        ),
+        const SizedBox(height: Insets.md),
+        OutlinedButton.icon(
+          onPressed: () => RestaurantActions.shareTextAndConfirm(
+            context,
+            state,
+            // Generated parameters are alphabetical: link, name, status.
+            context.l10n.staffShareText(
+              MapsLinks.googleDirections(r.latitude, r.longitude).toString(),
+              r.name,
+              statusLabel(context.l10n, r.statusAt(state.now)),
+            ),
+          ),
+          icon: const Icon(Icons.ios_share_rounded),
+          label: Text(context.l10n.staffShareStatus),
         ),
       ],
     );
@@ -253,88 +274,122 @@ class _PhotoPanel extends StatelessWidget {
   }
 }
 
-class _OverviewPanel extends StatelessWidget {
-  const _OverviewPanel({required this.state, required this.restaurant, required this.status});
+/// What customers see right now, drawn the way they see it.
+class _CustomerSign extends StatelessWidget {
+  const _CustomerSign({required this.state, required this.restaurant});
 
   final AppState state;
   final Restaurant restaurant;
-  final LiveStatus status;
 
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
-    final outsideHours = r.isOpen && !r.isWithinHours(state.now);
-    final outdated = r.isOpen && !outsideHours && r.isOutdated(state.now);
-    return Panel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  r.name,
-                  style: Theme.of(context).textTheme.titleLarge,
-                  overflow: TextOverflow.ellipsis,
+    final l10n = context.l10n;
+    final now = state.now;
+    final text = Theme.of(context).textTheme;
+    final answer = r.answerAt(now);
+    final ink = ShopSign.inkOn(context, answer);
+    final body = text.bodyMedium?.copyWith(color: ink);
+    final note = confirmedText(l10n, r, now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ShopSign(
+          answer: answer,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(Insets.xl, Insets.xl, Insets.lg, Insets.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(r.isApproved ? l10n.customersSee : l10n.customersWillSee, style: body),
+                Text(
+                  statusHeadline(context, r, now),
+                  style: text.displaySmall?.copyWith(color: ink),
                 ),
-              ),
-              Text(
-                r.isOpen ? context.l10n.open : context.l10n.closed,
-                style: TextStyle(fontWeight: FontWeight.w700, color: context.palette.inkMuted),
-              ),
-              const SizedBox(width: Insets.sm),
-              Switch(
-                value: r.isOpen,
-                onChanged: (open) =>
-                    _tap(context, state, (current) => open ? current.opened() : current.closed()),
-              ),
-            ],
+                if (note != null) Text(note, style: body),
+                const SizedBox(height: Insets.md),
+                Text(r.name, style: text.titleMedium?.copyWith(color: ink)),
+              ],
+            ),
           ),
-          const SizedBox(height: Insets.sm),
-          Row(
-            children: [
-              Text(context.l10n.customersSee, style: TextStyle(color: context.palette.inkMuted)),
-              Flexible(child: StatusPill(status)),
-            ],
-          ),
-          const SizedBox(height: Insets.sm),
+        ),
+        if (r.isOpen && !r.isWithinHours(now)) ...[
+          const SizedBox(height: Insets.md),
           Text(
-            context.l10n.lastUpdate(formatAgo(context.l10n, r.updatedAt, state.now)),
-            style: TextStyle(color: context.palette.inkFaint, fontSize: 13),
+            l10n.outsideHoursWarning,
+            style: text.bodyMedium?.copyWith(color: context.palette.danger),
           ),
-          if (!r.isApproved) ...[
-            const SizedBox(height: Insets.md),
-            _ReviewNote(rejected: r.review == ReviewStatus.rejected),
-          ],
-          if (outsideHours) ...[
-            const SizedBox(height: Insets.md),
-            _StatusNote(context.l10n.outsideHoursWarning),
-          ],
-          if (outdated) ...[
-            const SizedBox(height: Insets.md),
-            _StatusNote(context.l10n.outdatedWarning),
-          ],
         ],
-      ),
+      ],
     );
   }
 }
 
-/// Why customers don't see the status the owner picked.
-class _StatusNote extends StatelessWidget {
-  const _StatusNote(this.text);
+/// "Still the same": keeps a right status from going stale. It turns into the
+/// main button shortly before customers stop relying on the status.
+class _Confirm extends StatelessWidget {
+  const _Confirm({required this.state, required this.restaurant});
 
-  final String text;
+  static const _soon = Duration(minutes: 20);
+
+  final AppState state;
+  final Restaurant restaurant;
 
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(Insets.md),
-    decoration: const BoxDecoration(
-      color: Color(0xFFFFF3D3),
-      borderRadius: BorderRadius.all(Corners.sm),
-    ),
-    child: Text(text, style: const TextStyle(color: Color(0xFF6B4E00), height: 1.35)),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final now = state.now;
+    final updated = restaurant.updatedAt;
+    final confirmed = restaurant.isConfirmed(now);
+    final due = !confirmed || now.difference(updated!) >= _soon;
+    void confirm() => saveWithFeedback(
+      context,
+      state.confirmMyStatus,
+      done: l10n.confirmDone,
+      failed: l10n.statusNotSaved,
+    );
+    const icon = Icon(Icons.check_rounded);
+    final label = Text(l10n.confirmSame);
+    const size = Size(0, 56);
+    // Nobody sees a shop before it is approved.
+    final note = !restaurant.isApproved
+        ? null
+        : confirmed
+        ? l10n.confirmBy(_clock(updated!.add(Restaurant.confirmedFor)))
+        : l10n.confirmLate;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (due)
+          FilledButton.icon(
+            onPressed: confirm,
+            style: FilledButton.styleFrom(minimumSize: size),
+            icon: icon,
+            label: label,
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: confirm,
+            style: OutlinedButton.styleFrom(minimumSize: size),
+            icon: icon,
+            label: label,
+          ),
+        if (note != null) ...[
+          const SizedBox(height: Insets.sm),
+          Text(
+            note,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: confirmed ? context.palette.inkMuted : context.palette.danger),
+          ),
+        ],
+      ],
+    );
+  }
+
+  static String _clock(DateTime time) {
+    final at = shopTime(time);
+    return formatClock(at.hour * 60 + at.minute);
+  }
 }
 
 class _QuickPanel extends StatelessWidget {
@@ -350,7 +405,7 @@ class _QuickPanel extends StatelessWidget {
       final selected = restaurant.level == level;
       return Expanded(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Insets.xs),
+          padding: EdgeInsets.only(left: level == QuickLevel.seatsFree ? 0 : Insets.sm),
           child: Semantics(
             button: true,
             selected: selected,
@@ -360,8 +415,8 @@ class _QuickPanel extends StatelessWidget {
               child: InkWell(
                 borderRadius: const BorderRadius.all(Corners.md),
                 onTap: () => _tap(context, state, (current) => current.withLevel(level)),
-                child: SizedBox(
-                  height: 96,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 112),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -372,6 +427,7 @@ class _QuickPanel extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
+                        textAlign: TextAlign.center,
                         switch (level) {
                           QuickLevel.seatsFree => context.l10n.levelSeatsFree,
                           QuickLevel.gettingBusy => context.l10n.levelGettingBusy,
@@ -392,24 +448,21 @@ class _QuickPanel extends StatelessWidget {
       );
     }
 
-    return Panel(
-      padding: const EdgeInsets.all(Insets.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.xs, Insets.xs, 0, Insets.xs),
-            child: SectionLabel(context.l10n.howIsItNow),
-          ),
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SectionLabel(context.l10n.howIsItNow),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               button(QuickLevel.seatsFree, LiveStatus.seatsFree, Icons.event_seat_outlined),
               button(QuickLevel.gettingBusy, LiveStatus.busy, Icons.groups_outlined),
               button(QuickLevel.full, LiveStatus.full, Icons.do_not_disturb_on_outlined),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -491,7 +544,7 @@ class _Counter extends StatelessWidget {
             children: [
               Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
               Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-              Text(hint, style: TextStyle(color: context.palette.inkMuted, fontSize: 13)),
+              Text(hint, style: TextStyle(color: context.palette.inkMuted, fontSize: 14)),
             ],
           ),
         ),
@@ -555,13 +608,13 @@ class _ReviewNote extends StatelessWidget {
         Tag(
           rejected ? l10n.notApproved : l10n.pendingReview,
           icon: rejected ? Icons.block_rounded : Icons.hourglass_top_rounded,
-          color: rejected ? const Color(0xFFA5281B) : const Color(0xFF7A5800),
-          background: rejected ? const Color(0xFFFCE2DF) : const Color(0xFFFFF1CC),
+          color: rejected ? palette.danger : palette.brandDark,
+          background: rejected ? palette.fill : palette.brandSoft,
         ),
         const SizedBox(height: Insets.sm),
         Text(
           rejected ? l10n.rejectedBody : l10n.pendingBody,
-          style: TextStyle(color: palette.inkMuted, fontSize: 13, height: 1.35),
+          style: TextStyle(color: palette.inkMuted, fontSize: 14, height: 1.35),
         ),
       ],
     );
@@ -645,7 +698,7 @@ class _WarningBanner extends StatelessWidget {
             const SizedBox(height: Insets.xs),
             Text(
               l10n.ownerWarningHelp,
-              style: TextStyle(color: scheme.onErrorContainer, fontSize: 12.5),
+              style: TextStyle(color: scheme.onErrorContainer, fontSize: 14),
             ),
             Align(
               alignment: Alignment.centerRight,

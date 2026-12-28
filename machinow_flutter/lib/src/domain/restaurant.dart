@@ -59,9 +59,12 @@ class Restaurant {
   });
 
   /// Without a fresh update for this long, the status is hidden as outdated.
-  /// Three hours covers a quiet afternoon, but a "Full" from lunch won't
-  /// still be showing at dinner.
-  static const outdatedAfter = Duration(hours: 3);
+  /// Seats turn over in less than that, so an older status says nothing.
+  static const outdatedAfter = Duration(minutes: 90);
+
+  /// How far ahead of this phone's clock an update may lie. Beyond it, the
+  /// clock that stamped it was wrong and nobody knows how old it is.
+  static const _clockSlack = Duration(minutes: 5);
 
   /// Count mode thresholds (share of seats taken).
   static const busyShare = 0.8;
@@ -172,7 +175,9 @@ class Restaurant {
 
   bool isOutdated(DateTime now) {
     final last = updatedAt;
-    return last == null || now.difference(last) > outdatedAfter;
+    if (last == null) return true;
+    final age = now.difference(last);
+    return age > outdatedAfter || age < -_clockSlack;
   }
 
   LiveStatus statusAt(DateTime now) {
@@ -215,7 +220,7 @@ class Restaurant {
   /// say that they may have changed.
   static const confirmedFor = Duration(minutes: 30);
 
-  bool isConfirmed(DateTime now) => updatedAt != null && now.difference(updatedAt!) <= confirmedFor;
+  bool isConfirmed(DateTime now) => !isOutdated(now) && now.difference(updatedAt!) <= confirmedFor;
 
   Answer answerAt(DateTime now) {
     final live = switch (statusAt(now)) {
@@ -371,6 +376,12 @@ class Restaurant {
     'peopleWaiting',
     'waitMinutes',
   };
+
+  /// True when both say the same about right now, whenever they were saved.
+  bool hasSameStatusAs(Restaurant other) {
+    final mine = toJson(), theirs = other.toJson();
+    return liveFields.every((field) => mine[field] == theirs[field]);
+  }
 
   /// This shop with some saved fields replaced; see [changesBetween].
   Restaurant withChanges(Map<String, Object?> changes) =>
@@ -623,9 +634,9 @@ bool isValidOpenHours(List<int> hours) {
 
 /// True when a followed restaurant has just freed up, so followers should be
 /// told. Only a change *into* Seats free counts, so a restaurant that stays
-/// free doesn't alert again on every update.
+/// free doesn't alert again on every update, however late the update comes.
 bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
-  if (before == null) return false;
+  if (before == null || (before.isOutdated(now) && before.hasSameStatusAs(after))) return false;
   return !before.hasSeatsNow(now) && after.hasSeatsNow(now);
 }
 

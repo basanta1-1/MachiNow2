@@ -23,6 +23,10 @@ class FakeRepo implements RestaurantRepository {
   @override
   Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}}) async {}
   @override
+  Future<void> confirm(Restaurant seen, DateTime at) async {}
+  @override
+  Future<Restaurant?> latest(String id) async => null;
+  @override
   Future<void> approve(Restaurant seen) async {}
   @override
   Future<void> remove(String id) async {}

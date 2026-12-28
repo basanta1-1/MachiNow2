@@ -89,7 +89,9 @@ String? confirmedText(AppLocalizations l, Restaurant r, DateTime now) {
     case LiveStatus.noLiveData:
       return l.askBeforeYouGo;
     case LiveStatus.outdated:
-      return updated == null ? l.askBeforeYouGo : l.lastUpdate(formatAgo(l, updated, now));
+      return updated == null || updated.isAfter(now)
+          ? l.askBeforeYouGo
+          : l.lastUpdate(formatAgo(l, updated, now));
     case LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full:
       final ago = formatAgo(l, updated, now);
       return r.isConfirmed(now) ? l.confirmedAgo(ago) : l.mayHaveChanged(ago);
