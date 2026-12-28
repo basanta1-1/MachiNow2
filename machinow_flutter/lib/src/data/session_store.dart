@@ -18,7 +18,6 @@ class SessionStore {
   static const _seatAlertsKey = 'seat_alerts';
   static const _roleKey = 'role';
   static const _accountKey = 'account_provider';
-  static const _headerStyleKey = 'header_style';
   static const _shortcutTipKey = 'tip_shortcuts_dismissed';
   static const maxSaved = 50;
 
@@ -51,10 +50,6 @@ class SessionStore {
   }
 
   /// How the Explore list is ordered, or null for the default.
-  String? get sortOrder => _prefs.getString(_sortKey);
-
-  Future<void> setSortOrder(String order) => _prefs.setString(_sortKey, order);
-
   /// 'en' or 'ja' when the user picked a language; null = follow the phone.
   String? get languageCode => _prefs.getString(_languageKey);
 
@@ -80,12 +75,6 @@ class SessionStore {
   Future<void> setAccountProvider(String? provider) =>
       provider == null ? _prefs.remove(_accountKey) : _prefs.setString(_accountKey, provider);
 
-  /// The look of the Explore header, or null for the default.
-  String? get headerStyle => _prefs.getString(_headerStyleKey);
-
-  Future<void> setHeaderStyle(String? style) =>
-      style == null ? _prefs.remove(_headerStyleKey) : _prefs.setString(_headerStyleKey, style);
-
   bool get shortcutTipDismissed => _prefs.getBool(_shortcutTipKey) ?? false;
 
   Future<void> dismissShortcutTip() => _prefs.setBool(_shortcutTipKey, true);
@@ -108,7 +97,6 @@ class SessionStore {
       _seatAlertsKey,
       _roleKey,
       _accountKey,
-      _headerStyleKey,
     ]) {
       await _prefs.remove(key);
     }

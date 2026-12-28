@@ -54,53 +54,53 @@ String formatAgo(AppLocalizations l, DateTime? time, DateTime now) {
   return l.agoDays(hours ~/ 24);
 }
 
-/// Short line for list cards, e.g. "16/28 seats taken" or "Getting busy".
-String seatsBadge(AppLocalizations l, Restaurant r) {
-  // Generated parameters are in alphabetical order: seats, taken.
-  if (r.countsSeats) return l.badgeSeatsTakenOf(r.seats, r.seatsTaken);
-  return switch (r.level) {
-    QuickLevel.seatsFree => l.badgeSeatsAvailable,
-    QuickLevel.gettingBusy => l.badgeGettingBusy,
-    QuickLevel.full => l.badgeAllTaken,
-  };
-}
-
-/// Longer sentence for the detail screen.
-String seatsSentence(AppLocalizations l, Restaurant r) {
-  if (!r.countsSeats) {
-    return switch (r.level) {
-      QuickLevel.seatsFree => l.sentenceSeatsFree,
-      QuickLevel.gettingBusy => l.sentenceGettingBusy,
-      QuickLevel.full => l.sentenceFull,
-    };
-  }
-  if (r.seatsOpen == 0) return l.sentenceAllSeatsTaken(r.seats);
-  return l.sentenceSeatsOpenOf(r.seatsOpen, r.seats);
-}
-
-/// Wait to show customers, or null when they can sit right away.
-String? waitText(AppLocalizations l, Restaurant r) {
-  if (!r.isOpen || r.canSitNow) return null;
-  if (r.waitNotPosted) return l.askAtDoor;
-  return l.waitSuffix(formatWait(l, r.waitMinutes));
-}
-
-/// "Closed right now. Opens at 17:00."
-String closedSentence(BuildContext context, Restaurant r, DateTime now) {
+/// The answer to "can I eat there now?", in a few words.
+String statusHeadline(BuildContext context, Restaurant r, DateTime now) {
   final l = context.l10n;
-  // Switched off by the owner during opening hours: nobody knows until when.
-  final next = r.isWithinHours(now) ? null : r.nextOpening(now);
-  if (next == null) return l.closedNow;
-  final time = formatClock(next.minutes);
-  return switch (next.daysAhead) {
-    0 => l.closedOpensToday(time),
-    1 => l.closedOpensTomorrow(time),
-    final days => l.closedOpensOn(
-      weekdayName(context, (shopTime(now).weekday - 1 + days) % 7 + 1),
-      time,
-    ),
-  };
+  final status = r.statusAt(now);
+  switch (status) {
+    case LiveStatus.noLiveData:
+      return l.headNoLiveSeats;
+    case LiveStatus.outdated:
+      return l.headNotConfirmed;
+    case LiveStatus.closed:
+      final next = r.isWithinHours(now) ? null : r.nextOpening(now);
+      if (next == null) return l.statusClosed;
+      final time = formatClock(next.minutes);
+      if (next.daysAhead == 0) return l.headOpensAt(time);
+      final day = (shopTime(now).weekday - 1 + next.daysAhead) % 7 + 1;
+      return l.headOpensOn(weekdayName(context, day), time);
+    case LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full:
+      if (r.countsSeats && r.canSitNow) return l.headSeatsFree(r.seatsOpen);
+      if (r.canSitNow) return levelLabel(l, r.level);
+      if (r.waitMinutes case > 0 && < 60) return l.headWaitMinutes(r.waitMinutes);
+      if (r.waitMinutes > 0) return l.headWait(formatWait(l, r.waitMinutes));
+      if (!r.countsSeats) return levelLabel(l, r.level);
+      return status == LiveStatus.full ? l.levelFull : l.levelGettingBusy;
+  }
 }
+
+/// How sure the status is, or null when there is none to be sure of.
+String? confirmedText(AppLocalizations l, Restaurant r, DateTime now) {
+  final updated = r.updatedAt;
+  switch (r.statusAt(now)) {
+    case LiveStatus.closed:
+      return null;
+    case LiveStatus.noLiveData:
+      return l.askBeforeYouGo;
+    case LiveStatus.outdated:
+      return updated == null ? l.askBeforeYouGo : l.lastUpdate(formatAgo(l, updated, now));
+    case LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full:
+      final ago = formatAgo(l, updated, now);
+      return r.isConfirmed(now) ? l.confirmedAgo(ago) : l.mayHaveChanged(ago);
+  }
+}
+
+/// "5 min walk", or the distance when nobody would walk it.
+String shortWalkText(AppLocalizations l, double meters) => switch (sensibleWalkMinutes(meters)) {
+  final minutes? => l.walkTime(minutes),
+  null => formatDistance(meters),
+};
 
 String? bestTimeText(AppLocalizations l, List<int> busyHours, DateTime now) =>
     switch (bestTime(busyHours, now)) {
@@ -142,6 +142,7 @@ String areaName(BuildContext context, AreaName area) => context.isJapanese ? are
 /// Label on a filter chip.
 String filterLabel(BuildContext context, PlaceFilter filter) => switch (filter) {
   PlaceFilter.seatsFree => context.l10n.filterSeatsFree,
+  PlaceFilter.openNow => context.l10n.filterOpenNow,
   PlaceFilter.saved => context.l10n.navSaved,
   PlaceFilter.under1000 => context.l10n.filterUnder1000,
   PlaceFilter.lateNight => context.l10n.filterLateNight,

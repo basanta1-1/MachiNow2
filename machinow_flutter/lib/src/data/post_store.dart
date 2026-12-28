@@ -53,14 +53,7 @@ class PostStore {
     await _save([...samplePosts(_clock()), ...own]);
   }
 
-  Set<String> get likedIds => {...?_prefs.getStringList(_likedKey)};
-
-  Future<void> setLiked(String postId, {required bool liked}) async {
-    final ids = likedIds;
-    liked ? ids.add(postId) : ids.remove(postId);
-    await _prefs.setStringList(_likedKey, ids.toList());
-  }
-
+  /// Likes were removed; this clears what older versions kept on the phone.
   Future<void> clearLikes() async {
     await _prefs.remove(_likedKey);
     await _prefs.remove(_seenKey);

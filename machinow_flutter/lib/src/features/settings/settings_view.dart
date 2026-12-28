@@ -7,7 +7,6 @@ import '../../app_info.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/header_styles.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
 import '../admin/admin_review_screen.dart';
@@ -35,7 +34,7 @@ class SettingsView extends StatelessWidget {
           children: [
             if (state.accountProvider case final provider?)
               ListTile(
-                leading: const Icon(Icons.verified_user_rounded, color: Color(0xFF1E7A4F)),
+                leading: Icon(Icons.verified_user_rounded, color: context.palette.positive),
                 title: Text(switch (state.accountEmail) {
                   final email? => l10n.signedInAs(email),
                   null => l10n.signedInPreview(provider == 'email' ? l10n.providerEmail : provider),
@@ -79,7 +78,7 @@ class SettingsView extends StatelessWidget {
                     children: [
                       Icon(
                         isOwner ? Icons.storefront_rounded : Icons.restaurant_rounded,
-                        color: AppColors.brand,
+                        color: context.palette.brand,
                       ),
                       const SizedBox(width: Insets.lg),
                       Expanded(
@@ -118,7 +117,6 @@ class SettingsView extends StatelessWidget {
               options: {null: l10n.themeSystem, 'en': 'English', 'ja': '日本語'},
               onChanged: state.setLanguage,
             ),
-            if (!isOwner) _HeaderStylePicker(state: state),
           ],
         ),
         // Owners don't follow shops or need distances: these are customer settings.
@@ -172,19 +170,19 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.delete_outline_rounded, color: Color(0xFFD93025)),
+              leading: Icon(Icons.delete_outline_rounded, color: context.palette.danger),
               title: Text(
                 l10n.settingsDeleteData,
-                style: _titleStyle.copyWith(color: const Color(0xFFD93025)),
+                style: _titleStyle.copyWith(color: context.palette.danger),
               ),
               onTap: () => _confirmDelete(context),
             ),
             if (state.isSignedIn)
               ListTile(
-                leading: const Icon(Icons.person_remove_outlined, color: Color(0xFFD93025)),
+                leading: Icon(Icons.person_remove_outlined, color: context.palette.danger),
                 title: Text(
                   l10n.deleteAccount,
-                  style: _titleStyle.copyWith(color: const Color(0xFFD93025)),
+                  style: _titleStyle.copyWith(color: context.palette.danger),
                 ),
                 subtitle: Text(l10n.deleteAccountSubtitle),
                 onTap: () => _confirmDeleteAccount(context),
@@ -314,7 +312,10 @@ class SettingsView extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93025)),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.palette.danger,
+              foregroundColor: context.palette.canvas,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.delete),
           ),
@@ -360,7 +361,10 @@ class SettingsView extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD93025)),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.palette.danger,
+              foregroundColor: context.palette.canvas,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.delete),
           ),
@@ -477,86 +481,28 @@ class _ChoiceRow<T> extends StatelessWidget {
   }
 }
 
-/// Swatches for the Explore header look: sunset, sakura, matcha, indigo,
-/// marigold. Each one shows its colours and pattern.
-class _HeaderStylePicker extends StatelessWidget {
-  const _HeaderStylePicker({required this.state});
+/// Opens Settings as its own page.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key, required this.state});
 
   final AppState state;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final names = {
-      HeaderStyle.sunset: l10n.styleSunset,
-      HeaderStyle.sakura: l10n.styleSakura,
-      HeaderStyle.matcha: l10n.styleMatcha,
-      HeaderStyle.indigo: l10n.styleIndigo,
-      HeaderStyle.marigold: l10n.styleMarigold,
-    };
-    final current = state.headerStyle;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.md, Insets.lg, Insets.md),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.wallpaper_rounded),
-              const SizedBox(width: Insets.lg),
-              Text(l10n.settingsHeaderStyle, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
+  Widget build(BuildContext context) => IconButton(
+    tooltip: context.l10n.navSettings,
+    icon: const Icon(Icons.settings_outlined),
+    onPressed: () => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(),
+          body: ListenableBuilder(
+            listenable: state,
+            builder: (context, _) => SettingsView(state: state),
           ),
-          const SizedBox(height: Insets.md),
-          Wrap(
-            spacing: 10,
-            runSpacing: Insets.md,
-            children: [
-              for (final style in HeaderStyle.values)
-                Semantics(
-                  button: true,
-                  selected: style == current,
-                  label: names[style],
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    onTap: () => state.setHeaderStyle(style),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 52,
-                          height: 52,
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            borderRadius: const BorderRadius.all(Corners.md),
-                            border: Border.all(
-                              color: style == current ? context.palette.ink : Colors.transparent,
-                              width: 2,
-                            ),
-                          ),
-                          child: HeaderBackground(
-                            style: style,
-                            borderRadius: const BorderRadius.all(Radius.circular(12)),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          names[style]!,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: style == current ? FontWeight.w800 : FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ],
+        ),
       ),
-    );
-  }
+    ),
+  );
 }
 
 /// A row that opens a web page in the browser.

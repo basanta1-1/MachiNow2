@@ -10,6 +10,10 @@ enum QuickLevel { seatsFree, gettingBusy, full }
 /// in by a customer.
 enum LiveStatus { seatsFree, normal, busy, full, closed, outdated, noLiveData }
 
+/// Can someone eat there now? Only what the shop confirmed lately counts;
+/// anything older, closed or missing is [unsure].
+enum Answer { free, busy, unsure }
+
 /// Where a shop is in MachiNow's check that it is real.
 enum ReviewStatus { pending, approved, rejected }
 
@@ -191,6 +195,37 @@ class Restaurant {
         !closedOn(yesterday) && _servesAt(minutes + _dayMinutes);
   }
 
+  /// Open as far as anyone can tell: its staff said so lately, or its posted
+  /// hours do.
+  bool isSurelyOpen(DateTime now) => switch (statusAt(now)) {
+    LiveStatus.closed || LiveStatus.noLiveData => false,
+    LiveStatus.outdated => openHours.isNotEmpty,
+    _ => true,
+  };
+
+  /// Someone walking in now gets a seat, as far as the shop has said: "Seats
+  /// free", or counted seats that nobody is waiting for.
+  bool hasSeatsNow(DateTime now) => switch (statusAt(now)) {
+    LiveStatus.seatsFree => true,
+    LiveStatus.normal || LiveStatus.busy => countsSeats && canSitNow,
+    _ => false,
+  };
+
+  /// How long a status counts as confirmed. Older ones are still shown, but
+  /// say that they may have changed.
+  static const confirmedFor = Duration(minutes: 30);
+
+  bool isConfirmed(DateTime now) => updatedAt != null && now.difference(updatedAt!) <= confirmedFor;
+
+  Answer answerAt(DateTime now) {
+    final live = switch (statusAt(now)) {
+      LiveStatus.seatsFree || LiveStatus.normal || LiveStatus.busy || LiveStatus.full => true,
+      LiveStatus.closed || LiveStatus.outdated || LiveStatus.noLiveData => false,
+    };
+    if (!live || !isConfirmed(now)) return Answer.unsure;
+    return hasSeatsNow(now) ? Answer.free : Answer.busy;
+  }
+
   static const _dayMinutes = 24 * 60;
 
   bool _servesAt(int minutes) {
@@ -198,6 +233,20 @@ class Restaurant {
       if (minutes >= openHours[i] && minutes < openHours[i + 1]) return true;
     }
     return false;
+  }
+
+  /// When the posted hours running now end, in minutes after midnight, or null
+  /// outside them.
+  int? closesAt(DateTime now) {
+    if (openHours.isEmpty || !isWithinHours(now)) return null;
+    final at = shopTime(now);
+    final minutes = at.hour * 60 + at.minute;
+    for (final m in [minutes, minutes + _dayMinutes]) {
+      for (var i = 0; i + 1 < openHours.length; i += 2) {
+        if (m >= openHours[i] && m < openHours[i + 1]) return openHours[i + 1];
+      }
+    }
+    return null;
   }
 
   /// The next time the posted hours start, in minutes after midnight, or null
@@ -223,7 +272,8 @@ class Restaurant {
   LiveStatus _countedStatus() {
     if (seats > 0 && seatsTaken >= seats) return LiveStatus.full;
     if (peopleWaiting > 0) return LiveStatus.busy;
-    if (seats <= 0) return LiveStatus.normal;
+    // Counting without a number of seats says nothing about free ones.
+    if (seats <= 0) return LiveStatus.busy;
     final share = seatsTaken / seats;
     if (share >= busyShare) return LiveStatus.busy;
     if (share >= normalShare) return LiveStatus.normal;
@@ -576,8 +626,7 @@ bool isValidOpenHours(List<int> hours) {
 /// free doesn't alert again on every update.
 bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
   if (before == null) return false;
-  return before.statusAt(now) != LiveStatus.seatsFree &&
-      after.statusAt(now) == LiveStatus.seatsFree;
+  return !before.hasSeatsNow(now) && after.hasSeatsNow(now);
 }
 
 /// Sort order for status: places you can sit at right away first.

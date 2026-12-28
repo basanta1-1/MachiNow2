@@ -6,7 +6,7 @@ import '../domain/cuisines.dart';
 import '../domain/restaurant.dart';
 import '../theme/app_theme.dart';
 import '../text/texts.dart';
-import 'cached_emoji.dart';
+import 'noren.dart';
 
 /// The app's mark: a warm square with a steaming bowl.
 class BrandMark extends StatelessWidget {
@@ -21,9 +21,9 @@ class BrandMark extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.28),
-        gradient: AppColors.sunset,
+        color: context.palette.brand,
       ),
-      child: Icon(Icons.ramen_dining_rounded, color: Colors.white, size: size * 0.58),
+      child: Icon(Icons.ramen_dining_rounded, color: context.palette.onBrand, size: size * 0.58),
     );
   }
 }
@@ -112,19 +112,7 @@ class Tag extends StatelessWidget {
 }
 
 /// Marks a made-up shop.
-class DemoTag extends StatelessWidget {
-  const DemoTag({super.key});
-
-  @override
-  Widget build(BuildContext context) => Tag(
-    context.l10n.demoTag,
-    icon: Icons.science_outlined,
-    color: context.palette.canvas,
-    background: context.palette.inkMuted,
-  );
-}
-
-/// White rounded panel with a hairline border. A [Material], so list tiles
+/// Rounded panel with a hairline border. A [Material], so list tiles
 /// and ink splashes inside it draw correctly.
 class Panel extends StatelessWidget {
   const Panel({super.key, required this.child, this.padding = const EdgeInsets.all(Insets.lg)});
@@ -146,7 +134,7 @@ class Panel extends StatelessWidget {
   }
 }
 
-/// Small uppercase heading above a group of controls.
+/// Heading above a group of controls.
 class SectionLabel extends StatelessWidget {
   const SectionLabel(this.text, {super.key});
 
@@ -156,41 +144,32 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: Insets.sm),
-      child: Text(
-        text.toUpperCase(),
-        style: TextStyle(
-          color: context.palette.inkMuted,
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.8,
-        ),
-      ),
+      child: Text(text, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }
 
-/// A restaurant's cover: the owner's photo, or colorful art for its cuisine.
+/// A restaurant's cover: the owner's photo, or its drawn dish on a plain ground.
 ///
-/// Drawn without clip layers (rounded corners come from the decoration) and
-/// with the emoji as a cached bitmap: clipping and color-emoji drawing were
-/// the costliest parts of each scrolled frame on the web.
+/// Drawn without clip layers (rounded corners come from the decoration):
+/// clipping was a costly part of each scrolled frame on the web.
 class RestaurantCover extends StatelessWidget {
   const RestaurantCover({
     super.key,
     required this.cuisines,
     this.photo,
-    this.emojiSize = 56,
+    this.pictureSize = 120,
     this.borderRadius = BorderRadius.zero,
-    this.decorations = true,
+    this.ground,
   });
 
   final List<String> cuisines;
   final Uint8List? photo;
-  final double emojiSize;
+  final double pictureSize;
   final BorderRadius borderRadius;
 
-  /// The soft circles. Off in long lists, where they'd need clipping.
-  final bool decorations;
+  /// Behind the drawn dish.
+  final Color? ground;
 
   @override
   Widget build(BuildContext context) {
@@ -213,83 +192,59 @@ class RestaurantCover extends StatelessWidget {
         },
       );
     }
-    final look = restaurantLook(cuisines);
-    final art = DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(look.from), Color(look.to)],
-        ),
-      ),
-      child: Center(child: CachedEmoji(look.emoji, size: emojiSize * 1.25)),
-    );
-    if (!decorations) return art;
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          art,
-          Positioned(right: -30, top: -40, child: _Blob(size: emojiSize * 2.6, alpha: 0.16)),
-          Positioned(left: -20, bottom: -50, child: _Blob(size: emojiSize * 2, alpha: 0.10)),
-        ],
-      ),
-    );
-  }
-}
-
-class _Blob extends StatelessWidget {
-  const _Blob({required this.size, required this.alpha});
-
-  final double size;
-  final double alpha;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.white.withValues(alpha: alpha),
-      ),
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: borderRadius, color: ground ?? context.palette.fill),
+      child: Center(child: DishPicture(dishPicture(cuisines), size: pictureSize)),
     );
   }
 }
 
 /// Heart that saves a restaurant to the Saved tab.
 class SaveButton extends StatelessWidget {
-  const SaveButton({super.key, required this.saved, required this.onPressed, this.size = 40});
+  const SaveButton({
+    super.key,
+    required this.shopName,
+    required this.saved,
+    required this.onPressed,
+    this.size = 48,
+    this.background = Colors.transparent,
+  });
 
+  final String shopName;
   final bool saved;
   final VoidCallback onPressed;
   final double size;
 
+  /// Needed only on top of a photo.
+  final Color background;
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Semantics(
-      toggled: saved,
-      child: Material(
-        color: palette.surface,
-        shape: const CircleBorder(),
-        elevation: 0,
-        child: IconButton(
-          tooltip: saved ? context.l10n.unsaveTooltip : context.l10n.saveTooltip,
-          constraints: BoxConstraints.tight(Size.square(size)),
-          padding: EdgeInsets.zero,
-          onPressed: onPressed,
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            transitionBuilder: (child, animation) =>
-                ScaleTransition(scale: animation, child: child),
-            child: Icon(
-              saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              key: ValueKey(saved),
-              size: size * 0.52,
-              color: saved ? AppColors.hotPink : palette.ink,
+    // One control for screen readers: "Spice Garden, Save".
+    return MergeSemantics(
+      child: Semantics(
+        label: shopName,
+        toggled: saved,
+        child: Material(
+          color: background,
+          shape: const CircleBorder(),
+          elevation: 0,
+          child: IconButton(
+            tooltip: saved ? context.l10n.unsaveTooltip : context.l10n.saveTooltip,
+            constraints: BoxConstraints.tight(Size.square(size)),
+            padding: EdgeInsets.zero,
+            onPressed: onPressed,
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                key: ValueKey(saved),
+                size: 24,
+                color: saved ? context.palette.brand : palette.inkMuted,
+              ),
             ),
           ),
         ),

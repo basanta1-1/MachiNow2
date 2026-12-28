@@ -17,7 +17,6 @@ import '../domain/place_filters.dart';
 import '../domain/restaurant.dart';
 import '../domain/shop_checks.dart';
 import '../domain/shop_post.dart';
-import '../theme/header_styles.dart';
 import '../services/account_service.dart';
 import '../services/location_service.dart';
 import '../services/maps_links.dart';
@@ -29,7 +28,7 @@ import '../services/share_service.dart';
 enum SortOrder { nearest, seatsFreeFirst }
 
 /// The tabs in the bottom bar.
-enum AppTab { explore, feed, saved, settings }
+enum AppTab { explore, feed, saved }
 
 /// Who is using the app. Picked once on the welcome screen.
 enum UserRole { customer, owner }
@@ -41,7 +40,7 @@ typedef Appearance = ({String? languageCode, String? theme});
 
 /// One card in the Feed: a shop's post, or (when [post] is null) an automatic
 /// "seats free now" card for a saved shop. [fromSaved] puts it in the top part.
-typedef FeedEntry = ({Restaurant restaurant, ShopPost? post, DateTime at, bool fromSaved});
+typedef FeedEntry = ({Restaurant restaurant, ShopPost post});
 
 /// Private photos a shop sends for the admin check. Never shown to customers.
 enum CheckPhoto { permit, storefront }
@@ -178,14 +177,6 @@ class AppState extends ChangeNotifier {
     _refreshAppearance();
   }
 
-  /// The look of the Explore header (gradient and pattern).
-  HeaderStyle get headerStyle => HeaderStyle.byName(_session.headerStyle);
-
-  Future<void> setHeaderStyle(HeaderStyle style) async {
-    await _session.setHeaderStyle(style == HeaderStyle.fallback ? null : style.name);
-    notifyListeners();
-  }
-
   Future<void> setTheme(String? theme) async {
     await _session.setTheme(theme);
     _refreshAppearance();
@@ -309,7 +300,6 @@ class AppState extends ChangeNotifier {
     await _session.clearCustomerData();
     await _reports.clear();
     await _posts.clearLikes();
-    await _session.setHeaderStyle(null);
     _refreshAppearance();
     notifyListeners();
   }
@@ -341,8 +331,8 @@ class AppState extends ChangeNotifier {
     double distance(Restaurant r) =>
         r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
     int byDistance(Restaurant a, Restaurant b) => distance(a).compareTo(distance(b));
-    int byStatus(Restaurant a, Restaurant b) =>
-        seatsFreeFirstRank(a.statusAt(at)).compareTo(seatsFreeFirstRank(b.statusAt(at)));
+    int rank(Restaurant r) => r.hasSeatsNow(at) ? 0 : seatsFreeFirstRank(r.statusAt(at));
+    int byStatus(Restaurant a, Restaurant b) => rank(a).compareTo(rank(b));
     matches.sort(switch (sort) {
       SortOrder.nearest => byDistance,
       SortOrder.seatsFreeFirst => (a, b) {
@@ -378,17 +368,13 @@ class AppState extends ChangeNotifier {
     };
   }
 
-  SortOrder get sortOrder => SortOrder.values.asNameMap()[_session.sortOrder] ?? SortOrder.nearest;
+  /// Places with free seats confirmed a short while ago. The live app leaves
+  /// out made-up shops: this number is a promise.
+  int get seatsFreeCount => _restaurants.where((r) => r.isApproved && isConfirmedFree(r)).length;
 
-  Future<void> setSortOrder(SortOrder order) async {
-    await _session.setSortOrder(order.name);
-    notifyListeners();
-  }
-
-  int get seatsFreeCount {
-    final at = now;
-    return _restaurants.where((r) => r.isApproved && r.statusAt(at) == LiveStatus.seatsFree).length;
-  }
+  /// Free seats the shop confirmed lately: what the home screen may promise.
+  /// In the live app a made-up shop never counts.
+  bool isConfirmedFree(Restaurant r) => r.answerAt(now) == Answer.free && (!isLive || !r.isDemo);
 
   double distanceTo(Restaurant r) =>
       r.distanceMetersFrom(_customerPosition.latitude, _customerPosition.longitude);
@@ -450,46 +436,24 @@ class AppState extends ChangeNotifier {
 
   // Feed
 
-  /// How long a shop's "seats free" stays in the Feed as its own card.
-  static const seatsFreeCardFor = Duration(hours: 1);
-
-  /// The Feed. Posts and seats-free cards from saved shops come first,
-  /// newest first. Then everything from other shops, nearest first, so
-  /// someone who saved nothing still sees what's happening close by.
+  /// Today's board: the newest post of each shop. Places with confirmed free
+  /// seats come first, then saved ones, then the nearest.
   List<FeedEntry> feed() {
     final at = now;
     final saved = _session.savedIds;
-    final visible = {
+    int rank(Restaurant r) => r.answerAt(at) == Answer.free
+        ? 0
+        : saved.contains(r.id)
+        ? 1
+        : 2;
+    final entries = [
       for (final r in _restaurants)
-        if (r.isApproved) r.id: r,
-    };
-    final top = <FeedEntry>[];
-    final rest = <FeedEntry>[];
-    for (final post in _posts.all) {
-      final r = visible[post.restaurantId];
-      if (r == null || !post.isLiveAt(at)) continue;
-      final fromSaved = saved.contains(r.id);
-      (fromSaved ? top : rest).add((
-        restaurant: r,
-        post: post,
-        at: post.createdAt,
-        fromSaved: fromSaved,
-      ));
-    }
-    // Automatic "seats free now" cards, so the Feed is never empty.
-    for (final r in visible.values) {
-      final updated = r.updatedAt;
-      if (updated == null || r.statusAt(at) != LiveStatus.seatsFree) continue;
-      if (at.difference(updated) > seatsFreeCardFor) continue;
-      final fromSaved = saved.contains(r.id);
-      (fromSaved ? top : rest).add((restaurant: r, post: null, at: updated, fromSaved: fromSaved));
-    }
-    top.sort((a, b) => b.at.compareTo(a.at));
-    rest.sort((a, b) {
-      final distance = distanceTo(a.restaurant).compareTo(distanceTo(b.restaurant));
-      return distance != 0 ? distance : b.at.compareTo(a.at);
+        if (todaysPostsOf(r.id).lastOrNull case final post?) (restaurant: r, post: post),
+    ];
+    return entries..sort((a, b) {
+      final byRank = rank(a.restaurant).compareTo(rank(b.restaurant));
+      return byRank != 0 ? byRank : distanceTo(a.restaurant).compareTo(distanceTo(b.restaurant));
     });
-    return [...top, ...rest];
   }
 
   /// Asks the server for posts again. Throws when it can't be reached.
@@ -536,15 +500,6 @@ class AppState extends ChangeNotifier {
 
   Future<void> markPostSeen(String postId) async {
     await _posts.markSeen(postId);
-    notifyListeners();
-  }
-
-  bool isLiked(String postId) => _posts.likedIds.contains(postId);
-
-  int likeCount(ShopPost post) => post.likes + (isLiked(post.id) ? 1 : 0);
-
-  Future<void> toggleLike(String postId) async {
-    await _posts.setLiked(postId, liked: !isLiked(postId));
     notifyListeners();
   }
 

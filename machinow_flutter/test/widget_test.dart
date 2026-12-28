@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:machinow/src/app.dart';
 import 'package:machinow/src/domain/place_filters.dart';
-import 'package:machinow/src/features/customer/restaurant_card.dart';
+import 'package:machinow/src/features/customer/customer_view.dart';
+import 'package:machinow/src/features/customer/dish_picker.dart';
+import 'package:machinow/src/features/customer/restaurant_row.dart';
+import 'package:machinow/src/features/settings/settings_view.dart';
 import 'package:machinow/src/features/staff/setup_screen.dart';
 import 'package:machinow/src/services/location_service.dart';
 import 'package:machinow/src/services/share_service.dart';
@@ -46,7 +49,7 @@ Future<void> tapInSetup(WidgetTester tester, String label) async {
 
 /// The shop side lives under Settings, not in the main tabs.
 Future<void> openOwnerSide(WidgetTester tester) async {
-  await tester.tap(find.text('Settings'));
+  await tester.tap(find.byTooltip('Settings'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Switch to restaurant owner'));
   await tester.pumpAndSettle();
@@ -73,16 +76,18 @@ void main() {
     final state = await pumpApp(tester);
 
     expect(find.textContaining('Spice Garden'), findsOneWidget);
-    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Biryani'));
+    await tester.ensureVisible(
+      find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Biryani'));
+    await tester.tap(find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')));
     await tester.pumpAndSettle();
     expect(find.textContaining('Spice Garden'), findsNothing);
     expect(find.textContaining('Biryani Palace'), findsOneWidget);
 
     await tester.tap(find.textContaining('Biryani Palace'));
     await tester.pumpAndSettle();
-    expect(find.text('Right now'.toUpperCase()), findsOneWidget);
+    expect(find.text('Confirmed 8 min ago'), findsOneWidget);
     expect(find.text('Directions'), findsOneWidget);
     await tester.tap(find.text('Notify me'));
     await tester.pumpAndSettle();
@@ -160,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.myRestaurant!.statusAt(testNow).name, 'seatsFree');
 
-    // Post today's special to the Feed.
+    // Post today's special to Today.
     await tester.scrollUntilVisible(
       find.text('New post'),
       -200,
@@ -171,7 +176,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Momo set ¥900 today');
     await tester.pumpAndSettle();
     // No photo yet: Post is off and the screen says why.
-    expect(find.text('Add a photo to post. Every post on the Feed has one.'), findsOneWidget);
+    expect(find.text('Add a photo to post. Every post has one.'), findsOneWidget);
     await tester.tap(find.text('Post'));
     await tester.pumpAndSettle();
     expect(state.myLivePosts, isEmpty);
@@ -203,7 +208,7 @@ void main() {
 
   testWidgets('settings switch the app to Japanese and dark mode', (tester) async {
     final state = await pumpApp(tester);
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Dark'));
@@ -211,15 +216,17 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Dark'));
     await tester.pumpAndSettle();
     expect(state.theme, 'dark');
-    expect(Theme.of(tester.element(find.byType(NavigationBar))).brightness, Brightness.dark);
+    expect(Theme.of(tester.element(find.byType(SettingsView))).brightness, Brightness.dark);
 
     await tester.ensureVisible(find.widgetWithText(ChoiceChip, '日本語'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(ChoiceChip, '日本語'));
     await tester.pumpAndSettle();
     expect(state.languageCode, 'ja');
-    expect(find.text('設定'), findsWidgets);
-    expect(find.text('さがす'), findsOneWidget);
+    expect(find.text('言語'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('近く'), findsOneWidget);
     await finish(tester, state);
   });
 
@@ -232,7 +239,7 @@ void main() {
     await tester.tap(find.text('Saved').last);
     await tester.pumpAndSettle();
     expect(find.text('Saved spots'), findsOneWidget);
-    expect(find.byType(RestaurantCard), findsOneWidget);
+    expect(find.byType(RestaurantRow), findsOneWidget);
 
     await tester.tap(find.byTooltip('Remove from saved'));
     await tester.pumpAndSettle();
@@ -287,7 +294,7 @@ void main() {
 
   testWidgets('first launch asks once: hungry or restaurant, then remembers', (tester) async {
     final state = await pumpApp(tester, prefs: const {});
-    expect(find.text("I'm hungry"), findsOneWidget);
+    expect(find.text("Find a place to eat"), findsOneWidget);
     expect(find.text('I run a restaurant'), findsOneWidget);
 
     await tester.tap(find.text('I run a restaurant'));
@@ -302,14 +309,14 @@ void main() {
     expect(state.role, UserRole.owner);
     expect(state.accountProvider, 'Google');
     expect(find.text('MachiNow for restaurants'), findsOneWidget);
-    expect(find.text('Explore'), findsNothing);
+    expect(find.text('Nearby'), findsNothing);
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Switch to customer'));
     await tester.pumpAndSettle();
     expect(state.role, UserRole.customer);
-    expect(find.text('Where are we eating?'), findsOneWidget);
+    expect(find.byType(CustomerView), findsOneWidget);
     await finish(tester, state);
   });
 
@@ -317,7 +324,7 @@ void main() {
     final state = await pumpApp(tester);
     expect(find.textContaining('Everest Momo Bar'), findsNothing);
 
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Review new shops'),
@@ -341,28 +348,28 @@ void main() {
 
   testWidgets('normal users never see the MachiNow team tools', (tester) async {
     final state = await pumpApp(tester, isAdmin: false);
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Open-source licenses'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('MACHINOW TEAM'), findsNothing);
+    expect(find.text('MachiNow team'), findsNothing);
     expect(find.text('Review new shops'), findsNothing);
     await finish(tester, state);
   });
 
   testWidgets('customers can explore without signing in', (tester) async {
     final state = await pumpApp(tester, prefs: const {});
-    await tester.tap(find.text("I'm hungry"));
+    await tester.tap(find.text("Find a place to eat"));
     await tester.pumpAndSettle();
     expect(find.text('Log in or sign up'), findsOneWidget);
     await tester.tap(find.text('Explore without signing in'));
     await tester.pumpAndSettle();
     expect(state.role, UserRole.customer);
     expect(state.isSignedIn, isFalse);
-    expect(find.text('Where are we eating?'), findsOneWidget);
+    expect(find.byType(CustomerView), findsOneWidget);
     await finish(tester, state);
   });
 
@@ -373,7 +380,6 @@ void main() {
     );
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Header style'), findsNothing);
     expect(find.text('Seats-free alerts'), findsNothing);
     await tester.scrollUntilVisible(
       find.text('Delete account'),
@@ -396,9 +402,11 @@ void main() {
 
   testWidgets('typing a search clears a dish chip so every match shows', (tester) async {
     final state = await pumpApp(tester);
-    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Biryani'));
+    await tester.ensureVisible(
+      find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Biryani'));
+    await tester.tap(find.descendant(of: find.byType(DishPicker), matching: find.text('Biryani')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'momo');
     await tester.pumpAndSettle();

@@ -74,7 +74,7 @@ void main() {
     await tester.pumpWidget(MachiNowApp(state: state!));
     await tester.pumpAndSettle();
     expect(state.pendingShops, hasLength(1));
-    await tester.tap(find.text('Settings'));
+    await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Review new shops'),

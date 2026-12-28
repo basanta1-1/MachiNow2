@@ -36,7 +36,7 @@ class _InsightsPanelState extends State<InsightsPanel> {
         children: [
           Row(
             children: [
-              const Icon(Icons.insights_rounded, color: AppColors.brand),
+              Icon(Icons.insights_rounded, color: context.palette.brand),
               const SizedBox(width: Insets.sm),
               Expanded(
                 child: Text(

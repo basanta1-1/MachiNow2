@@ -8,8 +8,8 @@ import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/features/customer/customer_view.dart';
 import 'package:machinow/src/features/staff/hours_editor.dart';
 import 'package:machinow/src/services/location_service.dart';
+import 'package:machinow/src/features/home/home_shell.dart';
 import 'package:machinow/src/state/app_state.dart';
-import 'package:machinow/src/text/texts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'helpers.dart';
@@ -201,38 +201,21 @@ void main() {
     });
   });
 
-  test('the seats badge says taken first, then the total', () {
-    final r = shop().copyWith(countsSeats: true, seats: 24, seatsTaken: 8);
-    expect(seatsBadge(lookupAppLocalizations(const Locale('en')), r), '8/24 seats taken');
-  });
-
-  test('the sort order is remembered', () async {
-    final state = await makeState(prefs: {'sort_order': 'seatsFreeFirst'});
-    expect(state.sortOrder, SortOrder.seatsFreeFirst);
-    await state.deleteCustomerData();
-    expect(state.sortOrder, SortOrder.nearest);
-    state.dispose();
-  });
-
-  testWidgets('"All" and "Seats free" stay on screen while the other filters scroll', (
-    tester,
-  ) async {
+  testWidgets('"Clear" stays on screen while the other filters scroll', (tester) async {
     final state = await pumpApp(tester);
-    await tester.drag(find.widgetWithText(FilterChip, 'Under ¥1,000'), const Offset(-600, 0));
+    final clear = find.widgetWithText(FilterTab, 'Clear');
+    expect(clear, findsNothing);
+    for (final name in ['Halal', 'Indian']) {
+      await tester.ensureVisible(find.widgetWithText(FilterTab, name));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilterTab, name));
+      await tester.pumpAndSettle();
+    }
+    expect(clear.hitTestable(), findsOneWidget);
+    expect(find.text('1 place matches'), findsOneWidget);
+    await tester.tap(clear);
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(ChoiceChip, 'All').hitTestable(), findsOneWidget);
-    final seatsFree = find.widgetWithText(FilterChip, 'Seats free');
-    expect(seatsFree.hitTestable(), findsOneWidget);
-
-    await tester.tap(seatsFree);
-    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Indian'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilterChip, 'Indian'));
-    await tester.pumpAndSettle();
-    expect(find.text('Clear 2 filters'), findsOneWidget);
-    await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
-    await tester.pumpAndSettle();
-    expect(find.text('Clear 2 filters'), findsNothing);
+    expect(clear, findsNothing);
     await finish(tester, state);
   });
 
@@ -270,6 +253,11 @@ void main() {
       200,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.scrollUntilVisible(
+      find.text('03-0000-0101'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('11:00–15:00, 17:00–22:00'), findsOneWidget);
     expect(find.text('03-0000-0101'), findsOneWidget);
     expect(find.textContaining('Not added by the restaurant yet'), findsNothing);
@@ -293,7 +281,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$tab');
       }
-      openRestaurant(tester.element(find.byType(NavigationBar)), state, 'sample-1');
+      openRestaurant(tester.element(find.byType(HomeTabs)), state, 'sample-1');
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await tester.pumpAndSettle();

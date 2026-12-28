@@ -104,7 +104,11 @@ class _PendingShop extends StatelessWidget {
         children: [
           SizedBox(
             height: 110,
-            child: RestaurantCover(cuisines: r.cuisines, photo: state.photoOf(r.id), emojiSize: 44),
+            child: RestaurantCover(
+              cuisines: r.cuisines,
+              photo: state.photoOf(r.id),
+              pictureSize: 90,
+            ),
           ),
           Padding(
             padding: const EdgeInsets.all(Insets.lg),
@@ -173,7 +177,7 @@ class _PendingShop extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton.icon(
                         onPressed: () => _decide(context, approve: false),
-                        style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFB42318)),
+                        style: OutlinedButton.styleFrom(foregroundColor: context.palette.danger),
                         icon: const Icon(Icons.close_rounded),
                         label: Text(l10n.adminReject),
                       ),
@@ -183,7 +187,8 @@ class _PendingShop extends StatelessWidget {
                       child: FilledButton.icon(
                         onPressed: () => _decide(context, approve: true),
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF1E7A4F),
+                          backgroundColor: context.palette.positive,
+                          foregroundColor: context.palette.canvas,
                           minimumSize: const Size(0, 48),
                         ),
                         icon: const Icon(Icons.check_rounded),
@@ -237,7 +242,7 @@ class _Flags extends StatelessWidget {
       return Tag(
         l10n.flagNone,
         icon: Icons.check_circle_rounded,
-        color: const Color(0xFF1E7A4F),
+        color: context.palette.positive,
         background: const Color(0x221E7A4F),
       );
     }
@@ -259,7 +264,7 @@ class _Flags extends StatelessWidget {
           Tag(
             text(flag),
             icon: Icons.flag_rounded,
-            color: const Color(0xFFB42318),
+            color: context.palette.danger,
             background: const Color(0x1FB42318),
           ),
       ],

@@ -70,21 +70,21 @@ Future<void> main() async {
   // Japanese screens wait for their font; everyone else sees the app first.
   final language =
       state.languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  if (language == 'ja') await _japaneseFont();
+  if (language == 'ja') await _japaneseFont(500);
   runApp(MachiNowApp(state: state));
-  if (language != 'ja') {
-    await WidgetsBinding.instance.endOfFrame;
-    await _japaneseFont();
-  }
+  await WidgetsBinding.instance.endOfFrame;
+  // Shop names can be Japanese in any language, but the bold weight is only
+  // worth its megabyte on Japanese screens.
+  await _japaneseFont(language == 'ja' ? 700 : 500);
 }
 
 /// Loads the Japanese font next to the app instead of before it. It is a
 /// megabyte, and declaring it under `fonts:` makes the web page stay empty
 /// until it has arrived. Text redraws by itself once it is here.
-Future<void> _japaneseFont() async {
+Future<void> _japaneseFont(int weight) async {
   try {
-    final font = FontLoader('NotoSansJP')
-      ..addFont(rootBundle.load('assets/fonts/NotoSansJP-400.ttf'));
+    final font = FontLoader('ZenKakuJP')
+      ..addFont(rootBundle.load('assets/fonts/ZenKakuJP-$weight.ttf'));
     await font.load();
   } catch (e) {
     debugPrint('Japanese font not loaded: $e');

@@ -6,6 +6,7 @@ import 'package:machinow/src/app.dart';
 import 'package:machinow/src/data/photo_store.dart';
 import 'package:machinow/src/domain/restaurant.dart';
 import 'package:machinow/src/domain/shop_post.dart';
+import 'package:machinow/src/features/customer/restaurant_detail_screen.dart';
 import 'package:machinow/src/features/feed/feed_view.dart';
 import 'package:machinow/src/features/feed/story_viewer.dart';
 import 'package:machinow/src/widgets/shop_avatar.dart';
@@ -68,21 +69,11 @@ void main() {
     setUp(() async => state = await makeState());
     tearDown(() => state.dispose());
 
-    test('shows sample posts and seats-free cards from approved shops, nearest first', () {
-      final feed = state.feed();
-      expect(feed, isNotEmpty);
-      expect(feed.every((e) => e.restaurant.isApproved), isTrue);
-      expect(feed.any((e) => e.post == null), isTrue, reason: 'automatic seats-free card');
-      final distances = [for (final e in feed) state.distanceTo(e.restaurant)];
-      expect(distances, orderedEquals([...distances]..sort()));
-    });
-
-    test('saved shops come first', () async {
-      final far = state.feed().last.restaurant;
-      await state.setSaved(far.id, on: true);
-      final feed = state.feed();
-      expect(feed.first.restaurant.id, far.id);
-      expect(feed.first.fromSaved, isTrue);
+    test('one post per shop: free seats first, then saved, then nearest', () async {
+      String ids() => [for (final e in state.feed()) e.restaurant.id].join(' ');
+      expect(ids(), 'sample-1 sample-4 sample-2 sample-7 sample-6');
+      await state.setSaved('sample-6', on: true);
+      expect(ids(), 'sample-1 sample-4 sample-6 sample-2 sample-7');
     });
 
     test('expired and future posts are hidden', () async {
@@ -99,16 +90,7 @@ void main() {
           'shop_posts_v1': jsonEncode([old.toJson()]),
         },
       );
-      expect(state.feed().where((e) => e.post != null), isEmpty);
-    });
-
-    test('likes count once and are wiped with Delete my data', () async {
-      final post = state.feed().firstWhere((e) => e.post != null).post!;
-      final before = state.likeCount(post);
-      await state.toggleLike(post.id);
-      expect(state.likeCount(post), before + 1);
-      await state.deleteCustomerData();
-      expect(state.isLiked(post.id), isFalse);
+      expect(state.feed(), isEmpty);
     });
 
     test('owners post, up to three at a time, seen only once approved', () async {
@@ -127,9 +109,9 @@ void main() {
 
       await state.approveShop('mine');
       await pumpEventQueue();
-      final mine = state.feed().where((e) => e.post?.restaurantId == 'mine');
-      expect(mine.single.post!.text, 'Momo ¥500');
-      expect(state.postPhoto(mine.single.post!), isNotNull);
+      final mine = state.feed().where((e) => e.post.restaurantId == 'mine');
+      expect(mine.single.post.text, 'Momo ¥500');
+      expect(state.postPhoto(mine.single.post), isNotNull);
 
       expect(await state.addMyPost(PostKind.offer, 'Two', photo: Uint8List(10)), isNull);
       expect(await state.addMyPost(PostKind.offer, 'Three', photo: Uint8List(10)), isNull);
@@ -140,7 +122,7 @@ void main() {
 
       await state.deleteMyPost(state.myLivePosts.last.id);
       expect(state.myLivePosts, hasLength(2));
-      expect(state.postPhoto(mine.single.post!), isNull);
+      expect(state.postPhoto(mine.single.post), isNull);
     });
 
     test("today's posts: only from visible shops, in story order", () {
@@ -157,7 +139,7 @@ void main() {
     });
   });
 
-  testWidgets('the Feed tab shows posts and double-tap likes one', (tester) async {
+  testWidgets('Today lists offers with their seats; a tap opens the shop', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -165,29 +147,29 @@ void main() {
     await tester.pumpWidget(MachiNowApp(state: state));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Feed'));
+    await tester.tap(find.text('Today'));
     await tester.pumpAndSettle();
     expect(find.byType(FeedView), findsOneWidget);
-    expect(find.text("Today's posts".toUpperCase()), findsOneWidget);
-
-    final caption = find.textContaining('jhol momo', findRichText: true);
-    await tester.scrollUntilVisible(caption, 300, scrollable: find.byType(Scrollable).first);
-    final card = find.ancestor(of: caption, matching: find.byType(FeedCard));
-    final post = tester.widget<FeedCard>(card).entry.post!;
-    final picture = find.descendant(of: card, matching: find.byType(AspectRatio));
-    await tester.ensureVisible(picture);
+    final card = find.ancestor(
+      of: find.textContaining('Jhol momo: spicy'),
+      matching: find.byType(FeedCard),
+    );
+    expect(
+      find.descendant(
+        of: card,
+        matching: find.textContaining('About 10 min wait', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(card);
     await tester.pumpAndSettle();
-    await tester.tap(picture);
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.tap(picture);
-    await tester.pumpAndSettle();
-    expect(state.isLiked(post.id), isTrue);
+    expect(find.byType(RestaurantDetailScreen), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     state.dispose();
   });
 
-  testWidgets('a story ring on Explore opens the shop\'s posts full screen', (tester) async {
+  testWidgets('a story ring on Today opens the shop\'s posts full screen', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -195,6 +177,8 @@ void main() {
     await tester.pumpWidget(MachiNowApp(state: state));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Today'));
+    await tester.pumpAndSettle();
     final rings = find.byWidgetPredicate((w) => w is ShopAvatar && w.ring);
     expect(rings, findsWidgets);
     await tester.tap(rings.first);

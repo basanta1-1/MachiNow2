@@ -360,7 +360,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
-      await tester.tap(find.textContaining('Review new shops'));
+      await tester.tap(find.text('Review new shops'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Approve').first);
       await tester.pumpAndSettle();

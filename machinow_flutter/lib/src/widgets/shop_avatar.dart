@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'common.dart';
 
-/// A shop's round picture. With [ring], a sunset ring around it, like an
+/// A shop's round picture. With [ring], a terracotta ring around it, like an
 /// Instagram story: it means the shop posted something today.
 class ShopAvatar extends StatelessWidget {
   const ShopAvatar({
@@ -37,9 +37,8 @@ class ShopAvatar extends StatelessWidget {
       child: RestaurantCover(
         cuisines: cuisines,
         photo: photo,
-        emojiSize: inner * 0.42,
+        pictureSize: inner * 0.86,
         borderRadius: BorderRadius.circular(inner),
-        decorations: false,
       ),
     );
     Widget avatar = ring
@@ -49,7 +48,7 @@ class ShopAvatar extends StatelessWidget {
             padding: const EdgeInsets.all(2.5),
             decoration: seen
                 ? BoxDecoration(shape: BoxShape.circle, color: context.palette.line)
-                : const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.sunset),
+                : BoxDecoration(shape: BoxShape.circle, color: context.palette.brand),
             child: Container(
               padding: const EdgeInsets.all(1.5),
               decoration: BoxDecoration(shape: BoxShape.circle, color: context.palette.canvas),

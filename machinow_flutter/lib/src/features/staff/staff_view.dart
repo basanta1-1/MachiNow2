@@ -163,7 +163,7 @@ class _Welcome extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: Insets.md),
                   child: Row(
                     children: [
-                      Icon(icon, color: AppColors.brand),
+                      Icon(icon, color: context.palette.brand),
                       const SizedBox(width: Insets.md),
                       Expanded(
                         child: Text(text, style: const TextStyle(fontWeight: FontWeight.w500)),
@@ -365,7 +365,11 @@ class _QuickPanel extends StatelessWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, color: selected ? Colors.white : style.foreground, size: 28),
+                      Icon(
+                        icon,
+                        color: selected ? context.palette.canvas : style.foreground,
+                        size: 28,
+                      ),
                       const SizedBox(height: 6),
                       Text(
                         switch (level) {
@@ -374,7 +378,7 @@ class _QuickPanel extends StatelessWidget {
                           QuickLevel.full => context.l10n.levelFull,
                         },
                         style: TextStyle(
-                          color: selected ? Colors.white : style.foreground,
+                          color: selected ? context.palette.canvas : style.foreground,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -551,7 +555,7 @@ class _ReviewNote extends StatelessWidget {
         Tag(
           rejected ? l10n.notApproved : l10n.pendingReview,
           icon: rejected ? Icons.block_rounded : Icons.hourglass_top_rounded,
-          color: rejected ? const Color(0xFFB42318) : const Color(0xFF8A6400),
+          color: rejected ? const Color(0xFFA5281B) : const Color(0xFF7A5800),
           background: rejected ? const Color(0xFFFCE2DF) : const Color(0xFFFFF1CC),
         ),
         const SizedBox(height: Insets.sm),

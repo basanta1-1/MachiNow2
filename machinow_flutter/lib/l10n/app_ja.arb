@@ -3,14 +3,9 @@
   "appTagPreview": "試用版",
   "seatAlert": "{name} に空席が出ました",
   "seatAlertView": "見る",
-  "searchHint": "カレー、モモ、ビリヤニ、店名で検索…",
+  "searchHint": "料理・店名・エリア",
   "clearSearch": "検索をクリア",
-  "filterAll": "すべて",
   "filterSeatsFree": "空席あり",
-  "resultsCount": "お店 {count}件",
-  "sortTooltip": "並べ替え",
-  "sortNearest": "近い順",
-  "sortSeatsFree": "空席ありを先に",
   "useMyLocation": "現在地を使う",
   "noResultsTitle": "該当するお店がありません",
   "noResultsBody": "別の料理で探すか、条件を解除してください。",
@@ -20,21 +15,10 @@
   "restore": "元に戻す",
   "previewNote": "プレビュー版：お店と数字はサンプルです。",
   "restoreSamples": "サンプルのお店を元に戻す",
-  "updatedAgo": "{ago}に更新",
-  "notJoinedShort": "未参加",
   "noLongerListed": "このお店は掲載されていません。",
   "directions": "経路",
   "notifyMe": "空席を通知",
   "willNotify": "MachiNowを開いている間、{name} に空席が出たらお知らせします。",
-  "notJoinedLong": "このお店はまだ MachiNow に参加していないため、リアルタイム情報はありません。",
-  "closedNow": "ただいま営業時間外です。",
-  "outdatedLong": "しばらく更新がないため、古い情報は表示していません。",
-  "rightNow": "いまの状況",
-  "metricSeatsOpen": "空席",
-  "metricWaiting": "待ち人数",
-  "metricWait": "待ち時間",
-  "metricNone": "なし",
-  "metricAsk": "店頭で確認",
   "usuallyBusy": "混みやすい時間",
   "trustJoined": "状況を更新できるのはこのお店のスタッフだけです。最終更新：{ago}。",
   "trustNotJoined": "更新できるのはお店のスタッフだけなので、うその情報は投稿できません。",
@@ -52,7 +36,6 @@
   "closed": "休業",
   "customersSee": "お客様の表示 ",
   "lastUpdate": "最終更新：{ago}",
-  "notVerifiedNote": "MachiNowが電話またはGoogleマップの掲載情報でお店を確認すると、お客様に表示されます。通常1日以内に確認します。",
   "outdatedWarning": "3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。",
   "levelSeatsFree": "空席あり",
   "levelGettingBusy": "混雑中",
@@ -68,9 +51,7 @@
   "plusOne": "{label} を1増やす",
   "waitTimeOptional": "待ち時間（任意）",
   "notSure": "わからない",
-  "liveNow": "MachiNow に掲載されました",
   "setupSaved": "設定を保存しました",
-  "editSetupTitle": "設定を編集",
   "restaurantName": "店名",
   "enterName": "店名を入力してください",
   "area": "エリア",
@@ -108,17 +89,7 @@
   "statusOutdated": "最近の更新なし",
   "statusNoLiveData": "情報なし",
   "statusLabel": "状況：{status}",
-  "badgeSeatsTakenOf": "{taken}/{seats}席 使用中",
-  "badgeSeatsAvailable": "空席あり",
-  "badgeGettingBusy": "混雑中",
-  "badgeAllTaken": "満席",
-  "sentenceSeatsFree": "いま空席があります",
-  "sentenceGettingBusy": "混雑中。少し待つかもしれません",
-  "sentenceFull": "ただいま満席です",
-  "sentenceAllSeatsTaken": "{seats}席すべて使用中",
-  "sentenceSeatsOpenOf": "{seats}席中 {count}席空き",
   "askAtDoor": "店頭でご確認ください",
-  "waitSuffix": "待ち{wait}",
   "noWait": "待ちなし",
   "waitMinutes": "約{minutes}分",
   "waitHours": "約{hours}時間",
@@ -130,22 +101,17 @@
   "agoDays": "{days}日前",
   "hintQuieterFrom": "{hour}時ごろから空きやすくなります",
   "hintGoNow": "{hour}時から混みます。今がおすすめ",
-  "navExplore": "さがす",
-  "navFeed": "フィード",
-  "feedTitle": "フィード",
-  "feedSubtitle": "近くのお店の今日のおすすめと空席",
-  "feedSeatsFreeNow": "いま空席あり",
-  "feedFromSaved": "保存したお店から",
-  "feedNearby": "近くのお店",
+  "navExplore": "近く",
+  "navFeed": "今日",
+  "feedTitle": "今日",
+  "feedSubtitle": "近くのお店のおすすめとお知らせ。24時間で消えます。",
   "feedEmptyTitle": "まだ投稿はありません",
-  "feedEmptyBody": "フィードには、お店の今日のおすすめやお得情報が届きます。空席が出たお店も1時間表示されます。投稿は24時間で消えます。",
-  "feedSeatsFreeCaption": "いま空席があります。今すぐどうぞ！",
-  "feedLike": "いいね",
+  "feedEmptyBody": "ここには、お店の今日のおすすめやお得情報が届きます。空席が出たお店も1時間表示されます。投稿は24時間で消えます。",
   "postKindSpecial": "今日のおすすめ",
   "postKindOffer": "お得情報",
   "postKindNewDish": "新メニュー",
   "postKindNews": "お知らせ",
-  "postPanelTitle": "フィードに投稿",
+  "postPanelTitle": "「今日」に投稿",
   "postPanelBody": "今日のおすすめやお得情報をシェアしましょう。近くのお客さんに24時間表示されます。",
   "postPanelPending": "お店が承認されると、お客さんに投稿が表示されます。",
   "postNew": "新しく投稿",
@@ -163,7 +129,6 @@
   "postHoursLeft": "残り{hours}時間",
   "feedStories": "今日の投稿",
   "storySeeShop": "お店を見る",
-  "storyOpen": "今日の投稿を見る",
   "detailToday": "今日の投稿",
   "addPhoto": "追加",
   "changePhoto": "変更",
@@ -187,23 +152,14 @@
   "insightSaves": "保存",
   "insightsPreviewNote": "試用版: この端末の操作だけを数えます。正式版ではすべてのお客さんの数が見られます。",
   "permitNumber": "飲食店営業許可番号（任意）",
-  "permitHint": "営業許可証に書かれた番号です。MachiNow運営だけが見ます。",
-  "permitInvalid": "番号だけを入力してください。",
   "permitPhoto": "営業許可証の写真",
   "storefrontPhoto": "お店の外観の写真",
-  "settingsHeaderStyle": "ヘッダーのデザイン",
-  "styleSunset": "夕焼け",
-  "styleSakura": "桜",
-  "styleMatcha": "抹茶",
-  "styleIndigo": "藍",
-  "styleMarigold": "マリーゴールド",
   "shortLinkNote": "短縮リンクは運営が確認します。正確なピンには、パソコンのGoogleマップで店舗を開き、長いリンクを貼ってください。",
   "useLinkPin": "このリンクのピンを使う",
   "pinFarFromLink": "ピンがGoogleマップの場所から{meters}m離れています。リンクのピンを使うか、お店でもう一度ピンを立ててください。",
   "specialDishLabel": "看板メニュー（任意）",
   "specialDishHint": "例: ジョルモモ",
   "specialDishInvalid": "料理名だけを入力してください。",
-  "knownFor": "看板: {dish}",
   "settingsHelp": "ヘルプ",
   "helpTitle": "ヘルプとよくある質問",
   "helpSubtitle": "よくある質問への答え",
@@ -244,20 +200,16 @@
   "faqOwnerQ2": "お店がまだ表示されないのはなぜ？",
   "faqOwnerA2": "新しいお店は運営が確認してから公開します（通常1日以内）。Googleマップに載っている番号にお電話することがあります。営業許可証と外観の写真があると早くなります。",
   "faqOwnerQ3": "今日のおすすめを投稿するには？",
-  "faqOwnerA3": "お店の画面の「フィードに投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。",
+  "faqOwnerA3": "お店の画面の「『今日』に投稿」から「新しく投稿」を押します。近くのお客さんに24時間表示されます。同時に3件まで。",
   "faqOwnerQ4": "お店の状況を変えられるのは誰？",
   "faqOwnerA4": "お店のアカウントでログインした人だけです。お客さんは変更できません。",
   "faqOwnerQ5": "「お店の反応」の数字の意味は？",
   "faqOwnerA5": "閲覧：お店のページを開いた人。道案内：道順を開いた人。シェア・保存：友だちに送った人、保存した人の数です。",
   "navSaved": "保存",
   "navSettings": "設定",
-  "heroHiAnon": "こんにちは 👋",
-  "heroTitle": "今日はどこで食べる？",
-  "heroSeatsFree": "{count, plural, =0{いま空席のあるお店はありません} other{近くの{count}軒に空席あり}}",
   "saveTooltip": "保存",
   "unsaveTooltip": "保存を解除",
   "savedTitle": "保存したお店",
-  "savedSubtitle": "ハートをつけたお店です。空席の通知は、お店のページの「空席を通知」から設定できます。",
   "savedEmptyTitle": "まだ保存したお店はありません",
   "savedEmptyBody": "お店のハートをタップすると、ここに保存されます。",
   "savedExplore": "お店をさがす",
@@ -352,15 +304,11 @@
   "setupMissing": "必須の項目が足りません。赤く表示された項目を確認してください。",
   "photoRequired": "必須",
   "photoRequiredMissing": "必須：審査に送るには写真を追加してください",
-  "postNeedsPhoto": "投稿するには写真を追加してください。フィードの投稿には写真が必要です。",
+  "postNeedsPhoto": "投稿するには写真を追加してください。投稿には写真が必要です。",
   "postPhotoRequired": "必須",
   "moreOptions": "その他の操作",
-  "welcomeHeadline": "近くのネパール・インド料理店の空席がリアルタイムでわかる",
-  "roleHungry": "お腹すいた！",
-  "roleHungryBody": "いま座れるお店をさがす",
+  "welcomeHeadline": "歩く前に、空席がわかる",
   "roleOwner": "お店を経営しています",
-  "roleOwnerBody": "近くのお客様に空席を伝える",
-  "roleSwitchLater": "あとから設定でいつでも切り替えられます。",
   "settingsRole": "利用モード",
   "roleCustomerName": "お客様",
   "roleOwnerName": "飲食店オーナー",
@@ -393,8 +341,6 @@
   "adminSubmitted": "{ago}に登録",
   "adminNoMapsLink": "マップURLなし",
   "adminChecklist": "確認事項：電話でお店の方と話せる／店名と住所がGoogleマップと一致／位置がお店の場所と一致",
-  "sortNearestShort": "近い順",
-  "sortSeatsFreeShort": "空席順",
   "exploreNoSignIn": "ログインせずに使う",
   "logInOrSignUp": "ログイン・新規登録",
   "customerAccountWhy": "アカウントは不要です。アカウントがあると保存したお店をどの端末でも使え、今後の座席予約にも必要になります。",
@@ -417,7 +363,6 @@
   "logOut": "ログアウト",
   "providerEmail": "メール",
   "adminSeats": "{count}席",
-  "appTagLive": "東京",
   "settingsPrivacyPolicy": "プライバシーポリシー",
   "settingsTerms": "利用規約",
   "signedInAs": "{account}でログイン中",
@@ -452,14 +397,10 @@
   "deleteAccountPassword": "パスワード",
   "deleteAccountDone": "アカウントを削除しました",
   "signInDifferentAccount": "別のアカウントでした。削除したいアカウントでログインしてください。",
-  "resultsNearestYou": "現在地から近い順",
-  "resultsNearestShibuya": "渋谷駅から近い順",
-  "resultsFreeFirst": "空席あり優先・近い順",
   "clearFilters": "絞り込みを解除（{count}）",
   "filterUnder1000": "1,000円以下",
   "filterLateNight": "深夜営業",
   "filterNoMatch": "まだ該当するお店がありません",
-  "moreTags": "+{count}",
   "locating": "現在地を確認中…",
   "youAreNear": "{area}付近にいます",
   "updateLocation": "更新",
@@ -474,9 +415,6 @@
   "distanceFromYouWalk": "現在地から{distance}・徒歩{minutes}分",
   "distanceFromShibuya": "渋谷駅から{distance}",
   "distanceFromShibuyaWalk": "渋谷駅から{distance}・徒歩{minutes}分",
-  "directionsNote": "Googleマップを新しいタブで開きます。",
-  "directionsNoteApp": "地図アプリを開きます。",
-  "directionsNoteShibuya": "経路は渋谷駅ではなく、現在地から始まります。",
   "notifyOn": "通知オン",
   "savedToast": "{name} を保存しました",
   "unsavedToast": "{name} を保存から外しました",
@@ -485,18 +423,14 @@
   "turnOn": "オンにする",
   "notifyNote": "通知はMachiNowを開いている間だけ届きます。",
   "savedAlertsOnly": "通知のみオンのお店",
-  "infoTitle": "お店の情報",
   "infoAddress": "住所",
   "infoHours": "営業時間",
   "infoPhone": "電話",
-  "infoPrice": "1人あたりの予算",
   "infoMenu": "メニュー",
   "infoClosedOn": "定休日：{days}",
   "infoClosedToday": "本日定休日",
   "infoMissing": "お店がまだ登録していない情報：{items}",
   "infoMenuNote": "価格はお店が入力したもので、変わる場合があります。",
-  "busyLegendBusy": "混みやすい時間",
-  "busyLegendQuiet": "比較的空いている時間",
   "busyLegendNow": "現在",
   "busyLegendSource": "お店が登録した混みやすい時間帯です。リアルタイムの数値ではありません。",
   "demoTag": "デモ",
@@ -504,7 +438,7 @@
   "adminMarkDemo": "デモとして表示",
   "adminUnmarkDemo": "デモ表示を外す",
   "feedRefresh": "更新",
-  "feedUpToDate": "フィードは最新です。",
+  "feedUpToDate": "最新の情報です。",
   "feedRefreshFailed": "更新できませんでした。通信状況を確認してもう一度お試しください。",
   "ownerIntroFree": "お店の利用は無料です。カード登録も不要です。",
   "ownerIntroHow": "掲載までの流れ",
@@ -530,11 +464,110 @@
   "setupShowPhone": "電話番号をお客様に表示する",
   "setupNotSaved": "保存できませんでした。通信状況を確認してもう一度お試しください。",
   "notSetTime": "未設定",
-  "closedOpensToday": "ただいま営業時間外です。{time}に開店します。",
-  "closedOpensTomorrow": "ただいま営業時間外です。明日{time}に開店します。",
-  "closedOpensOn": "ただいま営業時間外です。{day}曜日の{time}に開店します。",
   "saveWaiting": "まだサーバーに届いていません。アプリを開いたままにすると、接続後に送信されます。",
   "statusNotSaved": "保存できませんでした。お客様には前の状態が表示されています。もう一度お試しください。",
   "outsideHoursWarning": "登録した営業時間外のため、お客様には「営業時間外」と表示されています。営業中の場合は「設定を編集」で営業時間を変更してください。",
-  "shopChangedMeanwhile": "お店の情報が変更されました。もう一度確認してから承認してください。"
+  "shopChangedMeanwhile": "お店の情報が変更されました。もう一度確認してから承認してください。",
+  "homeChecking": "空席を確認中…",
+  "homeSeatsFree": "{count, plural, =0{いま空席を確認できるお店はありません} other{いま空席のあるお店が{count}軒}}",
+  "@homeSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headSeatsFree": "空席{count}席",
+  "@headSeatsFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "headNotConfirmed": "空席は未確認",
+  "headNoLiveSeats": "空席情報なし",
+  "headOpensAt": "準備中・{time}開店",
+  "@headOpensAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headOpensOn": "準備中・{day}曜{time}開店",
+  "@headOpensOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "headWait": "{wait}待ち",
+  "@headWait": {
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedAgo": "{ago}に確認",
+  "@confirmedAgo": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "mayHaveChanged": "{ago}の情報・変わっている場合があります",
+  "@mayHaveChanged": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "@lastUpdate": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "askBeforeYouGo": "お出かけ前にお店へご確認ください",
+  "walkTime": "徒歩{minutes}分",
+  "@walkTime": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "filterOpenNow": "営業中",
+  "homeOthers": "営業時間外・未確認のお店",
+  "headWaitMinutes": "約{minutes}分待ち",
+  "@headWaitMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "groupFree": "いま空席のあるお店",
+  "groupAlsoFree": "ほかの空席のあるお店",
+  "groupBusy": "営業中・混雑しています",
+  "clear": "解除",
+  "findPlace": "お店をさがす",
+  "welcomeSub": "ネパール・インド料理店の空席を、お店のスタッフがお知らせします。",
+  "fromShibuyaStation": "渋谷駅から",
+  "infoVisit": "アクセス・営業時間",
+  "call": "電話する",
+  "peopleWaitingNow": "{count}人待ち",
+  "placesMatch": "{count}軒が見つかりました",
+  "openUntil": "{time}まで営業",
+  "busyAt": "{hours}は混みやすい時間です",
+  "savedFreeCount": "{free, plural, =0{保存した{total}軒に、確認済みの空席はありません} other{保存した{total}軒のうち{free}軒に空席があります}}"
 }

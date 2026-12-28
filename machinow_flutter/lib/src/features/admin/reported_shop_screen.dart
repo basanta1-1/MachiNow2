@@ -206,7 +206,7 @@ class _ShopHeader extends StatelessWidget {
           CircleAvatar(
             radius: 24,
             backgroundColor: palette.brandSoft,
-            child: const Icon(Icons.storefront_rounded, color: AppColors.brand),
+            child: Icon(Icons.storefront_rounded, color: context.palette.brand),
           ),
           const SizedBox(width: Insets.md),
           Expanded(

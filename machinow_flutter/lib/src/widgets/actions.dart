@@ -256,7 +256,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                   CircleAvatar(
                     radius: 22,
                     backgroundColor: palette.brandSoft,
-                    child: const Icon(Icons.flag_rounded, color: AppColors.brand),
+                    child: Icon(Icons.flag_rounded, color: context.palette.brand),
                   ),
                   const SizedBox(width: Insets.md),
                   Expanded(
@@ -374,7 +374,7 @@ class _ReasonTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: const BorderRadius.all(Corners.md),
           side: BorderSide(
-            color: selected ? AppColors.brand : palette.line,
+            color: selected ? context.palette.brand : palette.line,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -399,7 +399,7 @@ class _ReasonTile extends StatelessWidget {
                 Icon(
                   selected ? Icons.check_circle_rounded : Icons.circle_outlined,
                   size: 22,
-                  color: selected ? AppColors.brand : palette.line,
+                  color: selected ? context.palette.brand : palette.line,
                 ),
               ],
             ),

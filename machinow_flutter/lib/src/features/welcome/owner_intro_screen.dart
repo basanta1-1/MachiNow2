@@ -57,7 +57,7 @@ class OwnerIntroScreen extends StatelessWidget {
             (Icons.schedule_rounded, l10n.welcomePoint3),
             (Icons.sell_outlined, l10n.ownerIntroFree),
           ])
-            line(Icon(icon, color: AppColors.brand, size: 22), text),
+            line(Icon(icon, color: context.palette.brand, size: 22), text),
           const SizedBox(height: Insets.md),
           Panel(
             child: Column(

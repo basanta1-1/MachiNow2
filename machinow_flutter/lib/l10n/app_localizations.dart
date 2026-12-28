@@ -116,7 +116,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search curry, momo, biryani, a name…'**
+  /// **'Dish, restaurant or area'**
   String get searchHint;
 
   /// No description provided for @clearSearch.
@@ -125,41 +125,11 @@ abstract class AppLocalizations {
   /// **'Clear search'**
   String get clearSearch;
 
-  /// No description provided for @filterAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All'**
-  String get filterAll;
-
   /// No description provided for @filterSeatsFree.
   ///
   /// In en, this message translates to:
   /// **'Seats free'**
   String get filterSeatsFree;
-
-  /// No description provided for @resultsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 restaurant} other{{count} restaurants}}'**
-  String resultsCount(int count);
-
-  /// No description provided for @sortTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort'**
-  String get sortTooltip;
-
-  /// No description provided for @sortNearest.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest first'**
-  String get sortNearest;
-
-  /// No description provided for @sortSeatsFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats free first'**
-  String get sortSeatsFree;
 
   /// No description provided for @useMyLocation.
   ///
@@ -215,18 +185,6 @@ abstract class AppLocalizations {
   /// **'Restore sample restaurants'**
   String get restoreSamples;
 
-  /// No description provided for @updatedAgo.
-  ///
-  /// In en, this message translates to:
-  /// **'Updated {ago}'**
-  String updatedAgo(String ago);
-
-  /// No description provided for @notJoinedShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Hasn\'t joined yet'**
-  String get notJoinedShort;
-
   /// No description provided for @noLongerListed.
   ///
   /// In en, this message translates to:
@@ -250,60 +208,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'While MachiNow is open, we\'ll tell you when {name} has seats free.'**
   String willNotify(String name);
-
-  /// No description provided for @notJoinedLong.
-  ///
-  /// In en, this message translates to:
-  /// **'This restaurant hasn\'t joined MachiNow yet, so there are no live updates.'**
-  String get notJoinedLong;
-
-  /// No description provided for @closedNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed right now.'**
-  String get closedNow;
-
-  /// No description provided for @outdatedLong.
-  ///
-  /// In en, this message translates to:
-  /// **'Staff have not posted an update for a while, so we are not showing an old status.'**
-  String get outdatedLong;
-
-  /// No description provided for @rightNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Right now'**
-  String get rightNow;
-
-  /// No description provided for @metricSeatsOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats open'**
-  String get metricSeatsOpen;
-
-  /// No description provided for @metricWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting'**
-  String get metricWaiting;
-
-  /// No description provided for @metricWait.
-  ///
-  /// In en, this message translates to:
-  /// **'Wait'**
-  String get metricWait;
-
-  /// No description provided for @metricNone.
-  ///
-  /// In en, this message translates to:
-  /// **'None'**
-  String get metricNone;
-
-  /// No description provided for @metricAsk.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask'**
-  String get metricAsk;
 
   /// No description provided for @usuallyBusy.
   ///
@@ -407,12 +311,6 @@ abstract class AppLocalizations {
   /// **'Last update {ago}'**
   String lastUpdate(String ago);
 
-  /// No description provided for @notVerifiedNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Customers will see your shop once MachiNow checks it is real, by phone or your Google Maps listing. This usually takes less than a day.'**
-  String get notVerifiedNote;
-
   /// No description provided for @outdatedWarning.
   ///
   /// In en, this message translates to:
@@ -503,23 +401,11 @@ abstract class AppLocalizations {
   /// **'Not sure'**
   String get notSure;
 
-  /// No description provided for @liveNow.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'re live on MachiNow'**
-  String get liveNow;
-
   /// No description provided for @setupSaved.
   ///
   /// In en, this message translates to:
   /// **'Setup saved'**
   String get setupSaved;
-
-  /// No description provided for @editSetupTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit setup'**
-  String get editSetupTitle;
 
   /// No description provided for @restaurantName.
   ///
@@ -743,71 +629,11 @@ abstract class AppLocalizations {
   /// **'Status: {status}'**
   String statusLabel(String status);
 
-  /// No description provided for @badgeSeatsTakenOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{taken}/{seats} seats taken'**
-  String badgeSeatsTakenOf(int seats, int taken);
-
-  /// No description provided for @badgeSeatsAvailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats available'**
-  String get badgeSeatsAvailable;
-
-  /// No description provided for @badgeGettingBusy.
-  ///
-  /// In en, this message translates to:
-  /// **'Getting busy'**
-  String get badgeGettingBusy;
-
-  /// No description provided for @badgeAllTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'All seats taken'**
-  String get badgeAllTaken;
-
-  /// No description provided for @sentenceSeatsFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats available now'**
-  String get sentenceSeatsFree;
-
-  /// No description provided for @sentenceGettingBusy.
-  ///
-  /// In en, this message translates to:
-  /// **'Getting busy, you may wait a little'**
-  String get sentenceGettingBusy;
-
-  /// No description provided for @sentenceFull.
-  ///
-  /// In en, this message translates to:
-  /// **'All seats taken right now'**
-  String get sentenceFull;
-
-  /// No description provided for @sentenceAllSeatsTaken.
-  ///
-  /// In en, this message translates to:
-  /// **'All {seats} seats taken'**
-  String sentenceAllSeatsTaken(int seats);
-
-  /// No description provided for @sentenceSeatsOpenOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 seat open of {seats}} other{{count} seats open of {seats}}}'**
-  String sentenceSeatsOpenOf(int count, int seats);
-
   /// No description provided for @askAtDoor.
   ///
   /// In en, this message translates to:
   /// **'Ask at the door'**
   String get askAtDoor;
-
-  /// No description provided for @waitSuffix.
-  ///
-  /// In en, this message translates to:
-  /// **'{wait} wait'**
-  String waitSuffix(String wait);
 
   /// No description provided for @noWait.
   ///
@@ -848,13 +674,13 @@ abstract class AppLocalizations {
   /// No description provided for @agoMinutes.
   ///
   /// In en, this message translates to:
-  /// **'{minutes}m ago'**
+  /// **'{minutes} min ago'**
   String agoMinutes(int minutes);
 
   /// No description provided for @agoHours.
   ///
   /// In en, this message translates to:
-  /// **'{hours}h ago'**
+  /// **'{hours} h ago'**
   String agoHours(int hours);
 
   /// No description provided for @agoDays.
@@ -878,44 +704,26 @@ abstract class AppLocalizations {
   /// No description provided for @navExplore.
   ///
   /// In en, this message translates to:
-  /// **'Explore'**
+  /// **'Nearby'**
   String get navExplore;
 
   /// No description provided for @navFeed.
   ///
   /// In en, this message translates to:
-  /// **'Feed'**
+  /// **'Today'**
   String get navFeed;
 
   /// No description provided for @feedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Feed'**
+  /// **'Today'**
   String get feedTitle;
 
   /// No description provided for @feedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s specials and live seats near you'**
+  /// **'Specials and news from places near you. Gone after 24 hours.'**
   String get feedSubtitle;
-
-  /// No description provided for @feedSeatsFreeNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats free now'**
-  String get feedSeatsFreeNow;
-
-  /// No description provided for @feedFromSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'From your saved spots'**
-  String get feedFromSaved;
-
-  /// No description provided for @feedNearby.
-  ///
-  /// In en, this message translates to:
-  /// **'Near you'**
-  String get feedNearby;
 
   /// No description provided for @feedEmptyTitle.
   ///
@@ -926,20 +734,8 @@ abstract class AppLocalizations {
   /// No description provided for @feedEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'The Feed is where restaurants post today\'s specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.'**
+  /// **'This is where restaurants post today\'s specials and deals. A place also shows up here for an hour when it gets seats free. Posts disappear after 24 hours.'**
   String get feedEmptyBody;
-
-  /// No description provided for @feedSeatsFreeCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats free right now. Walk over!'**
-  String get feedSeatsFreeCaption;
-
-  /// No description provided for @feedLike.
-  ///
-  /// In en, this message translates to:
-  /// **'Like'**
-  String get feedLike;
 
   /// No description provided for @postKindSpecial.
   ///
@@ -968,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @postPanelTitle.
   ///
   /// In en, this message translates to:
-  /// **'Post to the Feed'**
+  /// **'Post to Today'**
   String get postPanelTitle;
 
   /// No description provided for @postPanelBody.
@@ -1072,12 +868,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See restaurant'**
   String get storySeeShop;
-
-  /// No description provided for @storyOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'See today\'s posts'**
-  String get storyOpen;
 
   /// No description provided for @detailToday.
   ///
@@ -1217,18 +1007,6 @@ abstract class AppLocalizations {
   /// **'Business permit number (optional)'**
   String get permitNumber;
 
-  /// No description provided for @permitHint.
-  ///
-  /// In en, this message translates to:
-  /// **'From your 飲食店営業許可証. Only the MachiNow team sees it.'**
-  String get permitHint;
-
-  /// No description provided for @permitInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'Just the number, please.'**
-  String get permitInvalid;
-
   /// No description provided for @permitPhoto.
   ///
   /// In en, this message translates to:
@@ -1240,42 +1018,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo of your shop front'**
   String get storefrontPhoto;
-
-  /// No description provided for @settingsHeaderStyle.
-  ///
-  /// In en, this message translates to:
-  /// **'Header style'**
-  String get settingsHeaderStyle;
-
-  /// No description provided for @styleSunset.
-  ///
-  /// In en, this message translates to:
-  /// **'Sunset'**
-  String get styleSunset;
-
-  /// No description provided for @styleSakura.
-  ///
-  /// In en, this message translates to:
-  /// **'Sakura'**
-  String get styleSakura;
-
-  /// No description provided for @styleMatcha.
-  ///
-  /// In en, this message translates to:
-  /// **'Matcha'**
-  String get styleMatcha;
-
-  /// No description provided for @styleIndigo.
-  ///
-  /// In en, this message translates to:
-  /// **'Indigo'**
-  String get styleIndigo;
-
-  /// No description provided for @styleMarigold.
-  ///
-  /// In en, this message translates to:
-  /// **'Marigold'**
-  String get styleMarigold;
 
   /// No description provided for @shortLinkNote.
   ///
@@ -1312,12 +1054,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Just the dish name, please.'**
   String get specialDishInvalid;
-
-  /// No description provided for @knownFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Known for {dish}'**
-  String knownFor(String dish);
 
   /// No description provided for @settingsHelp.
   ///
@@ -1562,7 +1298,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqOwnerA3.
   ///
   /// In en, this message translates to:
-  /// **'On your shop screen, under Post to the Feed, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.'**
+  /// **'On your shop screen, under Post to Today, tap New post. Posts show to nearby customers for 24 hours. Up to 3 at a time.'**
   String get faqOwnerA3;
 
   /// No description provided for @faqOwnerQ4.
@@ -1601,24 +1337,6 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get navSettings;
 
-  /// No description provided for @heroHiAnon.
-  ///
-  /// In en, this message translates to:
-  /// **'Hey there 👋'**
-  String get heroHiAnon;
-
-  /// No description provided for @heroTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Where are we eating?'**
-  String get heroTitle;
-
-  /// No description provided for @heroSeatsFree.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{No seats free nearby right now} =1{1 place nearby has seats free} other{{count} places nearby have seats free}}'**
-  String heroSeatsFree(int count);
-
   /// No description provided for @saveTooltip.
   ///
   /// In en, this message translates to:
@@ -1636,12 +1354,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved spots'**
   String get savedTitle;
-
-  /// No description provided for @savedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Places you hearted. For a seats-free alert, open one and tap Notify me.'**
-  String get savedSubtitle;
 
   /// No description provided for @savedEmptyTitle.
   ///
@@ -2215,7 +1927,7 @@ abstract class AppLocalizations {
   /// No description provided for @postNeedsPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Add a photo to post. Every post on the Feed has one.'**
+  /// **'Add a photo to post. Every post has one.'**
   String get postNeedsPhoto;
 
   /// No description provided for @postPhotoRequired.
@@ -2233,38 +1945,14 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeHeadline.
   ///
   /// In en, this message translates to:
-  /// **'Live seats at Nepali and Indian spots near you'**
+  /// **'Find a seat before you walk there'**
   String get welcomeHeadline;
-
-  /// No description provided for @roleHungry.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'m hungry'**
-  String get roleHungry;
-
-  /// No description provided for @roleHungryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Find a place with seats free now'**
-  String get roleHungryBody;
 
   /// No description provided for @roleOwner.
   ///
   /// In en, this message translates to:
   /// **'I run a restaurant'**
   String get roleOwner;
-
-  /// No description provided for @roleOwnerBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell nearby customers you have seats'**
-  String get roleOwnerBody;
-
-  /// No description provided for @roleSwitchLater.
-  ///
-  /// In en, this message translates to:
-  /// **'You can switch any time in Settings.'**
-  String get roleSwitchLater;
 
   /// No description provided for @settingsRole.
   ///
@@ -2458,18 +2146,6 @@ abstract class AppLocalizations {
   /// **'Check: the phone is answered as this shop, the name and address match Google Maps, and the pin is at the shop.'**
   String get adminChecklist;
 
-  /// No description provided for @sortNearestShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest'**
-  String get sortNearestShort;
-
-  /// No description provided for @sortSeatsFreeShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Free first'**
-  String get sortSeatsFreeShort;
-
   /// No description provided for @exploreNoSignIn.
   ///
   /// In en, this message translates to:
@@ -2601,12 +2277,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} seats'**
   String adminSeats(int count);
-
-  /// No description provided for @appTagLive.
-  ///
-  /// In en, this message translates to:
-  /// **'TOKYO'**
-  String get appTagLive;
 
   /// No description provided for @settingsPrivacyPolicy.
   ///
@@ -2812,24 +2482,6 @@ abstract class AppLocalizations {
   /// **'That was a different account. Sign in with the account you want to delete.'**
   String get signInDifferentAccount;
 
-  /// No description provided for @resultsNearestYou.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest to you first'**
-  String get resultsNearestYou;
-
-  /// No description provided for @resultsNearestShibuya.
-  ///
-  /// In en, this message translates to:
-  /// **'Nearest to Shibuya first'**
-  String get resultsNearestShibuya;
-
-  /// No description provided for @resultsFreeFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'Seats free first, then nearest'**
-  String get resultsFreeFirst;
-
   /// No description provided for @clearFilters.
   ///
   /// In en, this message translates to:
@@ -2853,12 +2505,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No restaurant matches this yet'**
   String get filterNoMatch;
-
-  /// No description provided for @moreTags.
-  ///
-  /// In en, this message translates to:
-  /// **'+{count}'**
-  String moreTags(int count);
 
   /// No description provided for @locating.
   ///
@@ -2944,24 +2590,6 @@ abstract class AppLocalizations {
   /// **'{distance} · {minutes} min walk from Shibuya'**
   String distanceFromShibuyaWalk(String distance, int minutes);
 
-  /// No description provided for @directionsNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens Google Maps in a new tab.'**
-  String get directionsNote;
-
-  /// No description provided for @directionsNoteApp.
-  ///
-  /// In en, this message translates to:
-  /// **'Opens your maps app.'**
-  String get directionsNoteApp;
-
-  /// No description provided for @directionsNoteShibuya.
-  ///
-  /// In en, this message translates to:
-  /// **'The route starts from where you are, not from Shibuya.'**
-  String get directionsNoteShibuya;
-
   /// No description provided for @notifyOn.
   ///
   /// In en, this message translates to:
@@ -3010,12 +2638,6 @@ abstract class AppLocalizations {
   /// **'Alerts on, not saved'**
   String get savedAlertsOnly;
 
-  /// No description provided for @infoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Before you go'**
-  String get infoTitle;
-
   /// No description provided for @infoAddress.
   ///
   /// In en, this message translates to:
@@ -3033,12 +2655,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Phone'**
   String get infoPhone;
-
-  /// No description provided for @infoPrice.
-  ///
-  /// In en, this message translates to:
-  /// **'Price per person'**
-  String get infoPrice;
 
   /// No description provided for @infoMenu.
   ///
@@ -3069,18 +2685,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prices are set by the restaurant and may change.'**
   String get infoMenuNote;
-
-  /// No description provided for @busyLegendBusy.
-  ///
-  /// In en, this message translates to:
-  /// **'Usually busy'**
-  String get busyLegendBusy;
-
-  /// No description provided for @busyLegendQuiet.
-  ///
-  /// In en, this message translates to:
-  /// **'Usually quieter'**
-  String get busyLegendQuiet;
 
   /// No description provided for @busyLegendNow.
   ///
@@ -3127,7 +2731,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedUpToDate.
   ///
   /// In en, this message translates to:
-  /// **'The Feed is up to date.'**
+  /// **'Everything is up to date.'**
   String get feedUpToDate;
 
   /// No description provided for @feedRefreshFailed.
@@ -3280,24 +2884,6 @@ abstract class AppLocalizations {
   /// **'Not set'**
   String get notSetTime;
 
-  /// No description provided for @closedOpensToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed right now. Opens at {time}.'**
-  String closedOpensToday(String time);
-
-  /// No description provided for @closedOpensTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed right now. Opens tomorrow at {time}.'**
-  String closedOpensTomorrow(String time);
-
-  /// No description provided for @closedOpensOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Closed right now. Opens {day} at {time}.'**
-  String closedOpensOn(String day, String time);
-
   /// No description provided for @saveWaiting.
   ///
   /// In en, this message translates to:
@@ -3321,6 +2907,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The shop just changed its details. Check them again before you approve.'**
   String get shopChangedMeanwhile;
+
+  /// No description provided for @homeChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking seats…'**
+  String get homeChecking;
+
+  /// No description provided for @homeSeatsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No confirmed free seats right now} =1{1 place has free seats} other{{count} places have free seats}}'**
+  String homeSeatsFree(int count);
+
+  /// No description provided for @headSeatsFree.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat free} other{{count} seats free}}'**
+  String headSeatsFree(int count);
+
+  /// No description provided for @headNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats not confirmed'**
+  String get headNotConfirmed;
+
+  /// No description provided for @headNoLiveSeats.
+  ///
+  /// In en, this message translates to:
+  /// **'No live seat info'**
+  String get headNoLiveSeats;
+
+  /// No description provided for @headOpensAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed, opens {time}'**
+  String headOpensAt(String time);
+
+  /// No description provided for @headOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed, opens {day} {time}'**
+  String headOpensOn(String day, String time);
+
+  /// No description provided for @headWait.
+  ///
+  /// In en, this message translates to:
+  /// **'{wait} wait'**
+  String headWait(String wait);
+
+  /// No description provided for @confirmedAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed {ago}'**
+  String confirmedAgo(String ago);
+
+  /// No description provided for @mayHaveChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{ago}, may have changed'**
+  String mayHaveChanged(String ago);
+
+  /// No description provided for @askBeforeYouGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the shop before you go'**
+  String get askBeforeYouGo;
+
+  /// No description provided for @walkTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min walk'**
+  String walkTime(int minutes);
+
+  /// No description provided for @filterOpenNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Open now'**
+  String get filterOpenNow;
+
+  /// No description provided for @homeOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed or not confirmed'**
+  String get homeOthers;
+
+  /// No description provided for @headWaitMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'About {minutes} min wait'**
+  String headWaitMinutes(int minutes);
+
+  /// No description provided for @groupFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free now'**
+  String get groupFree;
+
+  /// No description provided for @groupAlsoFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Also free now'**
+  String get groupAlsoFree;
+
+  /// No description provided for @groupBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open, but busy'**
+  String get groupBusy;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @findPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a place to eat'**
+  String get findPlace;
+
+  /// No description provided for @welcomeSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Nepali and Indian restaurants. Their own staff post the free seats.'**
+  String get welcomeSub;
+
+  /// No description provided for @fromShibuyaStation.
+  ///
+  /// In en, this message translates to:
+  /// **'from Shibuya Station'**
+  String get fromShibuyaStation;
+
+  /// No description provided for @infoVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit'**
+  String get infoVisit;
+
+  /// No description provided for @call.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get call;
+
+  /// No description provided for @peopleWaitingNow.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person waiting} other{{count} people waiting}}'**
+  String peopleWaitingNow(int count);
+
+  /// No description provided for @placesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 place matches} other{{count} places match}}'**
+  String placesMatch(int count);
+
+  /// No description provided for @openUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until {time}'**
+  String openUntil(String time);
+
+  /// No description provided for @busyAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Usually busy {hours}'**
+  String busyAt(String hours);
+
+  /// No description provided for @savedFreeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{free, plural, =0{None of your {total} saved places has confirmed free seats} =1{1 of {total} saved places has free seats} other{{free} of {total} saved places have free seats}}'**
+  String savedFreeCount(int free, int total);
 }
 
 class _AppLocalizationsDelegate
