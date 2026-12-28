@@ -9,6 +9,7 @@ import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
 import '../../widgets/common.dart';
+import '../map/map_screen.dart';
 import '../settings/settings_view.dart';
 import 'dish_picker.dart';
 import 'best_place_card.dart';
@@ -67,13 +68,13 @@ class _CustomerViewState extends State<CustomerView> {
   @override
   Widget build(BuildContext context) {
     final results = state.nearbyRestaurants(query: _query, filters: _filters);
-    return LayoutBuilder(
+    final list = LayoutBuilder(
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= wideFrom;
         final showsAnswer = wide || !_narrowing;
         final best = showsAnswer ? _bestPlace() : null;
         final header = _header(best: best, showsAnswer: showsAnswer);
-        final list = [
+        final rows = [
           SliverToBoxAdapter(
             child: DishPicker(
               picked: _filters,
@@ -84,13 +85,15 @@ class _CustomerViewState extends State<CustomerView> {
           SliverToBoxAdapter(child: _filterTabs()),
           ..._results(results, best: _narrowing ? null : best),
           if (!state.isLive) const SliverToBoxAdapter(child: _Footer()),
+          // Room for the map button under the last place.
+          const SliverToBoxAdapter(child: SizedBox(height: 72)),
         ];
         if (!wide) {
           return CustomScrollView(
             controller: _scroll,
             slivers: [
               SliverToBoxAdapter(child: header),
-              ...list,
+              ...rows,
             ],
           );
         }
@@ -106,7 +109,7 @@ class _CustomerViewState extends State<CustomerView> {
                     controller: _scroll,
                     slivers: [
                       const SliverToBoxAdapter(child: SizedBox(height: Insets.lg)),
-                      ...list,
+                      ...rows,
                     ],
                   ),
                 ),
@@ -116,7 +119,40 @@ class _CustomerViewState extends State<CustomerView> {
         );
       },
     );
+    if (results.isEmpty) return list;
+    return Stack(
+      children: [
+        list,
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: Insets.md,
+          child: Center(child: _mapButton()),
+        ),
+      ],
+    );
   }
+
+  /// Always within reach of the thumb, over the list.
+  Widget _mapButton() => FilledButton.icon(
+    key: const ValueKey('open-map'),
+    style: FilledButton.styleFrom(
+      backgroundColor: context.palette.ink,
+      foregroundColor: context.palette.canvas,
+      minimumSize: const Size(0, 48),
+      elevation: 3,
+    ),
+    onPressed: () {
+      FocusScope.of(context).unfocus();
+      Navigator.of(context).push(
+        WidePageRoute<void>(
+          builder: (_) => MapScreen(state: state, query: _query, filters: {..._filters}),
+        ),
+      );
+    },
+    icon: const Icon(Icons.map_outlined, size: 20),
+    label: Text(context.l10n.mapOpen),
+  );
 
   /// Farther than this is another trip, not a place to eat now.
   static const _bestWithinMeters = 10000;

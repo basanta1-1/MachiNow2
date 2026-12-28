@@ -3171,6 +3171,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It can\'t be brought back.'**
   String get inboxDeleteBody;
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapTitle;
+
+  /// No description provided for @mapOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapOpen;
+
+  /// No description provided for @mapYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You are here'**
+  String get mapYou;
+
+  /// No description provided for @mapZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get mapZoomIn;
+
+  /// No description provided for @mapZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get mapZoomOut;
+
+  /// No description provided for @mapCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Map: GSI Tiles (Japan), colours changed, places added by MachiNow'**
+  String get mapCredit;
+
+  /// No description provided for @mapNoPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'The map pictures can\'t load right now. The places are still in the right spots.'**
+  String get mapNoPictures;
 }
 
 class _AppLocalizationsDelegate
