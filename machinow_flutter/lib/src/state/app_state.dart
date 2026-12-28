@@ -23,6 +23,7 @@ import '../services/maps_links.dart';
 import '../services/photo_picker.dart';
 import '../services/push_notifications.dart';
 import '../services/share_service.dart';
+import '../services/status_shortcuts.dart';
 
 /// How the customer list is ordered.
 enum SortOrder { nearest, seatsFreeFirst }
@@ -138,6 +139,12 @@ class AppState extends ChangeNotifier {
   final List<({Restaurant before, Restaurant after})> _undoStack = [];
 
   DateTime get now => _clock();
+
+  /// Draws everything again, for when [now] was corrected.
+  void refresh() {
+    if (!_disposed) notifyListeners();
+  }
+
   List<Restaurant> get restaurants => _restaurants;
   GeoPoint get customerPosition => _customerPosition;
   bool get usingRealLocation => _usingRealLocation;
@@ -670,21 +677,53 @@ class AppState extends ChangeNotifier {
   /// could not be saved; the tap is then forgotten.
   Future<void> updateMyRestaurant(Restaurant Function(Restaurant current) change) async {
     final current = myRestaurant;
-    if (current == null) return;
+    if (current != null) await _saveTap(current, change);
+  }
+
+  /// A status picked on the app icon. The shop on this phone can still be
+  /// yesterday's, so the server is asked first. False when it is closed.
+  Future<bool> setLevelFromShortcut(QuickLevel level) async {
+    final id = _myShopId;
+    final shop = id == null ? null : await _repository.latest(id);
+    if (shop == null) throw Exception('No shop to update');
+    if (!shop.isOpen) return false;
+    await _saveTap(shop, (r) => r.copyWith(countsSeats: false).withLevel(level));
+    return true;
+  }
+
+  Future<void> _saveTap(Restaurant current, Restaurant Function(Restaurant) change) async {
     final next = change(current);
     if (identical(next, current)) return;
     // Remembered before the save, which can take as long as the phone is
     // offline.
     final tap = (before: current, after: next);
-    _undoStack.add(tap);
+    // The same button again says "still so": nothing to undo.
+    final repeated = next.hasSameStatusAs(current);
+    if (!repeated) _undoStack.add(tap);
     if (_undoStack.length > _maxUndoSteps) _undoStack.removeAt(0);
     try {
       await _repository.update(current, next.touched(now), always: Restaurant.liveFields);
+      if (repeated) _forgetTaps();
     } on Exception {
       _undoStack.remove(tap);
       notifyListeners();
       rethrow;
     }
+  }
+
+  /// "Still the same": nothing changed, but customers can rely on it again.
+  Future<void> confirmMyStatus() async {
+    final current = myRestaurant;
+    if (current == null) return;
+    await _repository.confirm(current, now);
+    _forgetTaps();
+  }
+
+  /// Staff just vouched for the status. "Undo last tap" would now bring back
+  /// an older one and call it fresh.
+  void _forgetTaps() {
+    _undoStack.clear();
+    refresh();
   }
 
   Future<void> undo() async {
@@ -916,7 +955,7 @@ class AppState extends ChangeNotifier {
   }
 
   /// Owner tip about the app-icon shortcuts, until dismissed.
-  bool get showShortcutTip => !_session.shortcutTipDismissed;
+  bool get showShortcutTip => StatusShortcuts.isSupported && !_session.shortcutTipDismissed;
 
   Future<void> dismissShortcutTip() async {
     await _session.dismissShortcutTip();

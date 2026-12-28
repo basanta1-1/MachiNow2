@@ -50,7 +50,7 @@ docs/                    security review, plan for lock-screen quick updates
 
 - Only a restaurant's own staff change its status. Customers never edit counts.
 - Count people, not groups. The wait time is what the manager posts, not a calculation.
-- A status with no update for 3 hours shows *Not updated lately* rather than an old "Full" (`Restaurant.outdatedAfter`).
+- A status with no update for 90 minutes shows *Not updated lately* rather than an old "Full" (`Restaurant.outdatedAfter`).
 - New shops stay hidden until the admin approves them.
 
 ## Fonts

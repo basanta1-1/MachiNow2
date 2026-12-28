@@ -25,14 +25,15 @@ class StatusShortcuts {
     _ => null,
   };
 
-  bool get _supported =>
+  /// False in a browser, which has no app icon to press.
+  static bool get isSupported =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.iOS ||
           defaultTargetPlatform == TargetPlatform.android);
 
   /// Calls [onPicked] with one of the type constants when a shortcut is used.
   void listen(void Function(String type) onPicked) {
-    if (!_supported) return;
+    if (!isSupported) return;
     const QuickActions().initialize(onPicked);
   }
 
@@ -43,7 +44,7 @@ class StatusShortcuts {
     required String gettingBusyLabel,
     required String fullLabel,
   }) async {
-    if (!_supported) return;
+    if (!isSupported) return;
     const actions = QuickActions();
     if (!on) {
       await actions.clearShortcutItems();

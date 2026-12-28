@@ -46,10 +46,11 @@ Future<bool> saveWithFeedback(
     return true;
   } on Exception catch (e) {
     debugPrint('Not saved: $e');
-    say(
-      e is ShopChangedException ? l10n.shopChangedMeanwhile : failed ?? l10n.setupNotSaved,
-      problem: true,
-    );
+    say(switch (e) {
+      ShopChangedException() => l10n.shopChangedMeanwhile,
+      StatusChangedException() => l10n.statusChangedMeanwhile,
+      _ => failed ?? l10n.setupNotSaved,
+    }, problem: true);
     return false;
   } finally {
     slow.cancel();

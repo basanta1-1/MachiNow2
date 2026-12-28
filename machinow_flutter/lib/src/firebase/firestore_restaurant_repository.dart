@@ -198,6 +198,31 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     if (!empty) await batch.commit();
   }
 
+  /// A transaction: a phone with an old copy, or one that was offline for a
+  /// while, must not confirm a status that has changed since.
+  @override
+  Future<void> confirm(Restaurant seen, DateTime at) async {
+    await _moveOldContact(seen);
+    final shop = _shops.doc(seen.id);
+    final confirmed = await _db.runTransaction((transaction) async {
+      final data = (await transaction.get(shop)).data();
+      final saved = data == null ? null : _read(seen.id, data);
+      if (saved == null || !saved.hasSameStatusAs(seen)) return false;
+      transaction.update(shop, {'updatedAt': seen.touched(at).toJson()['updatedAt']});
+      return true;
+    });
+    // Thrown out here for the same reason as in [approve].
+    if (!confirmed) throw const StatusChangedException();
+  }
+
+  @override
+  Future<Restaurant?> latest(String id) async {
+    final doc = await _shops.doc(id).get(const GetOptions(source: Source.server));
+    final data = doc.data();
+    final shop = data == null ? null : _read(id, data);
+    return shop == null ? null : withContact(shop, _contacts[id]);
+  }
+
   /// A transaction, so an owner's edit can't slip in between the check and
   /// the approval. It needs a connection; offline it fails.
   @override

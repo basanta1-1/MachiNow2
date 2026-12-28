@@ -55,7 +55,7 @@
   "setUpRestaurant": "Set up your restaurant",
   "open": "Open",
   "closed": "Closed",
-  "customersSee": "Customers see ",
+  "customersSee": "Customers see",
   "lastUpdate": "Last update {ago}",
   "@lastUpdate": {
     "placeholders": {
@@ -64,7 +64,6 @@
       }
     }
   },
-  "outdatedWarning": "No update for over 3 hours, so customers see \"Not updated lately\". Tap a button below to go live again.",
   "levelSeatsFree": "Seats free",
   "levelGettingBusy": "Getting busy",
   "levelFull": "Full",
@@ -343,7 +342,7 @@
   "tipShortcuts": "Busy? Press and hold the MachiNow app icon to set Seats free, Getting busy or Full without opening this screen.",
   "tipDismiss": "Got it",
   "faqCustomerQ1": "Is \"Seats free\" real-time?",
-  "faqCustomerA1": "Yes. Only the restaurant's own staff can change it, and each card shows when they last did. After 3 hours without an update it shows as outdated.",
+  "faqCustomerA1": "Yes. Only the restaurant's own staff can change it, and each card shows when they last did. After 30 minutes it says it may have changed, and after 90 minutes it is hidden.",
   "faqCustomerQ2": "How do I get told when a place frees up?",
   "faqCustomerA2": "Open the restaurant and tap Notify me. While MachiNow is open, we show a message when it turns to Seats free. Alerts don't reach you when the app is closed yet. The heart only saves a place to your list.",
   "faqCustomerQ3": "Do I need an account?",
@@ -353,7 +352,7 @@
   "faqCustomerQ5": "Why can't I find a shop?",
   "faqCustomerA5": "Search by name, area, dish (e.g. momo) or cuisine. New shops appear after our team approves them. If it's still missing, invite it from the app!",
   "faqOwnerQ1": "What's the fastest way to update?",
-  "faqOwnerA1": "One tap on Seats free, Getting busy or Full. Even faster: press and hold the MachiNow app icon and pick one, without opening the app.",
+  "faqOwnerA1": "One tap on Seats free, Getting busy or Full. If nothing changed, tap \"Still the same\": after 30 minutes customers no longer see a status as confirmed.",
   "faqOwnerQ2": "Why can't customers see my shop yet?",
   "faqOwnerA2": "New shops are checked by our team first, usually within a day. We may call the number on your Google Maps listing. Adding your permit and a storefront photo makes it faster.",
   "faqOwnerQ3": "How do I post today's special?",
@@ -988,5 +987,30 @@
         "type": "int"
       }
     }
-  }
+  },
+  "confirmSame": "Still the same",
+  "confirmDone": "Confirmed just now.",
+  "confirmBy": "Confirm again by {time}, or customers see it as not confirmed.",
+  "@confirmBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmLate": "Customers no longer see this as confirmed. If nothing changed, tap \"Still the same\".",
+  "openShop": "Open the shop",
+  "closeShop": "Close for now",
+  "shortcutClosed": "Your shop is set to Closed. Open it first, then set the status.",
+  "shortcutDone": "Saved as \"{status}\".",
+  "@shortcutDone": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerMore": "Your page",
+  "customersWillSee": "After approval, customers will see",
+  "statusChangedMeanwhile": "Not confirmed: the status was changed on another phone. Check it and tap again."
 }

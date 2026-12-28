@@ -48,6 +48,16 @@ class LocalRestaurantRepository implements RestaurantRepository {
   }
 
   @override
+  Future<void> confirm(Restaurant seen, DateTime at) async {
+    final saved = await latest(seen.id);
+    if (saved == null || !saved.hasSameStatusAs(seen)) throw const StatusChangedException();
+    await upsert(saved.touched(at));
+  }
+
+  @override
+  Future<Restaurant?> latest(String id) async => _load().where((r) => r.id == id).firstOrNull;
+
+  @override
   Future<void> approve(Restaurant seen) async {
     final saved = _load().where((r) => r.id == seen.id).firstOrNull;
     if (saved == null || changesCheckedDetails(seen, saved)) throw const ShopChangedException();

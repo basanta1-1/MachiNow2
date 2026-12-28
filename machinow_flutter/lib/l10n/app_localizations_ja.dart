@@ -118,16 +118,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get closed => '休業';
 
   @override
-  String get customersSee => 'お客様の表示 ';
+  String get customersSee => 'お客様の表示';
 
   @override
   String lastUpdate(String ago) {
     return '最終更新：$ago';
   }
-
-  @override
-  String get outdatedWarning =>
-      '3時間以上更新がないため、お客様には「最近の更新なし」と表示されています。下のボタンを押すと再び表示されます。';
 
   @override
   String get levelSeatsFree => '空席あり';
@@ -618,7 +614,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get faqCustomerA1 =>
-      'はい。お店のスタッフだけが変更でき、カードに最終更新時刻が出ます。3時間更新がないと「情報が古い」と表示されます。';
+      'はい。お店のスタッフだけが変更でき、カードに最終更新時刻が出ます。30分たつと「変わっている可能性あり」と表示し、90分たつと状況を表示しません。';
 
   @override
   String get faqCustomerQ2 => '空いたら知らせてほしい';
@@ -652,7 +648,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get faqOwnerA1 =>
-      '空席あり・混雑・満席をワンタップ。さらに早く：アプリアイコンを長押しして選べば、アプリを開く必要もありません。';
+      '「空席あり」「混雑中」「満席」をワンタップ。変わりがなければ「変わりなし」をタップしてください。30分を過ぎると、お客様には確認済みと表示されなくなります。';
 
   @override
   String get faqOwnerQ2 => 'お店がまだ表示されないのはなぜ？';
@@ -1685,4 +1681,43 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get confirmSame => '変わりなし';
+
+  @override
+  String get confirmDone => 'いまの状況として確認しました。';
+
+  @override
+  String confirmBy(String time) {
+    return '$timeまでに再確認しないと、お客様には「未確認」と表示されます。';
+  }
+
+  @override
+  String get confirmLate =>
+      'お客様には未確認の状況として表示されています。変わっていなければ「変わりなし」をタップしてください。';
+
+  @override
+  String get openShop => '営業を開始する';
+
+  @override
+  String get closeShop => '営業を終了する';
+
+  @override
+  String get shortcutClosed => 'お店は「休業」になっています。先に営業を開始してください。';
+
+  @override
+  String shortcutDone(String status) {
+    return '「$status」で保存しました。';
+  }
+
+  @override
+  String get ownerMore => 'お店のページ';
+
+  @override
+  String get customersWillSee => '承認後のお客様の表示';
+
+  @override
+  String get statusChangedMeanwhile =>
+      '確認できませんでした。別の端末で状況が変更されています。もう一度ご確認ください。';
 }

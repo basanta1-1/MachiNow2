@@ -53,13 +53,26 @@ void main() {
     });
 
     test('an old update is shown as outdated instead of a stale "Full"', () {
-      final old = make(level: QuickLevel.full, updatedAt: now.subtract(const Duration(hours: 4)));
+      final old = make(
+        level: QuickLevel.full,
+        updatedAt: now.subtract(const Duration(minutes: 91)),
+      );
       expect(old.statusAt(now), LiveStatus.outdated);
       final recent = make(
         level: QuickLevel.full,
-        updatedAt: now.subtract(const Duration(hours: 2)),
+        updatedAt: now.subtract(const Duration(minutes: 89)),
       );
       expect(recent.statusAt(now), LiveStatus.full);
+    });
+
+    test('a status from the future comes from a wrong clock and is not trusted', () {
+      Restaurant ahead(int minutes) => make(
+        level: QuickLevel.seatsFree,
+        updatedAt: now.add(Duration(minutes: minutes)),
+      );
+      expect(ahead(60).statusAt(now), LiveStatus.outdated);
+      expect(ahead(60).isConfirmed(now), isFalse);
+      expect(ahead(2).isConfirmed(now), isTrue);
     });
 
     test('a restaurant that never posted is outdated', () {

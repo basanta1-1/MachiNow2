@@ -75,6 +75,10 @@ class TestRepository implements RestaurantRepository {
   Future<void> update(Restaurant before, Restaurant after, {Set<String> always = const {}}) =>
       _guard(() => _inner.update(before, after, always: always));
   @override
+  Future<void> confirm(Restaurant seen, DateTime at) => _guard(() => _inner.confirm(seen, at));
+  @override
+  Future<Restaurant?> latest(String id) => _inner.latest(id);
+  @override
   Future<void> approve(Restaurant seen) => _guard(() => _inner.approve(seen));
   @override
   Future<void> remove(String id) => _inner.remove(id);
