@@ -1847,4 +1847,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inboxDeleteBody => 'It can\'t be brought back.';
+
+  @override
+  String get mapTitle => 'Map';
+
+  @override
+  String get mapOpen => 'Map';
+
+  @override
+  String get mapYou => 'You are here';
+
+  @override
+  String get mapZoomIn => 'Zoom in';
+
+  @override
+  String get mapZoomOut => 'Zoom out';
+
+  @override
+  String get mapCredit =>
+      'Map: GSI Tiles (Japan), colours changed, places added by MachiNow';
+
+  @override
+  String get mapNoPictures =>
+      'The map pictures can\'t load right now. The places are still in the right spots.';
 }

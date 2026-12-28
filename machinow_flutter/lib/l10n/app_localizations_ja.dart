@@ -1735,4 +1735,25 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get inboxDeleteBody => '元に戻すことはできません。';
+
+  @override
+  String get mapTitle => '地図';
+
+  @override
+  String get mapOpen => '地図';
+
+  @override
+  String get mapYou => '現在地';
+
+  @override
+  String get mapZoomIn => '拡大';
+
+  @override
+  String get mapZoomOut => '縮小';
+
+  @override
+  String get mapCredit => '地理院タイル（色を変更し、お店を追記）';
+
+  @override
+  String get mapNoPictures => '地図の画像を読み込めません。お店の位置は正しく表示されています。';
 }

@@ -1017,5 +1017,12 @@
   "adminNotShown": "Not shown to customers",
   "inboxDelete": "Delete message",
   "inboxDeleteTitle": "Delete this message?",
-  "inboxDeleteBody": "It can't be brought back."
+  "inboxDeleteBody": "It can't be brought back.",
+  "mapTitle": "Map",
+  "mapOpen": "Map",
+  "mapYou": "You are here",
+  "mapZoomIn": "Zoom in",
+  "mapZoomOut": "Zoom out",
+  "mapCredit": "Map: GSI Tiles (Japan), colours changed, places added by MachiNow",
+  "mapNoPictures": "The map pictures can't load right now. The places are still in the right spots."
 }
