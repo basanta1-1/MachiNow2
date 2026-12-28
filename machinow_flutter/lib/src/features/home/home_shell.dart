@@ -45,6 +45,8 @@ class _HomeShellState extends State<HomeShell> {
       ..showSnackBar(
         SnackBar(
           duration: const Duration(seconds: 8),
+          // With a button it would stay for good, long after the seats are gone.
+          persist: false,
           content: Row(
             children: [
               Icon(Icons.notifications_active_rounded, color: context.palette.canvas),

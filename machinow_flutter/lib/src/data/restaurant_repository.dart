@@ -6,7 +6,8 @@ import '../domain/restaurant.dart';
 /// [FirestoreRestaurantRepository] for the live app and
 /// [LocalRestaurantRepository] for the offline preview and tests.
 abstract interface class RestaurantRepository {
-  /// Every restaurant, emitted again whenever one changes.
+  /// Every restaurant, emitted again whenever one changes. An error means the
+  /// list can't be read right now; it goes on by itself.
   Stream<List<Restaurant>> watchAll();
 
   /// Adds a restaurant, or replaces all of the one with the same id.
@@ -46,6 +47,11 @@ abstract interface class RestaurantRepository {
 /// looking at it, so the new details have not been checked yet.
 class ShopChangedException implements Exception {
   const ShopChangedException();
+}
+
+/// The server didn't answer, so whether there are any restaurants is unknown.
+class NoConnectionException implements Exception {
+  const NoConnectionException();
 }
 
 /// Another phone changed the shop's status, so there was nothing to confirm.

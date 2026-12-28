@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/photo_store.dart';
+import '../domain/image_header.dart';
 
 /// Photos shared through Firestore (the free plan has no Cloud Storage, so
 /// small JPEGs are kept as text inside documents).
@@ -65,6 +66,10 @@ class FirestorePhotoStore extends PhotoStore {
       // Not allowed (someone else's check photos) or offline: show none.
       debugPrint('Photo $key not loaded: ${e.code}');
       _photos[key] = null;
+      // Without a connection or a sign-in yet, it may work later.
+      if (e.code != 'permission-denied' || _ownerUid() == null) {
+        Timer(const Duration(minutes: 1), () => _photos.remove(key));
+      }
     } finally {
       _loading.remove(loadKey);
     }
@@ -74,7 +79,8 @@ class FirestorePhotoStore extends PhotoStore {
   static Uint8List? _decode(Object? value) {
     if (value is! String || value.isEmpty) return null;
     try {
-      return base64Decode(value);
+      final bytes = base64Decode(value);
+      return isSafePhoto(bytes) ? bytes : null;
     } on FormatException {
       return null;
     }
@@ -82,7 +88,7 @@ class FirestorePhotoStore extends PhotoStore {
 
   @override
   Future<bool> setPhoto(String key, Uint8List bytes) async {
-    if (bytes.isEmpty || bytes.length > maxLiveBytes) return false;
+    if (bytes.isEmpty || bytes.length > maxLiveBytes || !isSafePhoto(bytes)) return false;
     final encoded = base64Encode(bytes);
     final check = _checkKey(key);
     try {

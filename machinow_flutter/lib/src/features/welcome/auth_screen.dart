@@ -9,7 +9,7 @@ import '../../widgets/common.dart';
 /// Sign up / log in. In the preview the buttons don't contact anyone: they
 /// remember which one was tapped and carry on. In the live app they call
 /// Firebase Auth: Google, email and password, and Apple in the iPhone and
-/// Mac apps. LINE is preview-only for now.
+/// Mac apps.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
@@ -106,15 +106,6 @@ class _AuthScreenState extends State<AuthScreen> {
               color: palette.ink,
               text: palette.canvas,
             ),
-          if (!widget.state.isLive) ...[
-            provider(
-              'LINE',
-              Icons.chat_bubble_rounded,
-              l10n.continueWithLine,
-              color: const Color(0xFF06C755),
-              text: Colors.white,
-            ),
-          ],
           provider('email', Icons.mail_outline_rounded, l10n.continueWithEmail),
           const SizedBox(height: Insets.sm),
           TextButton(

@@ -98,7 +98,12 @@ class SupportStore {
   }
 
   Future<void> add(SupportMessage message) async {
-    final next = [message, ...all].take(maxMessages);
+    await _save([message, ...all].take(maxMessages));
+  }
+
+  Future<void> remove(String id) => _save(all.where((m) => m.id != id));
+
+  Future<void> _save(Iterable<SupportMessage> next) async {
     await _prefs.setString(_key, jsonEncode([for (final m in next) m.toJson()]));
   }
 }

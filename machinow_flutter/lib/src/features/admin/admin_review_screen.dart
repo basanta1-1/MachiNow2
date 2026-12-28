@@ -26,8 +26,10 @@ class AdminReviewScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: state,
         builder: (context, _) {
+          if (state.cannotConnect && state.restaurants.isEmpty) return const CannotConnect();
           final pending = state.pendingShops;
-          if (pending.isEmpty) {
+          final rejected = state.rejectedShops;
+          if (pending.isEmpty && rejected.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(Insets.xl),
@@ -41,16 +43,25 @@ class AdminReviewScreen extends StatelessWidget {
           }
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
-            itemCount: pending.length + 1,
+            itemCount: 1 + pending.length + (rejected.isEmpty ? 0 : 1 + rejected.length),
             separatorBuilder: (_, _) => const SizedBox(height: Insets.lg),
             itemBuilder: (context, i) {
               if (i == 0) {
                 return Text(
-                  '${context.l10n.adminPendingCount(pending.length)} · ${context.l10n.adminChecklist}',
+                  pending.isEmpty
+                      ? context.l10n.adminEmpty
+                      : '${context.l10n.adminPendingCount(pending.length)} · '
+                            '${context.l10n.adminChecklist}',
                   style: TextStyle(color: context.palette.inkMuted, height: 1.4),
                 );
               }
-              return _PendingShop(state: state, restaurant: pending[i - 1]);
+              if (i <= pending.length) {
+                return _PendingShop(state: state, restaurant: pending[i - 1]);
+              }
+              final at = i - pending.length - 2;
+              return at < 0
+                  ? SectionLabel(context.l10n.adminNotShown)
+                  : _PendingShop(state: state, restaurant: rejected[at]);
             },
           );
         },
@@ -174,15 +185,17 @@ class _PendingShop extends StatelessWidget {
                 const SizedBox(height: Insets.lg),
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _decide(context, approve: false),
-                        style: OutlinedButton.styleFrom(foregroundColor: context.palette.danger),
-                        icon: const Icon(Icons.close_rounded),
-                        label: Text(l10n.adminReject),
+                    if (r.review == ReviewStatus.pending) ...[
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _decide(context, approve: false),
+                          style: OutlinedButton.styleFrom(foregroundColor: context.palette.danger),
+                          icon: const Icon(Icons.close_rounded),
+                          label: Text(l10n.adminReject),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: Insets.md),
+                      const SizedBox(width: Insets.md),
+                    ],
                     Expanded(
                       child: FilledButton.icon(
                         onPressed: () => _decide(context, approve: true),

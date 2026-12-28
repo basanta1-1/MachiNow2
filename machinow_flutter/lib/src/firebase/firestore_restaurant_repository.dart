@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../data/restaurant_repository.dart';
 import '../domain/restaurant.dart';
 import '../services/account_service.dart';
+import 'shop_leftovers.dart';
 
 /// Restaurants shared through Cloud Firestore, so every phone sees the same
 /// live status.
@@ -23,6 +24,8 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
 
   static const collection = 'restaurants';
   static const contactsCollection = 'shopContacts';
+  static const _firstRetry = Duration(seconds: 15);
+  static const _lastRetry = Duration(minutes: 5);
 
   final FirebaseFirestore _db;
   final AccountService _account;
@@ -51,6 +54,11 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
     var listReady = false;
     var ownReady = false;
     var contactsReady = false;
+    Timer? retry;
+    var retryAfter = _firstRetry;
+    // Signed in, but the server has not said yet whether there is a shop.
+    var ownUnknown = false;
+    late final Future<void> Function() resubscribe;
 
     void emit() {
       if (controller.isClosed || !listReady || !ownReady || !contactsReady) return;
@@ -58,15 +66,31 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       controller.add(
         List.unmodifiable([for (final r in shops.values) withContact(r, _contacts[r.id])]),
       );
+      if (ownUnknown) {
+        controller.addError(const NoConnectionException());
+      } else {
+        retryAfter = _firstRetry;
+      }
     }
 
     void onError(Object error) {
-      // Offline or refused: show what we have rather than load forever.
       debugPrint('Restaurants could not be read: $error');
-      listReady = true;
-      ownReady = true;
-      emit();
+      if (controller.isClosed) return;
+      controller.addError(error);
+      // Firestore gives up on a listener that failed.
+      retry?.cancel();
+      retry = Timer(retryAfter, () {
+        watchingKey = null;
+        unawaited(resubscribe());
+      });
+      retryAfter *= 2;
+      if (retryAfter > _lastRetry) retryAfter = _lastRetry;
     }
+
+    // Without a connection Firestore answers from its cache, and "nothing" from
+    // there only means that this phone has never seen it.
+    bool isGuess(SnapshotMetadata metadata, {required bool isEmpty}) =>
+        metadata.isFromCache && isEmpty;
 
     void onContactsError(Object error) {
       debugPrint('Contact details could not be read: $error');
@@ -82,12 +106,13 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       }
     }
 
-    Future<void> resubscribe() async {
+    resubscribe = () async {
       final uid = _account.uid;
       final admin = _account.isAdmin;
       final key = '$uid/$admin/${_account.provider != null}';
       if (key == watchingKey) return;
       watchingKey = key;
+      retry?.cancel();
       for (final s in subscriptions) {
         await s.cancel();
       }
@@ -96,15 +121,20 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
       own = null;
       _contacts = {};
       listReady = false;
-      ownReady = uid == null || admin;
+      ownUnknown = false;
       // Guests have no shop, so there is nothing private to read.
       final signedIn = _account.provider != null;
+      ownReady = uid == null || admin || !signedIn;
       contactsReady = !signedIn;
       var contactsLoaded = false;
 
       final query = admin ? _shops : _shops.where('review', isEqualTo: ReviewStatus.approved.name);
       subscriptions.add(
-        query.snapshots().listen((snapshot) {
+        query.snapshots(includeMetadataChanges: true).listen((snapshot) {
+          if (!listReady && isGuess(snapshot.metadata, isEmpty: snapshot.docs.isEmpty)) {
+            if (!controller.isClosed) controller.addError(const NoConnectionException());
+            return;
+          }
           final shops = snapshot.docs.map((doc) => _read(doc.id, doc.data())).nonNulls;
           approved = {for (final r in shops) r.id: r};
           listReady = true;
@@ -123,9 +153,10 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
           }, onError: onContactsError),
         );
       }
-      if (uid != null && !admin) {
+      if (uid != null && signedIn && !admin) {
         subscriptions.add(
-          _shops.doc(uid).snapshots().listen((doc) {
+          _shops.doc(uid).snapshots(includeMetadataChanges: true).listen((doc) {
+            ownUnknown = own == null && isGuess(doc.metadata, isEmpty: !doc.exists);
             final data = doc.data();
             own = data == null ? null : _read(doc.id, data);
             ownReady = true;
@@ -133,7 +164,6 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
             emit();
           }, onError: onError),
         );
-        if (!signedIn) return;
         subscriptions.add(
           _contactDocs.doc(uid).snapshots().listen((doc) {
             final data = doc.data();
@@ -145,7 +175,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
           }, onError: onContactsError),
         );
       }
-    }
+    };
 
     controller = StreamController<List<Restaurant>>(
       onListen: () async {
@@ -155,6 +185,7 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
         await resubscribe();
       },
       onCancel: () async {
+        retry?.cancel();
         await accountChanges?.cancel();
         for (final s in subscriptions) {
           await s.cancel();
@@ -249,11 +280,18 @@ class FirestoreRestaurantRepository implements RestaurantRepository {
   }
 
   @override
-  Future<void> remove(String id) {
+  Future<void> remove(String id) async {
+    // First, so that pressing Delete again also finishes these.
+    try {
+      await deleteShopLeftovers(_db, id);
+    } on Exception catch (e) {
+      // The shop itself must go in any case; nobody sees these without it.
+      debugPrint('Posts and photos of $id not all removed: $e');
+    }
     final batch = _db.batch()
       ..delete(_shops.doc(id))
       ..delete(_contactDocs.doc(id));
-    return batch.commit();
+    await batch.commit();
   }
 
   /// Shops saved before `shopContacts` existed have their numbers in the

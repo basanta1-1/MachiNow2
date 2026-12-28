@@ -1164,9 +1164,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get continueWithApple => 'Appleで続ける';
 
   @override
-  String get continueWithLine => 'LINEで続ける';
-
-  @override
   String get continueWithEmail => 'メールで続ける';
 
   @override
@@ -1720,4 +1717,22 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get statusChangedMeanwhile =>
       '確認できませんでした。別の端末で状況が変更されています。もう一度ご確認ください。';
+
+  @override
+  String get cannotConnectTitle => 'MachiNowに接続できません';
+
+  @override
+  String get cannotConnectBody => 'インターネット接続をご確認ください。接続が戻ると自動で表示されます。';
+
+  @override
+  String get adminNotShown => 'お客様に表示されていないお店';
+
+  @override
+  String get inboxDelete => 'メッセージを削除';
+
+  @override
+  String get inboxDeleteTitle => 'このメッセージを削除しますか？';
+
+  @override
+  String get inboxDeleteBody => '元に戻すことはできません。';
 }

@@ -66,11 +66,15 @@ class VisitInfo extends StatelessWidget {
               uri: phoneLink(r),
               builder: (context, call) => InkWell(
                 onTap: call,
-                child: Text(
-                  r.phone,
-                  style: _valueStyle.copyWith(
-                    color: palette.brandDark,
-                    decoration: TextDecoration.underline,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    r.phone,
+                    style: _valueStyle.copyWith(
+                      color: palette.brandDark,
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               ),

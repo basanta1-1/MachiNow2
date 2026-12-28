@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/insights_store.dart';
+import '../../domain/formatters.dart';
 import '../../domain/place_filters.dart';
 import '../../domain/restaurant.dart';
 import '../../state/app_state.dart';
 import '../../text/texts.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/actions.dart';
+import '../../widgets/common.dart';
 import '../settings/settings_view.dart';
 import 'dish_picker.dart';
 import 'best_place_card.dart';
@@ -116,10 +118,24 @@ class _CustomerViewState extends State<CustomerView> {
     );
   }
 
+  /// Farther than this is another trip, not a place to eat now.
+  static const _bestWithinMeters = 10000;
+
+  /// Time to eat, on top of the way there.
+  static const _timeToEat = Duration(minutes: 30);
+
+  bool _worthGoing(Restaurant r) {
+    // Without the customer's location, distances are only from Shibuya station.
+    final meters = state.usingRealLocation ? state.distanceTo(r) : 0.0;
+    final left = r.openFor(state.now);
+    return meters <= _bestWithinMeters &&
+        (left == null || left >= _timeToEat + Duration(minutes: walkMinutes(meters)));
+  }
+
   /// The nearest place with confirmed free seats, or else the shortest wait
   /// posted lately. Null when no shop confirmed either.
   Restaurant? _bestPlace() {
-    final nearest = state.nearbyRestaurants();
+    final nearest = state.nearbyRestaurants().where(_worthGoing);
     final free = nearest.where(state.isConfirmedFree).firstOrNull;
     if (free != null) return free;
     final waits = nearest.where(
@@ -142,6 +158,8 @@ class _CustomerViewState extends State<CustomerView> {
                   padding: EdgeInsets.all(Insets.xxl),
                   child: Center(child: CircularProgressIndicator()),
                 )
+              : state.cannotConnect && state.restaurants.isEmpty
+              ? const CannotConnect()
               : _EmptyResults(
                   noneYet: !state.restaurants.any((r) => r.isApproved),
                   filterCount: _filters.length,
@@ -209,7 +227,9 @@ class _CustomerViewState extends State<CustomerView> {
             Semantics(
               header: true,
               child: Text(
-                state.hasLoaded ? l10n.homeSeatsFree(state.seatsFreeCount) : l10n.homeChecking,
+                state.hasLoaded && !(state.cannotConnect && state.restaurants.isEmpty)
+                    ? l10n.homeSeatsFree(state.seatsFreeCount)
+                    : l10n.homeChecking,
                 style: text.displaySmall,
               ),
             ),

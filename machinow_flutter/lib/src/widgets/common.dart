@@ -252,3 +252,33 @@ class SaveButton extends StatelessWidget {
     );
   }
 }
+
+/// Shown instead of an empty list while the server can't be reached.
+class CannotConnect extends StatelessWidget {
+  const CannotConnect({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.palette.inkMuted;
+    return Padding(
+      padding: const EdgeInsets.all(Insets.xxl),
+      child: Column(
+        children: [
+          Icon(Icons.cloud_off_rounded, size: 40, color: muted),
+          const SizedBox(height: Insets.md),
+          Text(
+            context.l10n.cannotConnectTitle,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: Insets.xs),
+          Text(
+            context.l10n.cannotConnectBody,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: muted),
+          ),
+        ],
+      ),
+    );
+  }
+}

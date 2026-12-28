@@ -29,9 +29,11 @@ class PostPanel extends StatelessWidget {
             children: [
               Icon(Icons.dynamic_feed_rounded, color: context.palette.brand),
               const SizedBox(width: Insets.sm),
-              Text(
-                l10n.postPanelTitle,
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+              Expanded(
+                child: Text(
+                  l10n.postPanelTitle,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                ),
               ),
             ],
           ),

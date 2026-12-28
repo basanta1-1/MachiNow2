@@ -44,6 +44,12 @@ class PostStore {
     }
   }
 
+  /// A shop's own posts that nobody can see any more.
+  Future<List<ShopPost>> expiredOf(String restaurantId) async => [
+    for (final p in all)
+      if (p.restaurantId == restaurantId && !p.isLiveAt(_clock())) p,
+  ];
+
   Future<void> add(ShopPost post) => _save([post, ...all]);
 
   Future<void> remove(String postId) => _save(all.where((p) => p.id != postId).toList());
