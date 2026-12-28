@@ -31,13 +31,29 @@ class FirestorePostStore extends PostStore {
 
   Query<Map<String, dynamic>> get _recent {
     final since = _now().subtract(ShopPost.lifetime - const Duration(minutes: 1));
-    return _db.collection(collection).where('createdAt', isGreaterThan: Timestamp.fromDate(since));
+    return _db
+        .collection(collection)
+        .where('createdAt', isGreaterThan: Timestamp.fromDate(since))
+        .orderBy('createdAt', descending: true)
+        // Nobody scrolls further, and one shop can't make everyone download more.
+        .limit(200);
   }
 
-  void _listen() {
+  Timer? _retry;
+  static const _firstRetry = Duration(seconds: 15);
+  static const _lastRetry = Duration(minutes: 5);
+
+  void _listen([Duration retryAfter = _firstRetry]) {
+    _subscription?.cancel();
     _subscription = _recent.snapshots().listen(
       _onSnapshot,
-      onError: (Object e) => debugPrint('Posts could not be read: $e'),
+      onError: (Object e) {
+        // Refused while the guest sign-in is still missing, for example.
+        // Firestore gives up on a listener that failed.
+        debugPrint('Posts could not be read: $e');
+        final next = retryAfter * 2;
+        _retry = Timer(retryAfter, () => _listen(next > _lastRetry ? _lastRetry : next));
+      },
     );
   }
 
@@ -53,7 +69,24 @@ class FirestorePostStore extends PostStore {
   @override
   List<ShopPost> get all => _live;
 
+  @override
+  Future<List<ShopPost>> expiredOf(String restaurantId) async {
+    final mine = await _db
+        .collection(collection)
+        .where('restaurantId', isEqualTo: restaurantId)
+        .get(const GetOptions(source: Source.server))
+        .timeout(const Duration(seconds: 10));
+    final now = _now();
+    return _read(mine).where((p) => !p.isLiveAt(now)).toList();
+  }
+
   void _onSnapshot(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    _live = List.unmodifiable(_read(snapshot));
+    _changes.add(null);
+  }
+
+  /// Newest first; unreadable posts are left out.
+  List<ShopPost> _read(QuerySnapshot<Map<String, dynamic>> snapshot) {
     final posts = <ShopPost>[];
     for (final doc in snapshot.docs) {
       final data = doc.data();
@@ -69,9 +102,7 @@ class FirestorePostStore extends PostStore {
       });
       if (post != null) posts.add(post);
     }
-    posts.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    _live = List.unmodifiable(posts);
-    _changes.add(null);
+    return posts..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
   @override
@@ -91,6 +122,7 @@ class FirestorePostStore extends PostStore {
   Future<void> restoreSamples({String? keepRestaurantId}) async {}
 
   void dispose() {
+    _retry?.cancel();
     _subscription?.cancel();
     _changes.close();
   }

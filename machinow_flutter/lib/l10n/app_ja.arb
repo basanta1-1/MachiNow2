@@ -351,7 +351,6 @@
   "logInTitle": "おかえりなさい",
   "continueWithGoogle": "Googleで続ける",
   "continueWithApple": "Appleで続ける",
-  "continueWithLine": "LINEで続ける",
   "continueWithEmail": "メールで続ける",
   "haveAccountLogIn": "アカウントをお持ちの方はログイン",
   "newHereSignUp": "はじめての方は新規登録",
@@ -579,5 +578,11 @@
   "shortcutDone": "「{status}」で保存しました。",
   "ownerMore": "お店のページ",
   "customersWillSee": "承認後のお客様の表示",
-  "statusChangedMeanwhile": "確認できませんでした。別の端末で状況が変更されています。もう一度ご確認ください。"
+  "statusChangedMeanwhile": "確認できませんでした。別の端末で状況が変更されています。もう一度ご確認ください。",
+  "cannotConnectTitle": "MachiNowに接続できません",
+  "cannotConnectBody": "インターネット接続をご確認ください。接続が戻ると自動で表示されます。",
+  "adminNotShown": "お客様に表示されていないお店",
+  "inboxDelete": "メッセージを削除",
+  "inboxDeleteTitle": "このメッセージを削除しますか？",
+  "inboxDeleteBody": "元に戻すことはできません。"
 }

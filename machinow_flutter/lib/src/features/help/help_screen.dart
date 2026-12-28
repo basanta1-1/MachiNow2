@@ -272,6 +272,23 @@ class _MessageCard extends StatelessWidget {
   final AppState state;
   final SupportMessage message;
 
+  Future<void> _delete(BuildContext context) async {
+    final l10n = context.l10n;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.inboxDeleteTitle),
+        content: Text(l10n.inboxDeleteBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete)),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await saveWithFeedback(context, () => state.deleteSupport(message.id), failed: l10n.sendFailed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -292,6 +309,11 @@ class _MessageCard extends StatelessWidget {
                   textAlign: TextAlign.end,
                   style: TextStyle(color: context.palette.inkFaint, fontSize: 12.5),
                 ),
+              ),
+              IconButton(
+                tooltip: l10n.inboxDelete,
+                icon: const Icon(Icons.delete_outline_rounded),
+                onPressed: () => _delete(context),
               ),
             ],
           ),

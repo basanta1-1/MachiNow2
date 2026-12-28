@@ -607,7 +607,6 @@
   "logInTitle": "Welcome back",
   "continueWithGoogle": "Continue with Google",
   "continueWithApple": "Continue with Apple",
-  "continueWithLine": "Continue with LINE",
   "continueWithEmail": "Continue with email",
   "haveAccountLogIn": "Already have an account? Log in",
   "newHereSignUp": "New here? Sign up",
@@ -1012,5 +1011,11 @@
   },
   "ownerMore": "Your page",
   "customersWillSee": "After approval, customers will see",
-  "statusChangedMeanwhile": "Not confirmed: the status was changed on another phone. Check it and tap again."
+  "statusChangedMeanwhile": "Not confirmed: the status was changed on another phone. Check it and tap again.",
+  "cannotConnectTitle": "Can't reach MachiNow",
+  "cannotConnectBody": "Check your internet connection. This page fills in by itself once you're back online.",
+  "adminNotShown": "Not shown to customers",
+  "inboxDelete": "Delete message",
+  "inboxDeleteTitle": "Delete this message?",
+  "inboxDeleteBody": "It can't be brought back."
 }

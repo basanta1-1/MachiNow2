@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../services/account_service.dart';
+import 'shop_leftovers.dart';
 
 /// [AccountService] on Firebase Auth.
 ///
@@ -34,6 +35,13 @@ class FirebaseAccountService implements AccountService {
   /// posts to signed-in phones.
   late final Future<void> ready = _signInGuest();
 
+  Timer? _guestRetry;
+
+  void _tryGuestLater() {
+    _guestRetry?.cancel();
+    _guestRetry = Timer(const Duration(seconds: 20), _signInGuest);
+  }
+
   Future<void> _signInGuest() async {
     if (_auth.currentUser != null) return;
     try {
@@ -41,8 +49,10 @@ class FirebaseAccountService implements AccountService {
     } on FirebaseAuthException catch (e) {
       // Offline at start-up: the app still opens and Firestore retries later.
       debugPrint('Anonymous sign-in failed: ${e.code}');
+      _tryGuestLater();
     } on TimeoutException {
       debugPrint('Anonymous sign-in is slow');
+      _tryGuestLater();
     }
   }
 
@@ -109,6 +119,7 @@ class FirebaseAccountService implements AccountService {
   ];
 
   void dispose() {
+    _guestRetry?.cancel();
     _authChanges.cancel();
     _changes.close();
   }
@@ -211,37 +222,15 @@ class FirebaseAccountService implements AccountService {
       }
     }
 
-    // Apart, so an older copy of the rules (without warnings) can't block
-    // the rest of the deletion.
-    try {
-      await _db.collection('warnings').doc(uid).delete();
-    } on FirebaseException catch (e) {
-      debugPrint('Warning not deleted: ${e.code}');
-    }
-
     // Everything stored under this account, then the account itself.
-    final docs = <DocumentReference<Map<String, dynamic>>>[
-      ...(await _db.collection('posts').where('restaurantId', isEqualTo: uid).get()).docs.map(
-        (d) => d.reference,
-      ),
-      ...(await _db.collection('photos').where('owner', isEqualTo: uid).get()).docs.map(
-        (d) => d.reference,
-      ),
-      ...(await _db.collection('insights').doc(uid).collection('days').get()).docs.map(
-        (d) => d.reference,
-      ),
-      _db.collection('shopChecks').doc(uid),
-      _db.collection('restaurants').doc(uid),
-      // After the shop: the rules keep it for as long as the shop exists.
-      _db.collection('shopContacts').doc(uid),
-    ];
-    for (var start = 0; start < docs.length; start += 400) {
-      final batch = _db.batch();
-      for (final doc in docs.skip(start).take(400)) {
-        batch.delete(doc);
-      }
-      await batch.commit();
-    }
+    await deleteShopLeftovers(_db, uid);
+    final batch = _db.batch()
+      ..delete(_db.collection('shopChecks').doc(uid))
+      ..delete(_db.collection('restaurants').doc(uid))
+      // Together with the shop: the rules keep both for as long as it exists.
+      ..delete(_db.collection('shopContacts').doc(uid))
+      ..delete(_db.collection('warnings').doc(uid));
+    await batch.commit();
     // Apple asks apps to cut the link to the Apple ID too.
     if (appleCode != null) {
       try {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,7 +142,7 @@ class _SetupScreenState extends State<SetupScreen> {
 
   Future<void> _save() async {
     if (_saving) return;
-    final formOk = _formKey.currentState!.validate();
+    final wrong = _formKey.currentState!.validateGranularly();
     // Photos sent before may still be loading from the server.
     _permitPhoto ??= widget.state.checkPhoto(_id, CheckPhoto.permit);
     _storefrontPhoto ??= widget.state.checkPhoto(_id, CheckPhoto.storefront);
@@ -151,10 +153,17 @@ class _SetupScreenState extends State<SetupScreen> {
       _showPhotoErrors = !photosOk;
     });
     final pin = _pin;
-    // Checked here too: the form skips fields that are scrolled away.
-    final infoOk =
-        _hours.minutes != null && !containsLink(_address.text) && _menuProblem(_menu.text) == null;
-    if (!formOk || _cuisines.isEmpty || pin == null || !photosOk || !infoOk) {
+    final hoursOk = _hours.minutes != null;
+    if (wrong.isNotEmpty || _cuisines.isEmpty || pin == null || !photosOk || !hoursOk) {
+      if (wrong.firstOrNull case final field?) {
+        unawaited(
+          Scrollable.ensureVisible(
+            field.context,
+            alignment: 0.2,
+            duration: const Duration(milliseconds: 250),
+          ),
+        );
+      }
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(context.l10n.setupMissing)));
@@ -215,203 +224,208 @@ class _SetupScreenState extends State<SetupScreen> {
       appBar: AppBar(title: Text(_isNew ? context.l10n.setUpRestaurant : context.l10n.editSetup)),
       body: Form(
         key: _formKey,
-        child: ListView(
+        // Not a lazy list: that drops fields scrolled out of view, and the form
+        // then saves without checking them.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(Insets.lg, Insets.sm, Insets.lg, Insets.xxl),
-          children: [
-            Panel(
-              child: Column(
-                children: [
-                  TextFormField(
-                    controller: _name,
-                    maxLength: Restaurant.maxNameLength,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.restaurantName,
-                      counterText: '',
-                    ),
-                    validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
-                        ? context.l10n.enterName
-                        : null,
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  _AreaField(controller: _area, focusNode: _areaFocus),
-                  const SizedBox(height: Insets.sm),
-                  TextFormField(
-                    controller: _seats,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: context.l10n.numberOfSeats),
-                    validator: _validateSeats,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionLabel(context.l10n.verifyPanelTitle),
-                  Text(
-                    context.l10n.verifyPanelBody,
-                    style: TextStyle(color: context.palette.inkMuted, height: 1.35),
-                  ),
-                  const SizedBox(height: Insets.md),
-                  TextFormField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    maxLength: Restaurant.maxPhoneLength,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.shopPhone,
-                      hintText: '03-1234-5678',
-                      counterText: '',
-                    ),
-                    validator: (v) => isValidPhone(v ?? '') ? null : context.l10n.enterPhone,
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  TextFormField(
-                    controller: _mapsUrl,
-                    keyboardType: TextInputType.url,
-                    maxLength: 2000,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.mapsLinkLabel,
-                      helperText: context.l10n.mapsLinkHint,
-                      counterText: '',
-                    ),
-                    onChanged: (_) => setState(() {}),
-                    validator: (v) {
-                      final text = (v ?? '').trim();
-                      if (text.isEmpty || isGoogleMapsLink(text)) return null;
-                      return context.l10n.mapsLinkInvalid;
-                    },
-                  ),
-                  if (_linkPin != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.sm),
-                      child: OutlinedButton.icon(
-                        onPressed: _useLinkPin,
-                        icon: const Icon(Icons.push_pin_rounded),
-                        label: Text(context.l10n.useLinkPin),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Panel(
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _name,
+                      maxLength: Restaurant.maxNameLength,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.restaurantName,
+                        counterText: '',
                       ),
-                    )
-                  else if (isShortMapsLink(_mapsUrl.text))
-                    Padding(
-                      padding: const EdgeInsets.only(top: Insets.sm),
-                      child: Text(
-                        context.l10n.shortLinkNote,
-                        style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
-                      ),
+                      validator: (v) => (v ?? '').trim().isEmpty || containsLink(v ?? '')
+                          ? context.l10n.enterName
+                          : null,
                     ),
-                  const SizedBox(height: Insets.md),
-                  _CheckPhotoRow(
-                    label: context.l10n.permitPhoto,
-                    photo: _permitPhoto,
-                    missing: _showPhotoErrors && _permitPhoto == null,
-                    onPick: () => _pickCheckPhoto(CheckPhoto.permit),
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  _CheckPhotoRow(
-                    label: context.l10n.storefrontPhoto,
-                    photo: _storefrontPhoto,
-                    missing: _showPhotoErrors && _storefrontPhoto == null,
-                    onPick: () => _pickCheckPhoto(CheckPhoto.storefront),
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  Text(
-                    context.l10n.checkPhotosPrivate,
-                    style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
-                  ),
-                ],
+                    const SizedBox(height: Insets.sm),
+                    _AreaField(controller: _area, focusNode: _areaFocus),
+                    const SizedBox(height: Insets.sm),
+                    TextFormField(
+                      controller: _seats,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(labelText: context.l10n.numberOfSeats),
+                      validator: _validateSeats,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionLabel(context.l10n.pricePerPerson),
-                  Wrap(
-                    spacing: Insets.sm,
-                    runSpacing: Insets.sm,
-                    children: [
-                      for (final level in priceLevels)
-                        ChoiceChip(
-                          label: Text(
-                            '${priceLabel(level)}  ${priceDescription(context.l10n, level)}',
+              const SizedBox(height: Insets.lg),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionLabel(context.l10n.verifyPanelTitle),
+                    Text(
+                      context.l10n.verifyPanelBody,
+                      style: TextStyle(color: context.palette.inkMuted, height: 1.35),
+                    ),
+                    const SizedBox(height: Insets.md),
+                    TextFormField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      maxLength: Restaurant.maxPhoneLength,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.shopPhone,
+                        hintText: '03-1234-5678',
+                        counterText: '',
+                      ),
+                      validator: (v) => isValidPhone(v ?? '') ? null : context.l10n.enterPhone,
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    TextFormField(
+                      controller: _mapsUrl,
+                      keyboardType: TextInputType.url,
+                      maxLength: 2000,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.mapsLinkLabel,
+                        helperText: context.l10n.mapsLinkHint,
+                        counterText: '',
+                      ),
+                      onChanged: (_) => setState(() {}),
+                      validator: (v) {
+                        final text = (v ?? '').trim();
+                        if (text.isEmpty || isGoogleMapsLink(text)) return null;
+                        return context.l10n.mapsLinkInvalid;
+                      },
+                    ),
+                    if (_linkPin != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: Insets.sm),
+                        child: OutlinedButton.icon(
+                          onPressed: _useLinkPin,
+                          icon: const Icon(Icons.push_pin_rounded),
+                          label: Text(context.l10n.useLinkPin),
+                        ),
+                      )
+                    else if (isShortMapsLink(_mapsUrl.text))
+                      Padding(
+                        padding: const EdgeInsets.only(top: Insets.sm),
+                        child: Text(
+                          context.l10n.shortLinkNote,
+                          style: TextStyle(color: context.palette.inkMuted, fontSize: 13),
+                        ),
+                      ),
+                    const SizedBox(height: Insets.md),
+                    _CheckPhotoRow(
+                      label: context.l10n.permitPhoto,
+                      photo: _permitPhoto,
+                      missing: _showPhotoErrors && _permitPhoto == null,
+                      onPick: () => _pickCheckPhoto(CheckPhoto.permit),
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    _CheckPhotoRow(
+                      label: context.l10n.storefrontPhoto,
+                      photo: _storefrontPhoto,
+                      missing: _showPhotoErrors && _storefrontPhoto == null,
+                      onPick: () => _pickCheckPhoto(CheckPhoto.storefront),
+                    ),
+                    const SizedBox(height: Insets.sm),
+                    Text(
+                      context.l10n.checkPhotosPrivate,
+                      style: TextStyle(color: context.palette.inkMuted, fontSize: 12.5),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Insets.lg),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionLabel(context.l10n.pricePerPerson),
+                    Wrap(
+                      spacing: Insets.sm,
+                      runSpacing: Insets.sm,
+                      children: [
+                        for (final level in priceLevels)
+                          ChoiceChip(
+                            label: Text(
+                              '${priceLabel(level)}  ${priceDescription(context.l10n, level)}',
+                            ),
+                            selected: _priceLevel == level,
+                            showCheckmark: false,
+                            onSelected: (on) => setState(() => _priceLevel = on ? level : 0),
                           ),
-                          selected: _priceLevel == level,
-                          showCheckmark: false,
-                          onSelected: (on) => setState(() => _priceLevel = on ? level : 0),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: Insets.lg),
-                  SectionLabel(context.l10n.whatYouServe),
-                  Wrap(
-                    spacing: Insets.sm,
-                    runSpacing: Insets.sm,
-                    children: [
-                      for (final tag in cuisineTags)
-                        FilterChip(
-                          label: Text(cuisineName(context, tag)),
-                          selected: _cuisines.contains(tag),
-                          showCheckmark: false,
-                          onSelected: (on) => setState(() {
-                            on ? _cuisines.add(tag) : _cuisines.remove(tag);
-                            if (on) _showCuisineError = false;
-                          }),
-                        ),
-                    ],
-                  ),
-                  if (_showCuisineError) _ErrorText(context.l10n.pickAtLeastOne),
-                  const SizedBox(height: Insets.md),
-                  TextFormField(
-                    controller: _specialDish,
-                    maxLength: Restaurant.maxSpecialDishLength,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: context.l10n.specialDishLabel,
-                      hintText: context.l10n.specialDishHint,
-                      counterText: '',
+                      ],
                     ),
-                    validator: (v) =>
-                        containsLink(v ?? '') ? context.l10n.specialDishInvalid : null,
-                  ),
-                ],
+                    const SizedBox(height: Insets.lg),
+                    SectionLabel(context.l10n.whatYouServe),
+                    Wrap(
+                      spacing: Insets.sm,
+                      runSpacing: Insets.sm,
+                      children: [
+                        for (final tag in cuisineTags)
+                          FilterChip(
+                            label: Text(cuisineName(context, tag)),
+                            selected: _cuisines.contains(tag),
+                            showCheckmark: false,
+                            onSelected: (on) => setState(() {
+                              on ? _cuisines.add(tag) : _cuisines.remove(tag);
+                              if (on) _showCuisineError = false;
+                            }),
+                          ),
+                      ],
+                    ),
+                    if (_showCuisineError) _ErrorText(context.l10n.pickAtLeastOne),
+                    const SizedBox(height: Insets.md),
+                    TextFormField(
+                      controller: _specialDish,
+                      maxLength: Restaurant.maxSpecialDishLength,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: context.l10n.specialDishLabel,
+                        hintText: context.l10n.specialDishHint,
+                        counterText: '',
+                      ),
+                      validator: (v) =>
+                          containsLink(v ?? '') ? context.l10n.specialDishInvalid : null,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Panel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SectionLabel(context.l10n.usuallyBusyAt),
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 6,
-                    children: [
-                      for (var h = _firstHour; h <= _lastHour; h++)
-                        FilterChip(
-                          label: Text('$h:00'),
-                          selected: _busyHours.contains(h),
-                          showCheckmark: false,
-                          onSelected: (on) =>
-                              setState(() => on ? _busyHours.add(h) : _busyHours.remove(h)),
-                        ),
-                    ],
-                  ),
-                ],
+              const SizedBox(height: Insets.lg),
+              Panel(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SectionLabel(context.l10n.usuallyBusyAt),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (var h = _firstHour; h <= _lastHour; h++)
+                          FilterChip(
+                            label: Text('$h:00'),
+                            selected: _busyHours.contains(h),
+                            showCheckmark: false,
+                            onSelected: (on) =>
+                                setState(() => on ? _busyHours.add(h) : _busyHours.remove(h)),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: Insets.lg),
-            Panel(child: _customerInfoSection()),
-            const SizedBox(height: Insets.lg),
-            Panel(child: _locationSection()),
-            const SizedBox(height: Insets.xl),
-            FilledButton(
-              onPressed: _locating || _saving ? null : _save,
-              child: Text(_isNew ? context.l10n.saveAndGoLive : context.l10n.saveChanges),
-            ),
-          ],
+              const SizedBox(height: Insets.lg),
+              Panel(child: _customerInfoSection()),
+              const SizedBox(height: Insets.lg),
+              Panel(child: _locationSection()),
+              const SizedBox(height: Insets.xl),
+              FilledButton(
+                onPressed: _locating || _saving ? null : _save,
+                child: Text(_isNew ? context.l10n.saveAndGoLive : context.l10n.saveChanges),
+              ),
+            ],
+          ),
         ),
       ),
     );

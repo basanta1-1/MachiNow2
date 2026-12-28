@@ -62,7 +62,11 @@ class FeedView extends StatelessWidget {
               child: _StoriesRow(state: state, shops: stories),
             ),
           if (entries.isEmpty)
-            SliverToBoxAdapter(child: _EmptyFeed(state: state))
+            SliverToBoxAdapter(
+              child: state.cannotConnect && state.restaurants.isEmpty
+                  ? const CannotConnect()
+                  : _EmptyFeed(state: state),
+            )
           else
             SliverPadding(
               padding: const EdgeInsets.only(bottom: Insets.xxl),
@@ -109,7 +113,7 @@ class _StoriesRow extends StatelessWidget {
           child: SectionLabel(context.l10n.feedStories),
         ),
         SizedBox(
-          height: 104,
+          height: 80 + MediaQuery.textScalerOf(context).scale(24),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: Insets.lg),

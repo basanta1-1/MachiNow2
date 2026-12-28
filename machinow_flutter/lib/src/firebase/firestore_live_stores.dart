@@ -100,6 +100,9 @@ class FirestoreSupportStore extends SupportStore {
     });
   }
 
+  @override
+  Future<void> remove(String id) => _db.collection('support').doc(id).delete();
+
   @visibleForTesting
   bool get watching => _feed._watching;
 }
@@ -147,7 +150,11 @@ class FirestoreReportStore extends ReportStore {
 
   static ShopWarning _warning(Map<String, dynamic> d) => (
     message: _text(d['message'], ReportStore.maxNote),
-    count: d['count'] is int ? d['count'] as int : 1,
+    // Whole numbers arrive as doubles in some browsers.
+    count: switch (d['count']) {
+      final num n => n.toInt(),
+      _ => 1,
+    },
     createdAt: _time(d['createdAt']),
     seenAt: d['seenAt'] is Timestamp ? (d['seenAt'] as Timestamp).toDate() : null,
   );
@@ -186,14 +193,24 @@ class FirestoreReportStore extends ReportStore {
     }
     if (reportedIds.contains(restaurantId)) return false;
     final cleaned = cleanReportNote(note);
+    // The guest sign-in has not worked yet, for want of a connection.
+    if (_account.uid == null) throw Exception('not signed in');
     // Sent first, remembered after: a report that failed can be sent again.
-    await _db.collection('reports').add({
-      'reporterUid': _account.uid,
-      'targetId': restaurantId,
-      'reason': reason.name,
-      if (cleaned.isNotEmpty) 'note': cleaned,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+    // One per account and shop: the id says so, and the rules check it.
+    try {
+      await _db.collection('reports').doc('${_account.uid}_$restaurantId').set({
+        'reporterUid': _account.uid,
+        'targetId': restaurantId,
+        'reason': reason.name,
+        if (cleaned.isNotEmpty) 'note': cleaned,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (e) {
+      if (e.code != 'permission-denied') rethrow;
+      // Already there, from before this phone's data was cleared.
+      await rememberReported(restaurantId, reason);
+      return false;
+    }
     await rememberReported(restaurantId, reason);
     return true;
   }

@@ -49,6 +49,15 @@
         ]
       },
       {
+        "source": "**/*.mjs",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/javascript; charset=utf-8"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(html|js|mjs|wasm|json)",
         "headers": [
           {

@@ -46,7 +46,7 @@ class _InsightsPanelState extends State<InsightsPanel> {
               ),
               SegmentedButton<int>(
                 showSelectedIcon: false,
-                style: const ButtonStyle(visualDensity: VisualDensity.compact),
+                style: const ButtonStyle(minimumSize: WidgetStatePropertyAll(Size(48, 48))),
                 segments: [
                   ButtonSegment(value: 1, label: Text(l10n.insightsToday)),
                   ButtonSegment(value: 7, label: Text(l10n.insightsWeek)),

@@ -50,7 +50,9 @@ class SavedView extends StatelessWidget {
         if (saved.isEmpty && alertsOnly.isEmpty)
           SliverFillRemaining(
             hasScrollBody: false,
-            child: _Empty(onExplore: () => state.selectTab(AppTab.explore)),
+            child: state.cannotConnect && state.restaurants.isEmpty && state.savedIds.isNotEmpty
+                ? const Center(child: CannotConnect())
+                : _Empty(onExplore: () => state.selectTab(AppTab.explore)),
           )
         else ...[
           ...groupedRows(context, state: state, shops: saved, withBell: true),

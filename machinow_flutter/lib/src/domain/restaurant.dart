@@ -254,6 +254,15 @@ class Restaurant {
     return null;
   }
 
+  /// How long the shop stays open, or null when it is closed or gave no hours.
+  Duration? openFor(DateTime now) {
+    final closes = closesAt(now);
+    if (closes == null) return null;
+    final at = shopTime(now);
+    // Closing times past midnight count on from the day before.
+    return Duration(minutes: (closes - at.hour * 60 - at.minute) % _dayMinutes);
+  }
+
   /// The next time the posted hours start, in minutes after midnight, or null
   /// when the shop gave no hours or never opens.
   ({int minutes, int daysAhead})? nextOpening(DateTime now) {
@@ -637,7 +646,7 @@ bool isValidOpenHours(List<int> hours) {
 /// free doesn't alert again on every update, however late the update comes.
 bool becameSeatsFree(Restaurant? before, Restaurant after, DateTime now) {
   if (before == null || (before.isOutdated(now) && before.hasSameStatusAs(after))) return false;
-  return !before.hasSeatsNow(now) && after.hasSeatsNow(now);
+  return !before.hasSeatsNow(now) && after.answerAt(now) == Answer.free;
 }
 
 /// Sort order for status: places you can sit at right away first.

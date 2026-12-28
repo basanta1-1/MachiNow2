@@ -45,6 +45,7 @@ class StaffView extends StatelessWidget {
     if (r == null && !state.hasLoaded) {
       return const Center(child: CircularProgressIndicator());
     }
+    if (r == null && state.cannotConnect) return const CannotConnect();
     if (r == null) return _Welcome(onStart: () => _openSetup(context));
 
     return ListView(

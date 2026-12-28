@@ -333,49 +333,13 @@ class SettingsView extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final needsPassword = state.isLive && state.accountProvider == 'email';
-    final password = TextEditingController();
-    final confirmed = await showDialog<bool>(
+    final password = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteAccountTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.deleteAccountBody),
-            if (state.isLive && !needsPassword) ...[
-              const SizedBox(height: Insets.md),
-              Text(l10n.deleteAccountGoogleNote),
-            ],
-            if (needsPassword) ...[
-              const SizedBox(height: Insets.md),
-              TextField(
-                controller: password,
-                obscureText: true,
-                autofillHints: const [AutofillHints.password],
-                decoration: InputDecoration(labelText: l10n.deleteAccountPassword),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: context.palette.danger,
-              foregroundColor: context.palette.canvas,
-            ),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete),
-          ),
-        ],
-      ),
+      builder: (_) => _DeleteAccountDialog(isLive: state.isLive, needsPassword: needsPassword),
     );
-    final typed = password.text;
-    password.dispose();
-    if (confirmed != true) return;
+    if (password == null) return;
     try {
-      await state.deleteAccount(password: needsPassword ? typed : null);
+      await state.deleteAccount(password: needsPassword ? password : null);
     } on SignInException catch (e) {
       final text = e.problem == SignInProblem.differentAccount
           ? l10n.signInDifferentAccount
@@ -524,4 +488,66 @@ class _LinkTile extends StatelessWidget {
       onTap: open,
     ),
   );
+}
+
+/// Asks before the account is deleted. Closes with the password typed (empty
+/// when none is needed), or null for "cancel".
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.isLive, required this.needsPassword});
+
+  final bool isLive;
+  final bool needsPassword;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      scrollable: true,
+      title: Text(l10n.deleteAccountTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.deleteAccountBody),
+          if (widget.isLive && !widget.needsPassword) ...[
+            const SizedBox(height: Insets.md),
+            Text(l10n.deleteAccountGoogleNote),
+          ],
+          if (widget.needsPassword) ...[
+            const SizedBox(height: Insets.md),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(labelText: l10n.deleteAccountPassword),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: context.palette.danger,
+            foregroundColor: context.palette.canvas,
+          ),
+          onPressed: () => Navigator.pop(context, _password.text),
+          child: Text(l10n.delete),
+        ),
+      ],
+    );
+  }
 }

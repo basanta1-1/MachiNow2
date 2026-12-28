@@ -71,13 +71,23 @@ class AppState extends ChangeNotifier {
   }) : _clock = clock ?? DateTime.now,
        _adminPreview = isAdmin,
        appearance = ValueNotifier((languageCode: _session.languageCode, theme: _session.theme)) {
+    _waitForAnswer();
     _subscription = _repository.watchAll().listen((list) {
       _announceSeatsFree(_restaurants, list);
       _restaurants = list;
       hasLoaded = true;
+      cannotConnect = false;
+      _patience?.cancel();
+      notifyListeners();
+    }, onError: (Object _) => _noAnswer());
+    _accountChanges = _account?.changes.listen((_) {
+      if (_myShopId case final id? when id != _askedForShop) {
+        // Until this account's own shop has arrived, nobody knows if it has one.
+        _askedForShop = id;
+        if (myRestaurant == null) _waitForAnswer();
+      }
       notifyListeners();
     });
-    _accountChanges = _account?.changes.listen((_) => notifyListeners());
     _remoteChanges = [
       _posts.changes.listen((_) => notifyListeners()),
       _photos.changes.listen((_) => notifyListeners()),
@@ -129,6 +139,29 @@ class AppState extends ChangeNotifier {
   /// False until the first list of restaurants has arrived from storage or
   /// the server, so screens can show a spinner instead of "nothing here".
   bool hasLoaded = false;
+
+  /// True while the server can't be reached and there may be nothing to show
+  /// for it. An empty list then doesn't mean "no restaurants".
+  bool cannotConnect = false;
+  Timer? _patience;
+  String? _askedForShop;
+  static const _patienceLasts = Duration(seconds: 12);
+
+  void _waitForAnswer() {
+    hasLoaded = false;
+    cannotConnect = false;
+    _patience?.cancel();
+    _patience = Timer(_patienceLasts, _noAnswer);
+  }
+
+  void _noAnswer() {
+    _patience?.cancel();
+    if (_disposed) return;
+    hasLoaded = true;
+    cannotConnect = true;
+    notifyListeners();
+  }
+
   AppTab tab = AppTab.explore;
   GeoPoint _customerPosition = shibuyaStation;
   bool _usingRealLocation = false;
@@ -446,9 +479,8 @@ class AppState extends ChangeNotifier {
   /// Today's board: the newest post of each shop. Places with confirmed free
   /// seats come first, then saved ones, then the nearest.
   List<FeedEntry> feed() {
-    final at = now;
     final saved = _session.savedIds;
-    int rank(Restaurant r) => r.answerAt(at) == Answer.free
+    int rank(Restaurant r) => isConfirmedFree(r)
         ? 0
         : saved.contains(r.id)
         ? 1
@@ -548,7 +580,7 @@ class AppState extends ChangeNotifier {
     final id = newRestaurantId();
     if (!await _photos.setPhoto(_postPhotoKey(id), photo)) return PostProblem.photoTooBig;
     const hasPhoto = true;
-    await _removeExpiredPostPhotos();
+    await _removeExpiredPosts(shopId);
     try {
       await _posts.add(
         ShopPost(
@@ -577,10 +609,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _removeExpiredPostPhotos() async {
-    final at = now;
-    for (final p in _posts.all) {
-      if (p.hasPhoto && !p.isLiveAt(at)) await _photos.removePhoto(_postPhotoKey(p.id));
+  /// Nobody can read a post after 24 hours, so nothing of it is kept.
+  Future<void> _removeExpiredPosts(String shopId) async {
+    try {
+      for (final p in await _posts.expiredOf(shopId)) {
+        if (p.hasPhoto) await _photos.removePhoto(_postPhotoKey(p.id));
+        await _posts.remove(p.id);
+      }
+    } on Exception catch (e) {
+      // The next post tries again.
+      debugPrint('Old posts not removed: $e');
     }
   }
 
@@ -622,7 +660,7 @@ class AppState extends ChangeNotifier {
     final previous = {for (final r in before) r.id: r};
     final at = now;
     for (final r in after) {
-      if (!r.isApproved) continue;
+      if (!r.isApproved || (isLive && r.isDemo)) continue;
       if (!saved.contains(r.id) && !notify.contains(r.id)) continue;
       if (!becameSeatsFree(previous[r.id], r, at)) continue;
       if (saved.contains(r.id) && tab != AppTab.saved) _freshSaved.add(r.id);
@@ -648,6 +686,10 @@ class AppState extends ChangeNotifier {
   Future<void> saveMyRestaurant(Restaurant edited, {Restaurant? openedWith}) async {
     final before = restaurantById(edited.id);
     final isNew = before == null;
+    // A form opened before this account's shop had loaded must not replace it.
+    if (isNew && isLive && await _repository.latest(edited.id) != null) {
+      throw Exception('this account already has a shop');
+    }
     final restaurant = isNew || openedWith == null
         ? edited
         : before.withChanges(changesBetween(openedWith.toJson(), edited.toJson()));
@@ -750,12 +792,17 @@ class AppState extends ChangeNotifier {
   ///
   /// Only [isAdmin] accounts see this screen, and firestore.rules only lets
   /// the admin email read pending shops.
-  List<Restaurant> get pendingShops {
-    final pending = _restaurants.where((r) => r.review == ReviewStatus.pending).toList();
+  List<Restaurant> get pendingShops => _shopsIn(ReviewStatus.pending);
+
+  /// Rejected or hidden shops, so that a wrong decision can be taken back.
+  List<Restaurant> get rejectedShops => _shopsIn(ReviewStatus.rejected);
+
+  List<Restaurant> _shopsIn(ReviewStatus review) {
+    final found = _restaurants.where((r) => r.review == review).toList();
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
     DateTime signedUp(Restaurant r) => r.createdAt ?? r.updatedAt ?? epoch;
-    pending.sort((a, b) => signedUp(a).compareTo(signedUp(b)));
-    return pending;
+    found.sort((a, b) => signedUp(a).compareTo(signedUp(b)));
+    return found;
   }
 
   Future<void> approveShop(String id) async {
@@ -881,6 +928,13 @@ class AppState extends ChangeNotifier {
   /// Admin inbox, newest first.
   List<SupportMessage> get supportInbox => _support.all;
 
+  /// Admin: removes a message that has been dealt with.
+  Future<void> deleteSupport(String id) async {
+    if (!isAdmin) return;
+    await _support.remove(id);
+    notifyListeners();
+  }
+
   /// Shop reports from customers, newest first.
   List<ShopReport> get shopReports => _reports.inbox;
 
@@ -972,6 +1026,7 @@ class AppState extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _ticker.cancel();
+    _patience?.cancel();
     _subscription.cancel();
     _accountChanges?.cancel();
     for (final s in _remoteChanges) {

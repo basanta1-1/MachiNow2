@@ -1225,9 +1225,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithApple => 'Continue with Apple';
 
   @override
-  String get continueWithLine => 'Continue with LINE';
-
-  @override
   String get continueWithEmail => 'Continue with email';
 
   @override
@@ -1831,4 +1828,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statusChangedMeanwhile =>
       'Not confirmed: the status was changed on another phone. Check it and tap again.';
+
+  @override
+  String get cannotConnectTitle => 'Can\'t reach MachiNow';
+
+  @override
+  String get cannotConnectBody =>
+      'Check your internet connection. This page fills in by itself once you\'re back online.';
+
+  @override
+  String get adminNotShown => 'Not shown to customers';
+
+  @override
+  String get inboxDelete => 'Delete message';
+
+  @override
+  String get inboxDeleteTitle => 'Delete this message?';
+
+  @override
+  String get inboxDeleteBody => 'It can\'t be brought back.';
 }

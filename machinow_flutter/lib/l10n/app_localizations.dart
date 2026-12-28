@@ -2206,12 +2206,6 @@ abstract class AppLocalizations {
   /// **'Continue with Apple'**
   String get continueWithApple;
 
-  /// No description provided for @continueWithLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with LINE'**
-  String get continueWithLine;
-
   /// No description provided for @continueWithEmail.
   ///
   /// In en, this message translates to:
@@ -3141,6 +3135,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not confirmed: the status was changed on another phone. Check it and tap again.'**
   String get statusChangedMeanwhile;
+
+  /// No description provided for @cannotConnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t reach MachiNow'**
+  String get cannotConnectTitle;
+
+  /// No description provided for @cannotConnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your internet connection. This page fills in by itself once you\'re back online.'**
+  String get cannotConnectBody;
+
+  /// No description provided for @adminNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Not shown to customers'**
+  String get adminNotShown;
+
+  /// No description provided for @inboxDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete message'**
+  String get inboxDelete;
+
+  /// No description provided for @inboxDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this message?'**
+  String get inboxDeleteTitle;
+
+  /// No description provided for @inboxDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It can\'t be brought back.'**
+  String get inboxDeleteBody;
 }
 
 class _AppLocalizationsDelegate

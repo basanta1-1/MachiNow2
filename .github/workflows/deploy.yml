@@ -47,7 +47,7 @@ jobs:
         working-directory: machinow_flutter
         run: |
           flutter pub get
-          flutter build web --release --no-web-resources-cdn \
+          flutter build web --wasm --release --no-web-resources-cdn \
             --dart-define=MACHINOW_BACKEND=firebase
       - name: Add the privacy policy and terms
         if: env.HAS_KEY == 'true'

@@ -90,6 +90,7 @@ abstract final class RestaurantActions {
                 ? l10n.notifyButOff
                 : l10n.willNotify(r.name),
           ),
+          persist: false,
           action: mutedInSettings
               ? SnackBarAction(label: l10n.turnOn, onPressed: () => state.setSeatAlertsOn(true))
               : null,
@@ -120,6 +121,7 @@ abstract final class RestaurantActions {
         SnackBar(
           duration: Duration(seconds: problem == null ? 4 : 8),
           content: Text(message),
+          persist: false,
           action: problem == LocationProblem.deniedForever && state.canOpenLocationSettings
               ? SnackBarAction(label: l10n.navSettings, onPressed: state.openLocationSettings)
               : null,

@@ -58,7 +58,7 @@ await check('support needs own uid', assertFails(addDoc(collection(guest, 'suppo
 await check('guest cannot read support', assertFails(getDocs(collection(guest, 'support'))));
 await check('owner cannot read support', assertFails(getDocs(query(collection(owner, 'support'), limit(1)))));
 await check('admin reads support (admin probe)', assertSucceeds(getDocs(query(collection(admin, 'support'), limit(1)))));
-await check('guest reports', assertSucceeds(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'wrongInfo', createdAt: serverTimestamp() })));
+await check('guest reports', assertSucceeds(setDoc(doc(guest, 'reports/guest1_owner1'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'wrongInfo', createdAt: serverTimestamp() })));
 
 // posts: owner1 is pending now; approve again first
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
@@ -78,8 +78,11 @@ await check('owner cannot remove the demo label', assertFails(updateDoc(doc(owne
 await check('new shop cannot start as demo', assertFails(signUp(other, 'owner2', { isDemo: true })));
 await check('owner adds address -> pending ok', assertSucceeds(updateDoc(doc(owner, 'restaurants/owner1'), { address: '1-2-3 Oyamacho, Itabashi-ku', review: 'pending', isVerified: false })));
 await updateDoc(doc(admin, 'restaurants/owner1'), { review: 'approved', isVerified: true });
+const putPhoto = (id, shopId = 'owner1') => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'photos', 'post-' + id), { data: 'abc', owner: shopId }));
+const newPost = (id, extra = {}) => ({ restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp(), hasPhoto: true, ...extra });
+await putPhoto('p1');
 await check('post without a photo refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp() })));
-await check('approved owner posts', assertSucceeds(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'special', text: 'Jhol momo today', createdAt: serverTimestamp(), hasPhoto: true })));
+await check('approved owner posts', assertSucceeds(setDoc(doc(owner, 'posts/p1'), newPost('p1'))));
 await check('post with link refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'offer', text: 'see www.scam.com', createdAt: serverTimestamp(), hasPhoto: true })));
 await check('post too long refused', assertFails(addDoc(collection(owner, 'posts'), { restaurantId: 'owner1', kind: 'news', text: 'x'.repeat(141), createdAt: serverTimestamp(), hasPhoto: true })));
 await check('pending owner cannot post', assertFails(addDoc(collection(other, 'posts'), { restaurantId: 'owner2', kind: 'news', text: 'hi', createdAt: serverTimestamp(), hasPhoto: true })));
@@ -99,13 +102,15 @@ await check('guest sees cover photo', assertSucceeds(getDoc(doc(guest, 'photos/o
 await check('owner saves post photo', assertSucceeds(setDoc(doc(owner, 'photos/post-' + 'a'.repeat(32)), { data: 'abc', owner: 'owner1' })));
 await check('other cannot overwrite post photo', assertFails(setDoc(doc(other, 'photos/post-' + 'a'.repeat(32)), { data: 'x', owner: 'owner2' })));
 await check('photo too big refused', assertFails(setDoc(doc(owner, 'photos/owner1'), { data: 'x'.repeat(500001), owner: 'owner1' })));
+await putPhoto('b'.repeat(32));
 await check('post with hasPhoto ok', assertSucceeds(setDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { restaurantId: 'owner1', kind: 'news', text: 'New menu', createdAt: serverTimestamp(), hasPhoto: true })));
 await check('admin reads check photos', assertSucceeds(getDoc(doc(admin, 'shopChecks/owner1'))));
-await check('guest counts a view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
-await check('guest counts another view', assertSucceeds(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
-await check('cannot add 5 at once', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { view: increment(5) }, { merge: true })));
-await check('cannot set a count', assertFails(setDoc(doc(guest, 'insights/owner1/days/2026-12-11'), { share: 100 }, { merge: true })));
-await check('owner cannot count own shop', assertFails(setDoc(doc(owner, 'insights/owner1/days/2026-12-11'), { view: increment(1) }, { merge: true })));
+const today = new Date().toISOString().slice(0, 10);
+await check('guest counts a view', assertSucceeds(setDoc(doc(guest, `insights/owner1/days/${today}`), { view: increment(1) }, { merge: true })));
+await check('guest counts another view', assertSucceeds(setDoc(doc(guest, `insights/owner1/days/${today}`), { view: increment(1) }, { merge: true })));
+await check('cannot add 5 at once', assertFails(setDoc(doc(guest, `insights/owner1/days/${today}`), { view: increment(5) }, { merge: true })));
+await check('cannot set a count', assertFails(setDoc(doc(guest, `insights/owner1/days/${today}`), { share: 100 }, { merge: true })));
+await check('owner cannot count own shop', assertFails(setDoc(doc(owner, `insights/owner1/days/${today}`), { view: increment(1) }, { merge: true })));
 await check('owner reads own insights', assertSucceeds(getDocs(collection(owner, 'insights/owner1/days'))));
 await check('guest cannot read insights', assertFails(getDocs(collection(guest, 'insights/owner1/days'))));
 await check('new user can send support', assertSucceeds(addDoc(collection(guest, 'support'), { uid: 'guest1', role: 'new', topic: 'bug', text: 'hi', createdAt: serverTimestamp() })));
@@ -123,9 +128,9 @@ await check('guest cannot delete a post', assertFails(deleteDoc(doc(guest, 'post
 await check('guest cannot edit a post', assertFails(updateDoc(doc(owner, 'posts/' + 'b'.repeat(32)), { text: 'changed' })));
 await check('fake admin cannot read support', assertFails(getDocs(query(collection(fakeAdmin, 'support'), limit(1)))));
 await check('admin reads reports', assertSucceeds(getDocs(collection(admin, 'reports'))));
-await check('guest reports with a note', assertSucceeds(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'Closed since May', createdAt: serverTimestamp() })));
-await check('report note cannot hold a link', assertFails(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'see\nscam.example.com/x', createdAt: serverTimestamp() })));
-await check('report note over 500 refused', assertFails(addDoc(collection(guest, 'reports'), { reporterUid: 'guest1', targetId: 'owner1', reason: 'other', note: 'x'.repeat(501), createdAt: serverTimestamp() })));
+await check('guest reports with a note', assertSucceeds(setDoc(doc(guest, 'reports/guest1_owner2'), { reporterUid: 'guest1', targetId: 'owner2', reason: 'other', note: 'Closed since May', createdAt: serverTimestamp() })));
+await check('report note cannot hold a link', assertFails(setDoc(doc(guest, 'reports/guest1_owner3'), { reporterUid: 'guest1', targetId: 'owner3', reason: 'other', note: 'see\nscam.example.com/x', createdAt: serverTimestamp() })));
+await check('report note over 500 refused', assertFails(setDoc(doc(guest, 'reports/guest1_owner3'), { reporterUid: 'guest1', targetId: 'owner3', reason: 'other', note: 'x'.repeat(501), createdAt: serverTimestamp() })));
 const warning = (extra = {}) => ({ message: 'Please keep seats up to date.', count: 1, createdAt: serverTimestamp(), seenAt: null, ...extra });
 await check('owner cannot warn self', assertFails(setDoc(doc(owner, 'warnings/owner1'), warning())));
 await check('guest cannot warn', assertFails(setDoc(doc(guest, 'warnings/owner1'), warning())));
@@ -170,18 +175,62 @@ await check('owner moves old numbers, stays approved', assertSucceeds(move(oldAp
 await check('admin moves old numbers', assertSucceeds(move(admin, 'owner4', { phone: '03-3333-3333', permitNumber: '99' })));
 await check('admin deletes a shop and its contact', assertSucceeds(writeBatch(admin).delete(doc(admin, 'restaurants/owner4')).delete(doc(admin, 'shopContacts/owner4')).commit()));
 
+// Nothing in the public shop may grow large, whatever list it hides in.
+const mine = doc(oldApp, 'restaurants/owner3');
+const long = 'x'.repeat(5000);
+await check('long cuisine refused', assertFails(updateDoc(mine, { cuisines: [long] })));
+await check('cuisine with a link refused', assertFails(updateDoc(mine, { cuisines: ['Win at https://scam.com'] })));
+await check('junk busy hours refused', assertFails(updateDoc(mine, { busyHours: [long] })));
+await check('junk opening hours refused', assertFails(updateDoc(mine, { openHours: [long, 1] })));
+await check('junk closed days refused', assertFails(updateDoc(mine, { closedDays: [{ a: long }] })));
+await check('special dish with a link refused', assertFails(updateDoc(mine, { specialDish: 'Prize: scam.com' })));
+await check('a full setup form is fine', assertSucceeds(updateDoc(mine, {
+  cuisines: ['Nepali', 'Indian', 'Curry', 'Momo', 'Biryani', 'Dal bhat', 'Thali', 'Set meals', 'Naan', 'Tandoori', 'Vegetarian', 'Halal'],
+  busyHours: Array.from({ length: 24 }, (_, i) => i), openHours: [660, 900, 1020, 1500], closedDays: [1, 7], specialDish: 'Jhol momo' })));
+await env.withSecurityRulesDisabled((c) => updateDoc(doc(c.firestore(), 'restaurants/owner3'), { specialDish: 'see scam.com' }));
+await check('seats still work with an old link in the dish', assertSucceeds(updateDoc(mine, { seatsTaken: 3 })));
+
+// Hiding a shop works whatever is saved in it.
+await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'restaurants/junk'), shop('junk', { review: 'approved', isVerified: true, cuisines: [long], permitNumber: '99' })));
+await check('admin cannot approve a broken shop', assertFails(updateDoc(doc(admin, 'restaurants/junk'), { isVerified: false })));
+await check('admin hides a broken shop', assertSucceeds(updateDoc(doc(admin, 'restaurants/junk'), { review: 'rejected', isVerified: false })));
+
+// Posts and photos.
+await putPhoto('p2', 'owner3');
+await putPhoto('p3', 'owner1');
+const post3 = (extra = {}) => newPost('', { restaurantId: 'owner3', ...extra });
+await check('link on the second line of a post refused', assertFails(setDoc(doc(oldApp, 'posts/p2'), post3({ text: 'Free momo\nhttps://scam.com' }))));
+await check("post with another shop's photo refused", assertFails(setDoc(doc(oldApp, 'posts/p3'), post3())));
+await check('post whose photo does not exist refused', assertFails(setDoc(doc(oldApp, 'posts/p4'), post3())));
+await check('post with own photo ok', assertSucceeds(setDoc(doc(oldApp, 'posts/p2'), post3())));
+await check('guest opens one photo', assertSucceeds(getDoc(doc(guest, 'photos/post-p2'))));
+await check('guest cannot list photos', assertFails(getDocs(collection(guest, 'photos'))));
+await check("owner cannot list others' photos", assertFails(getDocs(query(collection(oldApp, 'photos'), where('owner', '==', 'owner1')))));
+await check('admin finds the posts of one shop', assertSucceeds(getDocs(query(collection(admin, 'posts'), where('restaurantId', '==', 'owner3')))));
+
+// Reports and counts.
+const report = (targetId) => ({ reporterUid: 'guest1', targetId, reason: 'spam', createdAt: serverTimestamp() });
+await check('report under a free id refused', assertFails(addDoc(collection(guest, 'reports'), report('owner3'))));
+await check('first report ok', assertSucceeds(setDoc(doc(guest, 'reports/guest1_owner3'), report('owner3'))));
+await check('second report on the same shop refused', assertFails(setDoc(doc(guest, 'reports/guest1_owner3'), report('owner3'))));
+const count = (path) => setDoc(doc(guest, path), { view: increment(1) }, { merge: true });
+await check('count for a made-up day refused', assertFails(count('insights/owner3/days/9999-99-99')));
+await check('count for a far day refused', assertFails(count('insights/owner3/days/2031-01-01')));
+await check('count for a shop that does not exist refused', assertFails(count(`insights/nobody/days/${today}`)));
+
 // Account deletion: everything the owner stored can be found and removed.
 await check('owner lists all own posts, even old ones', assertSucceeds(getDocs(query(collection(owner, 'posts'), where('restaurantId', '==', 'owner1')))));
 await check('other owner cannot list owner posts without the 24h filter', assertFails(getDocs(query(collection(other, 'posts'), where('restaurantId', '==', 'owner1')))));
 await check('owner lists own photos', assertSucceeds(getDocs(query(collection(owner, 'photos'), where('owner', '==', 'owner1')))));
 await check('other owner cannot delete check photos', assertFails(deleteDoc(doc(other, 'shopChecks/owner1'))));
 await check('owner deletes own check photos', assertSucceeds(deleteDoc(doc(owner, 'shopChecks/owner1'))));
-await check('guest cannot delete insights', assertFails(deleteDoc(doc(guest, 'insights/owner1/days/2026-12-11'))));
-await check('other owner cannot delete insights', assertFails(deleteDoc(doc(other, 'insights/owner1/days/2026-12-11'))));
-await check('owner deletes own insights', assertSucceeds(deleteDoc(doc(owner, 'insights/owner1/days/2026-12-11'))));
+await check('guest cannot delete insights', assertFails(deleteDoc(doc(guest, `insights/owner1/days/${today}`))));
+await check('other owner cannot delete insights', assertFails(deleteDoc(doc(other, `insights/owner1/days/${today}`))));
+await check('owner deletes own insights', assertSucceeds(deleteDoc(doc(owner, `insights/owner1/days/${today}`))));
 await check('other owner cannot delete warning', assertFails(deleteDoc(doc(other, 'warnings/owner1'))));
-await check('owner deletes own warning', assertSucceeds(deleteDoc(doc(owner, 'warnings/owner1'))));
-await check('owner deletes own shop and contact', assertSucceeds(writeBatch(owner).delete(doc(owner, 'restaurants/owner1')).delete(doc(owner, 'shopContacts/owner1')).commit()));
+await check('owner cannot wipe a warning and keep the shop', assertFails(deleteDoc(doc(owner, 'warnings/owner1'))));
+await check('owner deletes shop, contact and warning together', assertSucceeds(writeBatch(owner)
+  .delete(doc(owner, 'restaurants/owner1')).delete(doc(owner, 'shopContacts/owner1')).delete(doc(owner, 'warnings/owner1')).commit()));
 
 console.log(`\n${n - bad}/${n} passed`);
 await env.cleanup();
